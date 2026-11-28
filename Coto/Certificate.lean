@@ -109,19 +109,28 @@ private theorem lost_bound (ps : List (Chain n)) :
     simp only [ketSum_cons, List.map_cons, List.sum_cons, Rat.cast_add]
     exact (norm_add_le _ _).trans (add_le_add p.norm_le_cost ih)
 
+theorem prioritize_perm (budget : Nat) (ps : List (Chain n)) : (prioritize budget ps).Perm ps := by
+  unfold prioritize
+  split
+  · rfl
+  · simpa [List.map_map, Function.comp_def] using
+      (List.mergeSort_perm (ps.map fun p => (p.mass.upper, p))
+        (fun a b => decide (a.1 ≥ b.1))).map Prod.snd
+
 theorem State.step_sound (s : State n) (v : Ket n) (g : Gate n) (budget : Nat)
     (h : ‖v - ketSum s.terms‖ ≤ (s.radius : ℝ)) :
     ‖g.onKet v - ketSum (s.step budget g).terms‖ ≤ ((s.step budget g).radius : ℝ) := by
-  let all := s.terms.flatMap g.expand
+  let all := prioritize budget (s.terms.flatMap g.expand)
   have hs : ketSum (all.take budget) + ketSum (all.drop budget) = g.onKet (ketSum s.terms) := by
     rw [← expand_all]
-    change _ = ketSum all
+    have perm := (prioritize_perm budget (s.terms.flatMap g.expand)).map Chain.ket
+    rw [← show ketSum all = ketSum (s.terms.flatMap g.expand) from perm.sum_eq]
     simp [ketSum, ← List.sum_append]
   have he : g.onKet v - ketSum (all.take budget) =
       g.onKet (v - ketSum s.terms) + ketSum (all.drop budget) := by
     rw [g.onKet_sub, ← hs]; abel
   simp only [step, List.splitAt_eq, Rat.cast_add]
-  rw [show ketSum ((s.terms.flatMap g.expand).take budget) = ketSum (all.take budget) from rfl, he]
+  rw [show ketSum ((prioritize budget (s.terms.flatMap g.expand)).take budget) = ketSum (all.take budget) from rfl, he]
   exact (norm_add_le _ _).trans (add_le_add ((g.isometry _).le.trans h) (lost_bound _))
 
 abbrev zeroBits (x : Bits n) : Prop := ∀ i, x i = false

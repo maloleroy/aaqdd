@@ -31,11 +31,16 @@ noncomputable def val (x : Quad) : ℝ := x.a + x.b * Real.sqrt 2
 theorem le_upper (x : Quad) : x.val ≤ x.upper := by
   have hs := Real.sq_sqrt (show (0:ℝ) ≤ 2 by norm_num)
   have h₀ := Real.sqrt_nonneg (2:ℝ)
-  have h₂ : Real.sqrt 2 ≤ 2 := by nlinarith
-  simp only [upper, val, Rat.cast_add, Rat.cast_max, Rat.cast_mul, Rat.cast_ofNat, Rat.cast_zero]
-  by_cases hb : 0 ≤ (x.b : ℝ)
-  · linarith [mul_le_mul_of_nonneg_left h₂ hb, le_max_left (2*(x.b:ℝ)) 0]
-  · linarith [mul_nonpos_of_nonpos_of_nonneg (le_of_not_ge hb) h₀, le_max_right (2*(x.b:ℝ)) 0]
+  have hlo : 1414213562373 / 1000000000000 ≤ Real.sqrt 2 := by
+    apply (sq_le_sq₀ (by norm_num) h₀).mp
+    rw [hs]; norm_num
+  have hhi : Real.sqrt 2 ≤ 1414213562374 / 1000000000000 := by
+    apply (sq_le_sq₀ h₀ (by norm_num)).mp
+    rw [hs]; norm_num
+  unfold upper val
+  split <;> rename_i hb <;> push_cast
+  · exact add_le_add (le_refl _) (mul_le_mul_of_nonneg_left hhi (show 0 ≤ (x.b : ℝ) by exact_mod_cast hb))
+  · exact add_le_add (le_refl _) (mul_le_mul_of_nonpos_left hlo (show (x.b : ℝ) ≤ 0 by exact_mod_cast le_of_not_ge hb))
 end Quad
 
 namespace Amp

@@ -20,7 +20,10 @@ def mul (x y : Quad) : Quad :=
 /-- Multiplication by 1/√2. -/
 def halfRoot (x : Quad) : Quad := ⟨x.b, x.a / 2⟩
 /-- Rational outward bound, exact on rationals. -/
-def upper (x : Quad) : Rat := x.a + max (2*x.b) 0
+def upper (x : Quad) : Rat :=
+  let lower : Rat := 1414213562373 / 1000000000000
+  let higher : Rat := 1414213562374 / 1000000000000
+  x.a + x.b * (if 0 ≤ x.b then higher else lower)
 
 end Quad
 

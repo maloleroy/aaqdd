@@ -64,9 +64,15 @@ structure State (n : Nat) where
 
 def State.initial (n : Nat) : State n := ⟨[Vector.replicate n Spin.ground], 0⟩
 
+/-- Rank only on overflow. Cache each squared norm bound before sorting. -/
+def prioritize (budget : Nat) (terms : List (Chain n)) : List (Chain n) :=
+  if terms.length ≤ budget then terms else
+    let scored := terms.map fun p => (p.mass.upper, p)
+    (scored.mergeSort (fun a b => a.1 ≥ b.1)).map Prod.snd
+
 def State.step (budget : Nat) (s : State n) (g : Gate n) : State n :=
   let expanded := s.terms.flatMap g.expand
-  let (kept, lost) := expanded.splitAt budget
+  let (kept, lost) := (prioritize budget expanded).splitAt budget
   ⟨kept, s.radius + (lost.map Chain.cost).sum⟩
 
 def run (n budget : Nat) (circuit : List (Gate n)) : State n :=
