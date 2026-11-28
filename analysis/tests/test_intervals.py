@@ -24,6 +24,7 @@ class IntervalsTest(unittest.TestCase):
 ~ interval 1 -1 0 2 3
 ~ intervals-end
 """
+        self.assertIsNone(parse_certified_interval_output(output).l2_error_bound)
         parsed = parse_interval_output(output)
         self.assertEqual(parsed[0], ComplexInterval(0, 1, -0.5, 0.5))
         self.assertEqual(parsed[1], ComplexInterval(-1, 0, 2, 3))

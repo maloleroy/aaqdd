@@ -49,7 +49,7 @@ class ComplexInterval:
 @dataclass(frozen=True)
 class CertifiedIntervalEvaluation:
     intervals: list[ComplexInterval]
-    l2_error_bound: float
+    l2_error_bound: float | None
 
 
 def parse_certified_interval_output(output: str) -> CertifiedIntervalEvaluation:
@@ -87,10 +87,10 @@ def parse_certified_interval_output(output: str) -> CertifiedIntervalEvaluation:
     if len(certificates) > 1:
         raise RuntimeError("multiple approximation L2 certificates")
     try:
-        l2_error_bound = float(certificates[0].split()[2]) if certificates else 0.0
+        l2_error_bound = float(certificates[0].split()[2]) if certificates else None
     except (IndexError, ValueError) as error:
         raise RuntimeError("invalid approximation L2 certificate") from error
-    if not math.isfinite(l2_error_bound) or l2_error_bound < 0:
+    if l2_error_bound is not None and (not math.isfinite(l2_error_bound) or l2_error_bound < 0):
         raise RuntimeError("approximation L2 certificate must be finite and nonnegative")
     expected = set(range(count))
     if set(parsed) != expected:

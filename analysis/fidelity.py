@@ -24,9 +24,9 @@ class FidelityMetrics:
     mean_diameter: float
     max_diameter: float
     l2_radius: float
-    certified_l2_error_bound: float
+    certified_l2_error_bound: float | None
 
-    def as_dict(self) -> dict[str, int | float]:
+    def as_dict(self) -> dict[str, int | float | None]:
         return asdict(self)
 
 
@@ -72,7 +72,7 @@ def calculate_metrics(
     intervals: list[ComplexInterval],
     exact: np.ndarray,
     containment_tolerance: float = 1e-10,
-    certified_l2_error_bound: float = 0.0,
+    certified_l2_error_bound: float | None = None,
 ) -> FidelityMetrics:
     """Compare sound enclosures and their midpoint approximation to a reference."""
     aligned = align_to_qiskit(intervals)

@@ -307,19 +307,29 @@ void QasmContext::print_list_of_actions() const
 
 static double certify_unit_norm_approximation(diagram::Evaluation &evaluation)
 {
-    double midpoint_norm = 0;
+    const double inf = std::numeric_limits<double>::infinity();
+    auto upward = [inf](double x) { return std::nextafter(x, inf); };
+    double norm_squared = 0;
     for (const auto &interval : evaluation)
     {
         const double real = std::midpoint(interval.min_real(), interval.max_real());
         const double imaginary = std::midpoint(interval.min_imag(), interval.max_imag());
-        midpoint_norm = std::hypot(midpoint_norm, real, imaginary);
+        for (const double part : {real, imaginary})
+            if (part != 0)
+                norm_squared = upward(norm_squared + upward(part * part));
     }
     // Every supported gate is unitary and the initial state has norm one.
     // Thus ||psi - midpoint||_2 <= ||psi||_2 + ||midpoint||_2.
     // A component's real and imaginary errors are individually no larger
     // than this global L2 bound. Round every serialized endpoint outward.
-    const double error = std::nextafter(
-        1.0 + midpoint_norm, std::numeric_limits<double>::infinity());
+    if (!std::isfinite(norm_squared))
+    {
+        // A normalized state lies in the unit disk, including when the
+        // binary64 nominal path has overflowed.
+        std::fill(evaluation.begin(), evaluation.end(), absi::Interval(-1, 1, -1, 1));
+        return 1;
+    }
+    const double error = norm_squared == 0 ? 1 : upward(1 + upward(std::sqrt(norm_squared)));
     for (auto &interval : evaluation)
     {
         const double real = std::midpoint(interval.min_real(), interval.max_real());
@@ -363,6 +373,7 @@ void QasmContext::print_interval_evaluation()
     auto evaluation = diagram->evaluate();
     const double approximation_error =
         diagram_is_abstract ? certify_unit_norm_approximation(evaluation) : 0;
+    std::cout << "~ numerical-mode " << (diagram_is_abstract ? "unit-norm-bound" : "binary64-nominal") << '\n';
     std::cout << "~ intervals-v1 " << evaluation.size() << '\n';
     std::cout << std::setprecision(std::numeric_limits<double>::max_digits10);
     if (diagram_is_abstract)

@@ -113,6 +113,8 @@ def plot_tradeoff(
             fidelity_value = float(row["midpoint_fidelity"])
             if math.isfinite(fidelity_value):
                 fidelity_points.append((memory_kib, fidelity_value))
+            if not row["certified_l2_error_bound"]:
+                continue
             bound = float(row["certified_l2_error_bound"])
             if bound > 0:
                 bound_points.append((memory_kib, bound))
