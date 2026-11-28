@@ -26,7 +26,7 @@ namespace reduction
      * @param d The quantum diagram we want to reduce.
      * @param max_nodes The positive, uniform node budget.
      * @param strategy The merge-pair selection policy.
-     * @return The number of node merges performed in-place.
+     * @return The number of widening merges. Lossless repacking returns zero.
      */
     size_t max_nodes_per_level(
         Diagram *d,

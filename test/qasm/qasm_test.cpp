@@ -435,3 +435,13 @@ TEST(QasmTest, empty_register_roots_are_independently_owned)
     auto runtime = exec("@build;\n@build;\n@intervals;");
     auto other = exec("qubit q;\nh q;\n@intervals;");
 }
+
+TEST(QasmTest, reduction_runs_after_an_earlier_merge)
+{
+    auto runtime = exec("qubit[4] q;\n@reduce(1);\nh q[0];\ncx q[0],q[1];\n@memory;");
+    runtime.exec("h q[2];\ncx q[2],q[3];");
+    testing::internal::CaptureStdout();
+    runtime.exec("@describe;");
+    EXPECT_NE(testing::internal::GetCapturedStdout().find("~ max nodes per nonterminal level 1\n"),
+              std::string::npos);
+}

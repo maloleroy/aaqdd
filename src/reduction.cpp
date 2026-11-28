@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <memory>
 
 using diagram::Diagram;
 
@@ -29,6 +30,63 @@ namespace
         return result;
     }
 
+    // Index coefficient rows by a binary prefix. Across the middle qubit,
+    // weighted edges select shared computational-basis suffixes.
+    class CoefficientTable
+    {
+        const diagram::Evaluation &values;
+        const size_t suffix_bits;
+        std::vector<std::vector<Diagram *>> basis;
+
+        Diagram *suffix(size_t height, size_t word)
+        {
+            if (height == 0)
+                return Diagram::eig0(0);
+            auto &node = basis[height][word];
+            if (!node)
+            {
+                const auto half = pwrtwo(height - 1);
+                auto child = suffix(height - 1, word % half);
+                node = new Diagram(height);
+                if (word < half)
+                    node->lefto(child);
+                else
+                    node->righto(child);
+            }
+            return node;
+        }
+
+    public:
+        explicit CoefficientTable(const diagram::Evaluation &values)
+            : values(values), suffix_bits(values.height() / 2), basis(suffix_bits + 1)
+        {
+            for (size_t h = 1; h <= suffix_bits; ++h)
+                basis[h].resize(pwrtwo(h));
+        }
+
+        Diagram *prefix(size_t height, size_t offset)
+        {
+            auto node = std::make_unique<Diagram>(height);
+            const auto half = pwrtwo(height - 1);
+            if (height > suffix_bits + 1)
+            {
+                node->lefto(prefix(height - 1, offset));
+                node->righto(prefix(height - 1, offset + half));
+            }
+            else
+            {
+                for (size_t j = 0; j < half; ++j)
+                {
+                    if (values[offset + j] != absi::zero)
+                        node->lefto(suffix(suffix_bits, j), values[offset + j]);
+                    if (values[offset + half + j] != absi::zero)
+                        node->righto(suffix(suffix_bits, j), values[offset + half + j]);
+                }
+            }
+            return node.release();
+        }
+    };
+
 }
 
 void reduction::cut_dead_branches(Diagram *d)
@@ -49,10 +107,20 @@ size_t reduction::max_nodes_per_level(
         throw std::invalid_argument("The node budget must be at least one");
 
     size_t merges = 0;
-    for (size_t height = 1; height < d->height; ++height)
+    // Merging at one level can introduce fresh nodes at every lower level.
+    for (size_t level = d->height; level > 1; --level)
     {
+        const size_t height = level - 1;
         while (d->count_nodes_at_height(height) > max_nodes)
         {
+            // Stay in the small-state regime: materializing all coefficients
+            // above it would defeat the purpose of a structural budget.
+            if (d->height <= 8 && pwrtwo(d->height / 2) <= max_nodes)
+            {
+                const auto values = d->evaluate();
+                d->replace_contents(CoefficientTable(values).prefix(d->height, 0));
+                return 0;
+            }
             const auto mergees = selection::get_mergees_at_height(height, d, strategy);
             auto *result = force_merge(*mergees.a, *mergees.b);
             d->replace_nodes_at_height(height, mergees.a, mergees.b, result);
@@ -90,6 +158,8 @@ Diagram *reduction::force_merge(const Diagram &a, const Diagram &b)
     // additive operand and through additive parents after redirection. The
     // compact uniform enclosure is monotone under every incoming coefficient,
     // so it is the sound general join for additive diagrams.
+    if (a.height == 0)
+        return new Diagram(0);
     auto &mutable_a = const_cast<Diagram &>(a);
     auto &mutable_b = const_cast<Diagram &>(b);
     return uniform_enclosure(a.height, mutable_a.enclosure() | mutable_b.enclosure());

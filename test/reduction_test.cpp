@@ -200,3 +200,21 @@ TEST(ReductionTest, deterministic_property_check_preserves_concrete_states)
         }
     }
 }
+
+TEST(ReductionTest, exact_middle_table_fits_the_square_root_width)
+{
+    for (size_t n : {4, 5, 6})
+    {
+        const auto budget = pwrtwo(n / 2);
+        ampl::ConcreteState input(n);
+        for (size_t i = 0; i < input.size(); ++i)
+            input[i] = i % 7 == 0 ? ampl::zero : ampl::Amplitude(i, -double(i % 3));
+        std::unique_ptr<diagram::Diagram> root(diagram::Diagram::from_state_vector(input));
+        EXPECT_EQ(reduction::max_nodes_per_level(root.get(), budget), 0);
+        for (size_t h = 1; h <= n; ++h)
+            EXPECT_LE(root->count_nodes_at_height(h), budget);
+        const auto actual = root->evaluate();
+        for (size_t i = 0; i < input.size(); ++i)
+            EXPECT_EQ(actual[i], input[i]);
+    }
+}

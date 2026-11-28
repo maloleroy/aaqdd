@@ -285,9 +285,8 @@ void QasmContext::simulate()
             // replace shared subgraphs, so rebuild the auxiliary parent index
             // before reduction uses it for ownership decisions.
             diagram->rebuild_parent_links();
-            diagram_is_abstract = diagram_is_abstract ||
-                                  reduction::max_nodes_per_level(
-                                      diagram, reduction_max_nodes.value()) > 0;
+            const auto merges = reduction::max_nodes_per_level(diagram, *reduction_max_nodes);
+            diagram_is_abstract = diagram_is_abstract || merges > 0;
         }
     }
     actions.clear();
@@ -432,8 +431,8 @@ void QasmContext::set_reduction_max_nodes(size_t max_nodes)
     if (diagram != nullptr)
     {
         diagram->rebuild_parent_links();
-        diagram_is_abstract = diagram_is_abstract ||
-                              reduction::max_nodes_per_level(diagram, max_nodes) > 0;
+        const auto merges = reduction::max_nodes_per_level(diagram, max_nodes);
+        diagram_is_abstract = diagram_is_abstract || merges > 0;
     }
 }
 
