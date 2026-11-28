@@ -51,6 +51,7 @@ public:
 
 private:
     void simulate();
+    void enforce_budget();
 
     diagram::Diagram *diagram;
 

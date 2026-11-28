@@ -42,6 +42,9 @@ namespace reduction
      */
     void enclose_unitary_image(Diagram *d, size_t gate_qubits);
 
+    /// Replace a normalized quantum state by a uniform [-1,1] + i[-1,1] chain.
+    void enclose_normalized_state(Diagram *d);
+
     /**
      * @brief Forces the merge of two diagrams.
      *

@@ -9,6 +9,8 @@
 #include <gateappliers.h>
 #include <qasm/error.h>
 
+static constexpr size_t nominal_max_qubits = 8;
+
 struct action
 {
     const Gate gate;
@@ -134,13 +136,17 @@ void QasmContext::simulate()
     }
     for (const auto &a : actions)
     {
-        // Propagating interval-valued nominal branches can itself grow exponentially.
-        // Keep that precision path to the calibrated small-circuit regime; larger
-        // reduced diagrams use the compact unit-norm enclosure below.
-        constexpr size_t nominal_max_qubits = 8;
+        // The large-state fallback encloses every normalized state already.
         if (diagram_is_abstract && diagram->height > nominal_max_qubits)
         {
-            reduction::enclose_unitary_image(diagram, a->gate.size);
+            for (size_t j = 0; j < a->qubits.size(); ++j)
+            {
+                if (a->qubits[j] >= diagram->height)
+                    throw std::invalid_argument("Qubit outside diagram");
+                for (size_t k = 0; k < j; ++k)
+                    if (a->qubits[k] == a->qubits[j])
+                        throw std::invalid_argument("Gate operands must be distinct");
+            }
             continue;
         }
         // Single-qubit Pauli gates
@@ -279,15 +285,8 @@ void QasmContext::simulate()
             throw std::runtime_error("Unimplemented gate application: " + a->gate.name);
         }
 
-        if (reduction_max_nodes.has_value())
-        {
-            // A runtime context exclusively owns its root. Gate rewrites may
-            // replace shared subgraphs, so rebuild the auxiliary parent index
-            // before reduction uses it for ownership decisions.
-            diagram->rebuild_parent_links();
-            const auto merges = reduction::max_nodes_per_level(diagram, *reduction_max_nodes);
-            diagram_is_abstract = diagram_is_abstract || merges > 0;
-        }
+        if (reduction_max_nodes)
+            enforce_budget();
     }
     actions.clear();
 }
@@ -440,10 +439,18 @@ void QasmContext::set_reduction_max_nodes(size_t max_nodes)
         throw std::invalid_argument("The reduction node budget must be at least one");
     reduction_max_nodes = max_nodes;
     if (diagram != nullptr)
+        enforce_budget();
+}
+
+void QasmContext::enforce_budget()
+{
+    diagram->rebuild_parent_links();
+    const auto merges = reduction::max_nodes_per_level(diagram, *reduction_max_nodes);
+    if (merges > 0)
     {
-        diagram->rebuild_parent_links();
-        const auto merges = reduction::max_nodes_per_level(diagram, max_nodes);
-        diagram_is_abstract = diagram_is_abstract || merges > 0;
+        diagram_is_abstract = true;
+        if (diagram->height > nominal_max_qubits)
+            reduction::enclose_normalized_state(diagram);
     }
 }
 
