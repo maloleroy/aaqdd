@@ -120,7 +120,9 @@ void QasmContext::create_diagram(bool implicit)
     }
     if (implicit)
         std::cout << "(Built the diagram)" << std::endl;
-    diagram = diagram::Diagram::eig0(storage.get_qubit_count());
+    const auto qubits = storage.get_qubit_count();
+    // A register with no qubits still needs an independently owned root.
+    diagram = qubits == 0 ? new diagram::Diagram(0) : diagram::Diagram::eig0(qubits);
     diagram_is_abstract = false;
 }
 

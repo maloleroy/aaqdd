@@ -429,3 +429,9 @@ TEST(QasmTest, arbitrary_pi_fractions)
     // Test with phase gates
     EXPECT_NO_THROW(r = r.exec("cp(pi/24) a, b;"));
 }
+
+TEST(QasmTest, empty_register_roots_are_independently_owned)
+{
+    auto runtime = exec("@build;\n@build;\n@intervals;");
+    auto other = exec("qubit q;\nh q;\n@intervals;");
+}

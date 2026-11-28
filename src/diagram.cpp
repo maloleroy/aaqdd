@@ -410,7 +410,8 @@ void Diagram::remove_parent(Diagram *parent) noexcept
 
 void Diagram::add_parent(Diagram *parent)
 {
-    if (std::find(parents.begin(), parents.end(), parent) == parents.end())
+    // The immutable shared terminal is never owned or invalidated by a parent.
+    if (this != leaf && std::find(parents.begin(), parents.end(), parent) == parents.end())
         parents.push_back(parent);
 }
 
