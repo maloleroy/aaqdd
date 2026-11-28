@@ -50,4 +50,6 @@ def main (args : List String) : IO UInt32 := do
     IO.println s!"radius {s.radius}"
     IO.println s!"real {z.re.a} {z.re.b}"
     IO.println s!"imag {z.im.a} {z.im.b}"
+    let (lo, hi) := probabilityBounds z s.radius
+    IO.println s!"probability {lo} {hi}"
     return 0

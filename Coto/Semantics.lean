@@ -135,7 +135,7 @@ theorem Gate.onKet_sub (g : Gate n) (u v : Ket n) :
     g.onKet (u-v) = g.onKet u - g.onKet v := by
   apply PiLp.ext; intro x
   cases g with
-  | single op i => exact op.mix_sub .. 
+  | single op i => exact op.mix_sub ..
   | ctrl op c i _ => cases h : x c <;> simp [onKet, Local.onKet, h, Local.mix_sub]
 
 end Coto

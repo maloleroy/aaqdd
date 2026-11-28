@@ -81,4 +81,10 @@ def run (n budget : Nat) (circuit : List (Gate n)) : State n :=
 def State.amplitude (s : State n) (bits : Bits n) : Amp :=
   (s.terms.map (·.amplitude bits)).foldr Amp.add .zero
 
+/-- Rational bounds for the Born probability of a queried basis word. -/
+def probabilityBounds (center : Amp) (radius : Rat) : Rat × Rat :=
+  let mass := center.mass
+  let delta := (2 * sqrtUpper mass.upper + radius) * radius
+  (max 0 (-mass.neg.upper - delta), min 1 (mass.upper + delta))
+
 end Coto
