@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <set>
 #include <unordered_set>
+#include <unordered_map>
 #include <functional>
 
 using std::size_t;
@@ -67,42 +68,47 @@ Diagram *new_height_1_diagram(const ampl::ConcreteState &state)
 
 Evaluation Diagram::evaluate()
 {
-    if (height == 0)
+    // Check the output dimension before allocating level metadata.
+    (void)size();
+    std::vector<std::vector<const Diagram *>> levels(height + 1);
+    levels[height].push_back(this);
+    for (size_t h = height; h > 0; --h)
     {
-        auto ev = Evaluation(0);
-        ev[0] = absi::one;
-        return ev;
+        std::unordered_set<const Diagram *> seen;
+        for (const auto *node : levels[h])
+            for (const auto *side : {&node->left, &node->right})
+                for (const auto &edge : *side)
+                    if (seen.insert(edge.d).second)
+                        levels[h - 1].push_back(edge.d);
     }
-    Evaluation arr(height); // to be returned
-    // used for temporary storage
-    Evaluation left_array(height - 1), right_array(height - 1), tmp(height - 1);
-    for (size_t i = 0; i < tmp.size(); i++)
+
+    // Retain only adjacent layers of dense subvectors. Every shared child is
+    // evaluated once, even when several additive edges reference it.
+    std::unordered_map<const Diagram *, Evaluation> children;
+    for (const auto *node : levels[0])
+        children.try_emplace(node, 0).first->second[0] = absi::one;
+    for (size_t h = 1; h <= height; ++h)
     {
-        left_array[i] = absi::zero;
-        right_array[i] = absi::zero;
-        tmp[i] = absi::zero;
-    }
-    for (const auto &l : left)
-    {
-        tmp = l.d->evaluate();
-        for (size_t i = 0; i < left_array.size(); i++)
+        std::unordered_map<const Diagram *, Evaluation> current;
+        current.reserve(levels[h].size());
+        for (const auto *node : levels[h])
         {
-            left_array[i] = l.x * tmp[i] + left_array[i];
+            auto &out = current.try_emplace(node, h).first->second;
+            auto accumulate = [&](const Branches &edges, size_t offset)
+            {
+                for (const auto &edge : edges)
+                {
+                    const auto &values = children.at(edge.d);
+                    for (size_t j = 0; j < values.size(); ++j)
+                        out[offset + j] = edge.x * values[j] + out[offset + j];
+                }
+            };
+            accumulate(node->left, 0);
+            accumulate(node->right, out.size() / 2);
         }
+        children = std::move(current);
     }
-    for (const auto &r : right)
-    {
-        tmp = r.d->evaluate();
-        for (size_t i = 0; i < left_array.size(); i++)
-        {
-            right_array[i] = r.x * tmp[i] + right_array[i];
-        }
-    }
-    for (size_t i = 0; i < arr.size(); i++)
-    {
-        arr[i] = i < left_array.size() ? left_array[i] : right_array[i - left_array.size()];
-    }
-    return arr;
+    return std::move(children.at(this));
 }
 
 Diagram *Diagram::clone() const

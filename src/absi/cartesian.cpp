@@ -55,6 +55,9 @@ Interval Interval::operator*(const ampl::Real &other) const
 
 Interval Interval::operator*(const Interval &other) const
 {
+    if (bottom_left == top_right && other.bottom_left == other.top_right)
+        return Interval(bottom_left * other.bottom_left);
+
     // Complex multiplication: (a + bi) * (c + di) = (ac - bd) + (ad + bc)i
     // For intervals [z1, z2] * [w1, w2], we need to compute all corners' products
     // z1 = bottom_left, z2 = top_right, w1 = other.bottom_left, w2 = other.top_right
