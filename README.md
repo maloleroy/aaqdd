@@ -1,49 +1,8 @@
-# aaqdd · Certified quantum simulation with additive decision diagrams
+# aaqdd · Abstract additive quantum decision diagrams
 
-aaqdd answers questions about the output of a quantum circuit with a proved error bound. Give the native Lean simulator a circuit, a positive term budget, and a measurement pattern. It returns rational lower and upper Born probabilities. A fully specified basis word also gives an algebraic amplitude and a global Euclidean error radius. [Research report](paper/main.pdf) · [Measurements and raw data](analysis/results/README.md)
+AAQDDs represent quantum state vectors as layered graphs with complex amplitudes on their edges. Outgoing edges on the same side add, and multiple parents can share a child. The C++ OpenQASM interpreter runs circuits on these graphs. Lean checks the mathematical correspondence between the graph algorithms and matrix evolution. [Theory notes](doc/main.pdf)
 
-## Run a verified circuit
-
-Elan reads the pinned Lean toolchain. From the repository root, build the proofs and executable, then prepare a Bell pair and query its last qubit.
-
-```sh
-lake exe cache get Mathlib.Analysis.Complex.Basic Mathlib.Analysis.InnerProductSpace.PiL2 Mathlib.Tactic.Ring Mathlib.Tactic.Linarith Mathlib.Tactic.Positivity Mathlib.Tactic.NormNum
-lake build
-.lake/build/bin/aaqdd-cert 2 2 examples/bell.aaqdd '?1'
-```
-
-```text
-terms 2
-radius 0
-probability 1/2 1/2
-```
-
-The arguments are `QUBITS BUDGET CIRCUIT_FILE QUERY`. Each circuit line contains a lowercase gate and zero-based indices. The runner accepts `x h s t` and `cx ch cs ct`. For a controlled gate the control comes first. Blank lines and `#` comments are allowed. In a query, the leftmost character corresponds to qubit 0. Quote wildcard patterns in the shell. [Example circuit](examples/bell.aaqdd)
-
-For query `11` on this circuit, the output includes `real 0 1/2` and `imag 0 0`. Each pair `a b` denotes the exact number `a + b√2`. The amplitude is therefore √2/2. Reducing the budget to one allows one branch to be discarded, and the radius becomes positive. All reported probabilities refer to the normalized ideal state, including when the retained terms have lost norm.
-
-## What Lean checks
-
-| Result | Guarantee |
-| --- | --- |
-| [Circuit evolution](Aaqdd/Certificate.lean) | After every gate the retained vector is within the reported radius of ideal complex evolution. A positive budget B permits at most B retained terms and at most 2B expanded candidates. |
-| [Discarded mass](Aaqdd/Gram.lean) | Pairwise overlaps compute the exact squared norm of a group of product chains, including constructive and destructive interference. |
-| [Measurements](Aaqdd/Marginal.lean) | Every reported interval encloses the ideal Born probability for the requested pattern, including any number of unspecified sites. |
-| [General additive DAG](Aaqdd/Diagram.lean) | Rational rectangle contraction encloses every compatible amplitude. Cutting an oversized suffix preserves all admitted values and satisfies the width budget when the root level fits. |
-| [Single-root export](Aaqdd/Export.lean) | On a nonempty register, combine all retained chains into one AAQDD, apply a separate cut budget, and bound every matching ideal amplitude in a single complex rectangle. |
-
-The simulator stores exact coefficients in ℚ(√2, i). A local gate updates one spinor per term. A coherent control can split a term into two. On overflow the simulator keeps the terms with the largest estimated squared norms and adds an upper bound on the discarded vector's norm to the radius. A term cap bounds structural size. Rational coefficient lengths can grow with circuit depth. A large radius can give the full probability interval [0, 1]. The proofs cover the executable kernel and its ideal mathematical specification. Text parsing, native compilation, and the runtime are tested parts of the trust boundary.
-
-Recheck the compiled proofs, axiom audit, and independent CLI integration tests with
-
-```sh
-test/replay.sh
-uv run python test/certified_cli.py
-```
-
-## C++ OpenQASM frontend
-
-The C++23 `prompt` supports a wider gate vocabulary including parameterized rotations. Its numerical mode uses binary64. With reduction disabled, an amplitude rectangle can be a rounded point. Widened runs use a separate unit-norm error bound. The Lean proofs above apply to `aaqdd-cert`. [Frontend scope and corrections to the prototype study](paper/KNOWN_ISSUES.md)
+## Run a circuit in C++
 
 ```sh
 git submodule update --init --recursive
@@ -54,7 +13,7 @@ ctest --test-dir build --output-on-failure
 ./build/prompt
 ```
 
-Enter one semicolon-terminated statement per line, or pass a QASM file to `prompt`. Gates queue until a query requests the diagram.
+Enter one semicolon-terminated statement per line, or pass a QASM file to `prompt`. For example, prepare a Bell state and query its amplitude rectangles.
 
 ```text
 qubit[2] q;
@@ -68,9 +27,27 @@ cx q[0],q[1];
 | Directive | Effect |
 | --- | --- |
 | `@reduce(N)` | Cap nodes at each nonterminal level after every gate. |
-| `@exact` | Disable further automatic reduction. Previously lost information stays abstract. |
+| `@exact` | Disable automatic reduction. Previously widened states stay abstract. |
 | `@intervals` | Print the numerical mode and all amplitude rectangles, up to 16 qubits. |
 | `@memory`, `@describe` | Simulate queued gates and report structural bytes or graph statistics. |
 | `@build`, `@list`, `@eval`, `@help` | Build the initial diagram, list queued actions, evaluate, or show command help. |
 
-The original theory notes and project deliverables remain in [doc](doc/) and [deliverables](deliverables/). The archived ACM manuscript and raw comparisons are linked from the [research artifact guide](paper/README.md).
+## Check the graph proofs in Lean
+
+```sh
+lake exe cache get Mathlib.Analysis.Complex.Basic Mathlib.Data.Matrix.Mul Mathlib.LinearAlgebra.Matrix.ConjTranspose Mathlib.Tactic.Linarith Mathlib.Tactic.NormNum
+lake build
+test/replay.sh
+```
+
+| Result | Lean guarantee |
+| --- | --- |
+| [Graph semantics](Aaqdd/Graph.lean) and [state-vector encoding](Aaqdd/GraphTable.lean) | Each basis word selects a side at every layer. The sum counts each weighted edge occurrence. Encoding a positive-height vector as a prefix trie recovers its coefficients exactly. |
+| [Exact gate and circuit correspondence](Aaqdd/GraphGates.lean) | The recursive quadrant rewrite at a consecutive block agrees with mathlib's matrix-vector product, with identity on untouched qubits. This includes the specialized X, phase and nonterminal global-phase rewrites and composition in circuit order. |
+| [SWAP routing](Aaqdd/GraphRouting.lean) | Applying a supplied adjacent-SWAP ladder, a local gate, and the reversed ladder gives the corresponding conjugated matrix. Reordering operands permutes both matrix indices. |
+| [Exact reductions](Aaqdd/GraphReduction.lean) and [coefficient tables](Aaqdd/CoefficientTable.lean) | Dead-edge pruning and repacking into a shared suffix basis preserve each amplitude rectangle. |
+| [Widening reductions](Aaqdd/GraphReduction.lean) and [non-additive chaining](Aaqdd/GraphChain.lean) | Replacing two nodes by a common enclosure widens each coordinate through arbitrary additive parents. The coefficient-wise merge aligns edge occurrences, and chaining yields one node per layer. |
+| [Interval gates](Aaqdd/GraphEnclosure.lean) and [gates after widening](Aaqdd/GraphTable.lean) | Direct rewrites enclose every compatible assignment of concrete edge amplitudes and gate entries. Re-encoding the componentwise enclosure as an amplitude trie extends the guarantee to every vector in that enclosure. |
+| [Normalized-state fallback](Aaqdd/GraphNorm.lean) | The unit square encloses every amplitude after a circuit of unitary matrices on a normalized state. |
+
+The theorems use exact complex arithmetic and Cartesian boxes with rational endpoints. C++ uses binary64, and its direct simulation reports nominal values. Native rounding, pointer operations, and the operand-to-ladder planner are covered separately from the Lean theorem statements. The earlier Lean product-chain executable remains available as an optional research artifact. [Proof map and scope](doc/FORMALIZATION.md) · [Research artifacts](paper/README.md)

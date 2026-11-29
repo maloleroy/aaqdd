@@ -1,6 +1,6 @@
 # Scope of the guarantees
 
-## Verified simulator
+## Optional product-chain artifact
 
 The model is pure-state unitary evolution from the all-zero basis state. It covers X, H, S, T and one-control versions with distinct operands. It computes final measurement probabilities for basis words and wildcard patterns. Dynamic circuits, noise channels, and arbitrary-angle rotations require additional semantics. The executable and proof share the circuit fold and arithmetic. The reader, compiler, runtime, allocator and hardware are outside the formal model.
 
@@ -17,4 +17,4 @@ The archived C++ ACM paper and its data describe the implementation at `2bec253`
 
 Current C++ runs can repack small diagrams into a dense middle coefficient layer when it fits the cap. Once a larger register widens, the normalized unit box encloses subsequent states with zero midpoint. These changes affect accuracy, timings and retained storage. Reproduce the archived comparisons using their recorded revision. Native pointer ownership, floating-point gate implementations and OpenQASM semantics have regression coverage without a Lean refinement proof.
 
-The historical derivations under `doc/Reduction` include coefficient-wise merge proposals. Under independent-occurrence semantics, two opposite-signed edges to a shared uncertain child may span a nonzero interval. The verified cut contracts the contributions independently before replacing the suffix. [Formal semantics](../Aaqdd/Diagram.lean)
+The current graph proofs cover the uniform merge and the coefficient-wise merge with an occurrence alignment. The previous product-chain artifact includes a separate verified suffix cut. [Graph correspondence](../doc/FORMALIZATION.md) · [Suffix cut](../Aaqdd/Diagram.lean)

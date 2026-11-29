@@ -51,31 +51,37 @@ or $\gamma_k \sqcup \mathbf{0}$, rather than $\alpha_i$ or $\gamma_k$ alone. Thi
 necessary: retaining a unique coefficient exactly would force that contribution to be present
 and would therefore fail to contain the operand in which the branch is absent.
 
-The formula above assumes a non-additive context as well as non-additive operands. This condition
-matters for additive diagrams with interval coefficients. Separate edges are independent
-contributions in the interval evaluation; combining coefficients can reintroduce a correlation and
-cancel uncertainty that those contributions encode. The general additive implementation therefore
-uses a compact uniform enclosure: every amplitude of the merged node is bounded by the join of the
-two nodes' global enclosures. This is less precise than the formula above, but it is monotone under
-arbitrary additive parents and avoids an exponentially growing multiset of branches. Once a merge
-has occurred, subsequent unitary gates are enclosed using their row-norm bound rather than a
-correlation-sensitive structural rewrite.
+\paragraph{Parallel edges.}
+In an additive row, align edge \emph{occurrences} that point to the same child.
+Each occurrence from each operand must appear exactly once. An unmatched
+occurrence is paired with zero. The result has one edge per slot, so a child
+may appear several times. In particular, two edges of weights $1$ and $-1$
+visiting the interval $[-1,1]$ contribute $[-2,2]$ in rectangle arithmetic.
+Summing the weights first would incorrectly produce $[0,0]$.
 
-\noindent\underline{\textbf{Proof:}} Let $f : \mathcal{D}_n \times \mathcal{D}_n \rightarrow \mathcal{D}_n$ be our diagram transofrmation.
-Let $\alpha_0, \alpha_1, \beta_0, \beta_1 \in \mathcal{A}_0$ such that $\alpha_0 \subset \beta_0$ and $\alpha_1 \subset \beta_1$.
-\begin{align*}
-&\min(\min \RE(\beta_0), \min \RE(\beta_1)) \le \min(\min \RE(\alpha_0), \min \RE(\alpha_1)) & \text{and} \\
-&\max(\max \RE(\beta_0), \max \RE(\beta_1)) \ge \max(\max \RE(\alpha_0), \max \RE(\alpha_1))&
-\end{align*}
+\begin{proof}
+In a matched slot, either original coefficient lies within the hull. In an
+unmatched slot the hull also contains zero, which reconstructs the absent
+contribution. Interval multiplication is monotone in both arguments.
+Summing slot by slot proves inclusion for both operand rows. Repeat on the
+other side and apply the merging theorem to all incoming edges. Thus the
+alignment also works under additive parents. See \texttt{alignedMerge\_sound}.
+\end{proof}
 
-\noindent thus $\RE(\alpha_0 \sqcup \alpha_1) \subset \RE(\beta_0 \sqcup \beta_1)$. The same goes for imaginary parts, hence $\alpha_0 \sqcup \alpha_1 \subset \beta_0 \sqcup \beta_1$.
-With a very similar proof, we can show that $\alpha_0 + \alpha_1 \subset \beta_0 + \beta_1$.
+\paragraph{Uniform merge in C++.}
+The implementation can instead use a shared all-ones suffix with coefficient
+$\rho(A)\sqcup\rho(B)$ on each side of the new root. The radius enclosure
+contains every suffix amplitude of its operand. The merging theorem then gives
+inclusion through the redirected edges.
+See \texttt{forceMerge\_sound} and \texttt{DAG.radiusBox\_sound} in
+\texttt{Aaqdd/GraphReduction.lean}.
 
-From there it comes that $\forall x \in X, \text{ampl}(A, x) \subset \text{ampl}(C, x)$ and $\forall x \in X, \text{ampl}(B, x) \subset \text{ampl}(C, x)$, and inductively:
-\begin{align*}
-\displaystyle\sum_{l \in \{l_0, ..., l_{k-1}\}} \text{ampl}(A, l) * l \subset &\displaystyle\sum_{l \in \{l_0, ..., l_{k-1}\}} \text{ampl}(C, l) * l\quad\quad \text{and} \\
-\displaystyle\sum_{r \in \{r_0, ..., r_{m-1}\}} \text{ampl}(A, r) * r\subset &\displaystyle\sum_{r \in \{r_0, ..., r_{m-1}\}} \text{ampl}(C, r) * r
-\end{align*}
-
-We now have $A \le C$, and since $A$ and $B$ are interchangeable, $B \le C$. Consequently, $f$ is a merge approximation and according to the merging theorem, a global approximation can be derived from it.
-\hfill{} $\boxed{}$
+\paragraph{Exact reductions.}
+An empty internal node contributes zero on either side. Deleting its incoming
+edges bottom-up preserves every evaluated rectangle (\texttt{DAG.prune\_exact}).
+The small-register reducer can also re-encode a table of evaluated coefficients.
+Its prefix trie selects the row; its middle edges carry the coefficients and
+point into a shared dictionary of suffix basis vectors. Exactly one basis
+suffix matches a given output word. The graph therefore evaluates to its input
+table, including zero entries (\texttt{repack\_exact} in
+\texttt{Aaqdd/CoefficientTable.lean}).

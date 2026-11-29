@@ -18,7 +18,7 @@ Obviously, we would like gate application on diagrams to follow gate application
 \end{definition}
 
 In the case of consecutive qubits ($q_{i+1} = q_i+1$), since in matrix form
-$$P_q = \left(\bigotimes^{q_1-1} I\right) \otimes P \otimes \left(\bigotimes^{m-k-q_1-1} I\right)$$
+$$P_q = \left(\bigotimes^{q_1} I\right) \otimes P \otimes \left(\bigotimes^{m-k-q_1} I\right)$$
 we expect the application of $P_q$ to be able to be performed "locally" on the diagram, i.e. without having to consider the whole diagram but only the qubits of $q$.
 
 \section{Single-qubit gates}
@@ -74,3 +74,48 @@ l_1 \arrow[r, no head, dotted] & l_k &                                          
                                                   &                       &       &                                                                                            &                & M_{00} \arrow[u, Rightarrow]                                              & M_{01} \arrow[u, Rightarrow]                  & M_{10} \arrow[u, Rightarrow]                                             & M_{11} \arrow[u, Rightarrow]
 \end{tikzcd}
 \end{center}
+
+
+\section{Graph-to-matrix correspondence}
+Write $x$ for the output word on a consecutive gate block, $y$ for an input
+word on that block, $a$ for the unchanged prefix and $z$ for the unchanged
+suffix. For complex edge weights the checked equation is
+\[
+   \mathcal E(\operatorname{rewrite}_{|a|}(M,D))(a x z)
+      =\sum_y M_{xy}\,\mathcal E(D)(a y z).
+\]
+The rewrite uses the prefix \emph{length} and acts on all rows at that depth.
+For an output side $b$ and an input side $c$, it descends through the quadrant
+$M_{bc}$. At a scalar block it multiplies the edge weight and reuses the
+suffix. A zero block contributes no edge. Splitting the matrix sum by the first
+input bit gives these two edge lists. Induction on the number of gate qubits
+proves the equation at the target layer. Linearity of each additive parent
+lifts it through the prefix. Multiplying the embedded matrices in execution
+order proves the circuit equation in \texttt{Aaqdd/GraphGates.lean}.
+
+Adjacent SWAPs permute the basis bits. Routing to the gate and undoing the
+exchanges conjugates its embedded matrix by that permutation. Both indices of
+the local matrix must also respect the gate's operand order. These identities
+are checked in \texttt{Aaqdd/GraphRouting.lean}.
+
+\paragraph{Which interval statement follows?}
+Fix a complex value in each edge box and each matrix-entry box. All visits to
+a particular edge use the same value. The rewritten rectangle graph encloses
+the resulting exact matrix image (\texttt{applyBox\_sound}). The Cartesian
+product of the evaluated component boxes can contain additional states.
+For example, a prefix edge of weight $u\in[-1,1]$ above the suffix $(1,1)$
+represents $(u,u)$ on that prefix. Its individual component boxes admit
+$(3/5,-4/5)$. The orthogonal gate
+\[
+   \frac15\begin{pmatrix}3&4\\4&-3\end{pmatrix}
+\]
+maps that vector's second component to $24/25$, while the direct rewrite
+on the suffix gives $u/5\in[-1/5,1/5]$.
+
+After a componentwise widening there are two checked alternatives.
+Rebuilding the amplitude trie gives each coordinate an independent coefficient.
+The structural gate then encloses the image of every vector in the input boxes
+(\texttt{gate\_after\_widening}); rebuilding can require exponential space.
+For normalized states, the square $[-1,1]+i[-1,1]$ encloses every coordinate
+after any sequence of unitary matrices (\texttt{unitaryCircuit\_enclosed}).
+The large-register C++ fallback uses the latter bound.

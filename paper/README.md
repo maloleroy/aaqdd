@@ -1,8 +1,8 @@
 # Research artifact
 
-[Current technical report](main.pdf) · [LaTeX source](main.tex) · [Measured results](../analysis/results/README.md) · [Scope and errata](KNOWN_ISSUES.md)
+[Product-chain study](main.pdf) · [LaTeX source](main.tex) · [Measured results](../analysis/results/README.md) · [Scope and errata](KNOWN_ISSUES.md)
 
-The report gives the general AAQDD semantics, the product-chain specialization, the truncation and measurement proofs, structural cost bounds, and measurements. It distinguishes the compiled Lean simulator from the C++ OpenQASM frontend. The report builds with pdfLaTeX, latexmk, Latin Modern, TikZ, booktabs and standard mathematics packages.
+This historical study covers the product-chain specialization, the truncation and measurement proofs, structural cost bounds, and measurements. The default Lean library now verifies the graph algorithms of the native C++ simulator. [Theory notes](../doc/main.pdf) · [Proof map](../doc/FORMALIZATION.md) The report builds with pdfLaTeX, latexmk, Latin Modern, TikZ, booktabs and standard mathematics packages.
 
 ```sh
 make -C paper pdf

@@ -8,7 +8,7 @@ Intuitively, if $A$ and $B$ are in $\mathcal{A}_n$ and $A \subset B$, the abstra
 
 \section{Decision diagrams}
 
-We inductively define abstract additive quantum decision diagrams (AAQDDs), starting from zero-depth decision. The only zero-depth diagram is $\boxed{1}$. Let for every set $E$ be the set of finite subsets of $E$: $\mathscr{P}_f(E) = \{ A \subset E / |A| < \infty \}$. If the set $\mathcal{D}_n$ of diagrams of depth $n$ is defined, $n+1$-depth diagrams can have a finite number of left children in $\mathcal{D}_n$ and a finite number of right children in $\mathcal{D}_n$, each being associated with an abstract amplitude in $\mathcal{A}_0$.
+We inductively define abstract additive quantum decision diagrams (AAQDDs), starting from zero-depth decision. The only zero-depth diagram is $\boxed{1}$. Write $\mathscr{L}_f(E)$ for the finite lists over $E$. Two edges with identical labels and destinations contribute twice to the branch sum. If the set $\mathcal{D}_n$ of diagrams of depth $n$ is defined, $n+1$-depth diagrams can have a finite number of left children in $\mathcal{D}_n$ and a finite number of right children in $\mathcal{D}_n$, each being associated with an abstract amplitude in $\mathcal{A}_0$.
 
 \begin{center}
     % https://tikzcd.yichuanshen.de/#N4Igdg9gJgpgziAXAbVABwnAlgFyxMJZAZgBoAGAXVJADcBDAGwFcYkQAREAX1PU1z5CKcqQCM1Ok1bsoAfXI8+IDNjwEiY8ZIYs2iEADpjS-mqFEATNpq6ZB+cDABaMd1MqB64cgAsNqT12AHM5MQ9VQQ0UAFYAu30jE14zKJ8ANnjpRNDgAFtXd25JGChg+CJQADMAJwg8pFEQHAgkMkD7EAAdLqY0AAt6OSdCkBpGegAjGEYABS8LA0YYKpwxkEYsMESoejh+0o9a+saaFqR-DsSe6ZwhxXGpmfnzaJAarGD+tZSQY4bEE1zohMld2DcYHdhgU3OsJtM5gs3stVkc6gCga1EFowQYen1Bgo4U9Ea9hO9Pt84VsdnsDlAeJRuEA
@@ -18,14 +18,16 @@ We inductively define abstract additive quantum decision diagrams (AAQDDs), star
     \end{tikzcd}
 \end{center}
 
-Defining $\mathcal{D}_{n+1} = \mathscr{P}_f(\mathcal{A}_0 \times \mathcal{D}_n) \times \mathscr{P}_f(\mathcal{A}_0 \times \mathcal{D}_n)$ thus comes naturally. Eventually, let $\mathcal{D} = \bigcup_{n \in \mathbb{N}} \mathcal{D}_n$ the set of all AAQDDs.
+Defining $\mathcal{D}_{n+1} = \mathscr{L}_f(\mathcal{A}_0 \times \mathcal{D}_n) \times \mathscr{L}_f(\mathcal{A}_0 \times \mathcal{D}_n)$ thus comes naturally. Eventually, let $\mathcal{D} = \bigcup_{n \in \mathbb{N}} \mathcal{D}_n$ the set of all AAQDDs.
 
 \section{Sub-diagrams}
 
 Sub-diagrams (or nodes) of a diagram $D \in \mathcal{D}_n$ for all $n \in \mathbb{N}$, are defined inductively:
-$$\mathcal{N}(\boxed{1}) = \boxed{1}$$
-$$\forall D, G \in \mathscr{P}_f(\mathcal{A}_0 \times \mathcal{D}_n), \mathcal{N}(D, G) = \{d ; (\alpha, d) \in D \cup G\} \cup
-\bigcup_{(\alpha, d) \in D \cup G} \mathcal{N}(d)$$
+$$\mathcal{N}(\boxed{1}) = \{\boxed{1}\}$$
+$$\forall D, G \in \mathscr{L}_f(\mathcal{A}_0 \times \mathcal{D}_n), \mathcal{N}(G, D) = \{(G,D)\} \cup
+\bigcup_{(\alpha, d) \in G \!+\! D} \mathcal{N}(d)$$
+
+Here $G+D$ concatenates edge lists. In a layered graph the set uses node identifiers, so a shared child is counted once.
 
 We also define $\mathcal{N}_i(D) = \mathcal{N}(D) \cap \mathcal{D}_i$ for all $i \in \mathbb{N}$ the nodes "at height $i$".
 
@@ -35,16 +37,18 @@ Now that we defined our decision diagrams, we can evaluate them to get abstract 
 
 $$\mathcal{E}_0(\boxed{1}) = \{1\}$$
 
-$$\forall D, G \in \mathscr{P}_f(\mathcal{A}_0 \times \mathcal{D}_n), \mathcal{E}_{n+1}(D, G) =
+$$\forall D, G \in \mathscr{L}_f(\mathcal{A}_0 \times \mathcal{D}_n), \mathcal{E}_{n+1}(G, D) =
 \begin{pmatrix}
     \displaystyle\sum_{(\alpha, g) \in G} \alpha * \mathcal{E}_n(g) \\
     \displaystyle\sum_{(\beta, d) \in D} \beta * \mathcal{E}_n(d) \\
 \end{pmatrix}
-\quad\text{with}
+.
 $$
 
-Since there is no risk of ambiguity, defining $\mathcal{E} : \bigcup \mathcal{D}_n \rightarrow \bigcup \mathcal{A}_n$ is not problematic. With this last function, we can now evaluate all our AAQDDs and define a partial order $\le$ on $\mathcal{D}$, with:
+Since there is no risk of ambiguity, defining $\mathcal{E} : \bigcup \mathcal{D}_n \rightarrow \bigcup \mathcal{A}_n$ is not problematic. With this last function, we can now evaluate all our AAQDDs and define a preorder $\le$ on $\mathcal{D}$, with:
 $$\forall A, B \in \mathcal{D}, A \le B \iff \mathcal{E}(A) \subset \mathcal{E}(B)$$
+
+Distinct graph representations can evaluate to the same vector. Quotienting by this equivalence gives a partial order.
 
 Additionally, we extend the definition of the imprecision function $\mathcal{I}$ to diagrams: $\forall D \in \mathcal{D}, \mathcal{I}(D) = \mathcal{I}(\mathcal{E}(D))$. Note that $\forall A, B \in \mathcal{D}_n, A \le B$ implies that $\mathcal{I}(A) \le \mathcal{I}(B)$ but that the reciprocal is not generally true.
 
@@ -55,12 +59,12 @@ We would like to define a scale $\delta : \mathcal{D}_n \rightarrow X$ with $(X,
 Let $X = \mathcal{A}_0 \times \mathbb{R}^+$ and $\delta(A) = (\rho(A), \varepsilon(A))$ be inductively defined by:
 $$\delta(\boxed{1}) = (\{1\}, \{0\})$$
 
-$$\forall G, D \in \mathscr{P}_f(\mathcal{A}_0 \times \mathcal{D}_n),
+$$\forall G, D \in \mathscr{L}_f(\mathcal{A}_0 \times \mathcal{D}_n),
 \rho((G, D))
 = \left(\sum_{(l, L) \in G} l \rho(L) \right) \bigsqcup \left(\sum_{(r, R) \in D} r \rho(R) \right)$$
 
 \begin{multline*}
-\forall G, D \in \mathscr{P}_f(\mathcal{A}_0 \times \mathcal{D}_n),
+\forall G, D \in \mathscr{L}_f(\mathcal{A}_0 \times \mathcal{D}_n),
 \varepsilon((G, D))
 = \left(\sum_{(l, L) \in G} l \max|\rho(L) \ominus \varepsilon(L)| + \varepsilon(L)\right) \\
 \bigsqcup \left(\sum_{(r, R) \in D} r \max|\rho(R) \ominus \varepsilon(R)| + \varepsilon(R)\right)

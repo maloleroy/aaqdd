@@ -18,7 +18,7 @@ $$\mathcal{C}_f(D) = \mathcal{I}(f(D)) - \mathcal{I}(D)$$
 
 Let $n \in \mathbb{N}^*$, $N \ge n$, and $f$ be a merge approximation. Moreover let $w : \mathcal{D}_N \rightarrow \mathcal{D}_n \times \mathcal{D}_n$ be a choice function at height $n$ in $\mathcal{D}_N$, meaning that $\forall D, w(D) \in \mathcal{N}_n(D) \times \mathcal{N}_n(D)$. Now we define:
 
-$$\function{f | w}{\mathcal{D}_N}{\mathcal{D}_N}{D}{r_N(B, C, r_N(A, C, D))\quad \text{with}~C = f(w(D))}$$
+$$\function{f | w}{\mathcal{D}_N}{\mathcal{D}_N}{D}{r_N(B, C, r_N(A, C, D))\quad \text{with}~(A,B)=w(D),\ C = f(A,B)}$$
 
 With $\forall i > 0, r_i : \mathcal{D}_n \times \mathcal{D}_n \times \mathcal{D}_i \rightarrow \mathcal{D}_i$ the replacement function defined by:
 $$\begin{cases}
@@ -34,7 +34,13 @@ $$
 
 \noindent\underline{\textbf{Merging theorem:}} Let $f$ be a merge approximation at height $n$ and $w$ be a choice function at height $n$ in $\mathcal{D}_N$. $f|w$ is a global approximation in $\mathcal{D}_N$.
 
-\noindent\underline{Proof:} Let $D \in \mathcal{D}_N$, $(A, B) = w(D)$ and $C = f(w(D))$. By ascending induction (in height), it comes that $\forall U, V \in \mathcal{D}_n, U \le V \Rightarrow r_N(U, V, D) \le D$. Meanwhile, $f$ is a merge approximation so $A \le C$, thus $r_N(A, C, D) \le D$.
-
-Proving that $r_N(A, C, D) \le D$ is mostly enough to prove the theorem, because once it is proven we only have let $D' = r_N(A, C, D)$ and use this result on $B$ and $D'$ to conclude that $r_N(B, C, D') \le D'$. The only problem is that we would need $C' = f(w(D'))$ instead of $C$ to reuse the exact same result demonstrated earlier.
-\hfill{} $\boxed{}$
+\begin{proof}
+Fix $(A,B)=w(D)$ and $C=f(A,B)$. Redirect each occurrence of an edge to either
+selected node to the same new node $C$, preserving its weight and multiplicity.
+At the replacement level both original vectors are contained in $\mathcal E(C)$.
+All other rows are identical. At each parent, multiplication by an edge box and
+addition of the resulting boxes are monotone for inclusion. Induction over the
+ancestors gives $D\le (f|w)(D)$. This also proves soundness of any finite sequence
+of such replacements by transitivity. The choice function is evaluated once per
+merge. See \texttt{redirect\_sound} in \texttt{Aaqdd/GraphReduction.lean}.
+\end{proof}
