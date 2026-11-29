@@ -58,8 +58,6 @@ TEST_F(PolarTest, angle_interval_operations)
 {
     EXPECT_EQ(ra, ra_other);
     EXPECT_EQ(ra + rb, ra_plus_rb);
-    // EXPECT_EQ(ra * rb, ra_times_rb);
-    std::cout << ra.max() << " " << rb.max() << std::endl;
     EXPECT_EQ(ra | rb, ra_join_rb) << (ra | rb).min() << " ; " << (ra | rb).delta();
 }
 
@@ -99,4 +97,42 @@ TEST_F(PolarTest, exp_2ipi_over)
     auto i = polar::Interval::exp_2ipi_over(4);
     EXPECT_EQ(m, mref);
     EXPECT_EQ(i, polar::Interval(ampl::i));
+}
+
+TEST_F(PolarTest, lifted_arcs_cross_the_branch_cut)
+{
+    const AngleInterval wrap(1.75, 0.5);
+    EXPECT_EQ(wrap + AngleInterval(0.5, 0.25), AngleInterval(0.25, 0.75));
+    EXPECT_EQ(wrap + AngleInterval(1.0, 1.5), AngleInterval(0.0, 2.0));
+    EXPECT_EQ(wrap | AngleInterval(0.125, 0.25), AngleInterval(1.75, 0.625));
+    EXPECT_EQ(AngleInterval(0.125, 0.25) | wrap, AngleInterval(1.75, 0.625));
+    const auto narrow = AngleInterval(1.0, 1e-14) + AngleInterval(0.0);
+    EXPECT_EQ(narrow.delta(), 1e-14);
+    EXPECT_NE(narrow, AngleInterval(1.0));
+}
+
+TEST_F(PolarTest, origin_and_complex_points)
+{
+    EXPECT_THROW(PositiveInterval(-1.0), std::range_error);
+    EXPECT_EQ(polar::Interval(PositiveInterval(0.0), ra), polar::zero);
+    EXPECT_EQ(polar::zero | i1, polar::Interval(PositiveInterval(0., 5.), ra));
+    EXPECT_EQ(i1 | polar::zero, polar::zero | i1);
+    EXPECT_EQ(polar::Interval(ampl::one + ampl::i),
+              polar::Interval(PositiveInterval(std::abs(ampl::one + ampl::i)), AngleInterval(0.25)));
+}
+
+TEST_F(PolarTest, disk_addition)
+{
+    const polar::Interval disk9(PositiveInterval(0., 9.), AngleInterval(0., 2.));
+    EXPECT_EQ(i1 + i2, disk9);
+    EXPECT_EQ(i1.enclosing_sum(i2), disk9);
+    EXPECT_EQ(polar::zero.enclosing_sum(i1), i1);
+    EXPECT_EQ(i1.enclosing_sum(polar::zero), i1);
+    const polar::Interval minus_one(-1.0);
+    EXPECT_EQ(polar::one.enclosing_sum(minus_one),
+              polar::Interval(PositiveInterval(0., 2.), AngleInterval(0., 2.)));
+    EXPECT_EQ(polar::one.enclosing_sum(minus_one).enclosing_sum(i1),
+              polar::one.enclosing_sum(minus_one.enclosing_sum(i1)));
+    // A segment on the real axis has an interval of possible sums.
+    EXPECT_EQ(i2 + minus_one, polar::Interval(PositiveInterval(0., 5.), AngleInterval(0., 2.)));
 }

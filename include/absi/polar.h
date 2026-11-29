@@ -52,15 +52,13 @@ namespace polar
         Real max() const noexcept;
 
     protected:
-        /// @brief The minimal value of the interval
-        /// `0 < @ref min < 2` is expressed in radians to limit
+        /// Start in half-turns, normalized to [0, 2).
         Real _min;
 
         /// @brief The wideness/uncertainty of the interval
         /// Values in the interval are between @ref min and @ref min + @ref delta
         /// Moreover, 0 <= @ref delta <= 2
         Real _delta;
-        void set_remainder() noexcept;
     };
 
     class Interval
@@ -81,6 +79,9 @@ namespace polar
 
         [[nodiscard]] Interval operator+(const Interval &other) const;
 
+        /// Graph addition from Polar.add. Two nonzero operands give a full disk.
+        [[nodiscard]] Interval enclosing_sum(const Interval &other) const;
+
         [[nodiscard]] Interval operator*(const Interval &other) const noexcept;
 
         [[nodiscard]] Interval operator|(const Interval &other) const noexcept;
@@ -93,7 +94,7 @@ namespace polar
 
     protected:
         /**
-         * @brief Checks if the number is real.
+         * @brief Checks whether the sector represents a single real number.
          *
          * @return true if the number is real, false otherwise.
          */
