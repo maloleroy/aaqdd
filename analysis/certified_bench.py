@@ -19,6 +19,8 @@ def cases():
     for n in (64, 1024, 4096):
         ghz = ["h 0", *(f"cx {i - 1} {i}" for i in range(1, n))]
         yield "ghz", n, 2, ghz, "1" * n
+        if n == 4096:
+            yield "ghz_marginal", n, 2, ghz, "1" + "?" * (n - 2) + "1"
     # Near recurrence of the HT rotation leaves a small |1> component.
     gates = ["h 0", "t 0"] * 407 + ["cx 0 1"]
     for budget in (1, 2):
@@ -56,7 +58,10 @@ def measure(repeats: int) -> dict:
                 result = dict(line.split(" ", 1) for line in text.splitlines())
                 if int(result["terms"]) > budget:
                     raise ValueError("width violation")
-                if name == "ghz" and (result["radius"], result["probability"]) != ("0", "1/2 1/2"):
+                if name.startswith("ghz") and (result["radius"], result["probability"]) != (
+                    "0",
+                    "1/2 1/2",
+                ):
                     raise ValueError("unexpected GHZ result")
                 if (
                     name == "near_recurrence"
