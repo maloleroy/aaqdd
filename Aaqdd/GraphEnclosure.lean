@@ -3,9 +3,10 @@ public import Aaqdd.GraphGates
 public import Aaqdd.GraphReduction
 
 /-! A compatible choice fixes one complex amplitude inside each edge box.
-The rectangle rewrite must contain matrix evolution for every such choice. -/
+The interval rewrite must contain matrix evolution for every such choice. -/
 @[expose] public section
 namespace Aaqdd.Graph
+variable {D : Type} [AmplitudeDomain D]
 noncomputable section
 
 def mapEdges (f : A → B) (es : Edges A J) : Edges B J := es.map fun (w,j) => (f w,j)
@@ -56,49 +57,48 @@ theorem transformBy_map (f : A → B) (g : F → G) (src : Skip F) (dst : Skip G
         congr 1 <;> apply map_emit f g src dst skip <;> intros <;> rfl
       · apply ih
 
-/-- An exact edge or matrix coefficient together with its containing rectangle. -/
-structure Entry where
-  box : Box
+/-- An exact edge or matrix coefficient together with its containing interval. -/
+structure Entry (D : Type := Box) [AmplitudeDomain D] where
+  box : D
   value : ℂ
-  valid : box.Holds value
+  valid : AmplitudeDomain.Holds box value
 
-def Entry.times (a b : Entry) : Entry :=
-  ⟨a.box.mul b.box, a.value*b.value, Rect.mul_holds a.valid b.valid⟩
+def Entry.times (a b : Entry D) : Entry D :=
+  ⟨AmplitudeDomain.mul a.box b.box, a.value*b.value, AmplitudeDomain.mul_holds a.valid b.valid⟩
 
-private theorem dot_contains (es : Edges Entry J) (v : J → ℂ) (b : J → Box)
-    (h : ∀ j, (b j).Holds (v j)) :
-    (total b (mapEdges Entry.box es)).Holds
+private theorem dot_contains (es : Edges (Entry D) J) (v : J → ℂ) (b : J → D)
+    (h : ∀ j, AmplitudeDomain.Holds (b j) (v j)) :
+    AmplitudeDomain.Holds (total b (mapEdges Entry.box es))
       (dot 0 (·+·) (·*·) v (mapEdges Entry.value es)) := by
   induction es with
-  | nil => exact Rect.holds_zero
-  | cons e es ih => exact Rect.add_holds (Rect.mul_holds e.1.valid (h e.2)) ih
+  | nil => exact AmplitudeDomain.holds_zero.mpr rfl
+  | cons e es ih => exact AmplitudeDomain.add_holds (AmplitudeDomain.mul_holds e.1.valid (h e.2)) ih
 
-theorem DAG.eval_contains (d : DAG Entry n I) (x : Word n) (i : I) :
-    ((d.mapWeights Entry.box).box x i).Holds ((d.mapWeights Entry.value).eval x i) := by
+theorem DAG.eval_contains (d : DAG (Entry D) n I) (x : Word n) (i : I) :
+    AmplitudeDomain.Holds ((d.mapWeights Entry.box).box x i) ((d.mapWeights Entry.value).eval x i) := by
   induction d with
-  | leaf => exact Rect.holds_one
+  | leaf => exact AmplitudeDomain.holds_one
   | layer row d ih => exact dot_contains _ _ _ (ih x.2)
 
-def zeroBoxes : Skip Box := by
-  classical exact fun m => decide (∀ x y, m x y = Box.zero)
+def zeroBoxes : Skip D := by
+  classical exact fun m => decide (∀ x y, m x y = AmplitudeDomain.zero)
 
-def entryModel : Interpretation Entry where
+def entryModel : Interpretation (Entry D) where
   value := Entry.value
   skip := fun m => zeroBoxes (m.map Entry.box)
   sound := by
     classical
     intro k m hz x y
-    have h := (of_decide_eq_true hz : ∀ i j, (m i j).box = Box.zero) x y
+    have h := (of_decide_eq_true hz : ∀ i j, (m i j).box = AmplitudeDomain.zero) x y
     have hv := (m x y).valid
     rw [h] at hv
-    simp [Box.Holds, Box.zero, Rect.Holds, Rect.zero, Span.Holds, Span.point] at hv
-    exact Complex.ext (le_antisymm hv.1.2 hv.1.1) (le_antisymm hv.2.2 hv.2.1)
+    exact AmplitudeDomain.holds_zero.mp hv
 
 /-- The output depends only on interval data. Matrix entries and graph edges
 can include irrational concrete amplitudes. -/
-def applyBox (p s k : Nat) (M : Square Box (k+1)) :
-    DAG Box ((s+(k+1))+p) I → DAG Box ((s+(k+1))+p) I :=
-  atDepth (transformBy zeroBoxes Box.mul s k id (fun _ => M)) p
+def applyBox (p s k : Nat) (M : Square D (k+1)) :
+    DAG D ((s+(k+1))+p) I → DAG D ((s+(k+1))+p) I :=
+  atDepth (transformBy zeroBoxes AmplitudeDomain.mul s k id (fun _ => M)) p
 
 private theorem atDepth_map (f : A → B) (src : {J : Type} → DAG A h J → DAG A h J)
     (dst : {J : Type} → DAG B h J → DAG B h J)
@@ -109,14 +109,14 @@ private theorem atDepth_map (f : A → B) (src : {J : Type} → DAG A h J → DA
   | zero => exact comm d
   | succ p ih => cases d; simp only [atDepth, DAG.mapWeights, ih]
 
-theorem applyBox_sound (M : Square Entry (k+1)) (d : DAG Entry ((s+(k+1))+p) I)
+theorem applyBox_sound (M : Square (Entry D) (k+1)) (d : DAG (Entry D) ((s+(k+1))+p) I)
     (x : Word ((s+(k+1))+p)) (i : I) :
-    ((applyBox p s k (M.map Entry.box) (d.mapWeights Entry.box)).box x i).Holds
+    AmplitudeDomain.Holds ((applyBox p s k (M.map Entry.box) (d.mapWeights Entry.box)).box x i)
       (((embedded p s (M.map Entry.value)).mulVec (fun w => (d.mapWeights Entry.value).eval w i)) x) := by
   let result := atDepth (transformBy entryModel.skip Entry.times s k id (fun _ => M)) p d
   have boxes : result.mapWeights Entry.box = applyBox p s k (M.map Entry.box) (d.mapWeights Entry.box) :=
     atDepth_map _ _ _ (fun a => transformBy_map Entry.box Entry.box entryModel.skip zeroBoxes (fun _ => rfl)
-      Entry.times Box.mul (fun _ _ => rfl) s k id (fun _ => M) a) p d
+      Entry.times AmplitudeDomain.mul (fun _ _ => rfl) s k id (fun _ => M) a) p d
   have exacts : result.mapWeights Entry.value = atDepth
       (transformBy entryModel.skip (fun c w => c.value*w) s k id (fun _ => M)) p (d.mapWeights Entry.value) :=
     atDepth_map _ _ _ (fun a => transformBy_map Entry.value id _ _ (fun _ => rfl)

@@ -5,6 +5,7 @@ public import Aaqdd.GraphEnclosure
 This gives a precise, potentially exponential fallback after any widening. -/
 @[expose] public section
 namespace Aaqdd.Graph
+variable {D : Type} [AmplitudeDomain D]
 noncomputable section
 
 /-- The prefix trie of Diagram::from_state_vector. At height zero its only
@@ -52,13 +53,13 @@ theorem from_state_vector_exact (v : I → Word (n+1) → ℂ) (i : I) (x : Word
   intro a h
   simpa [complexZero] using h
 
-def omitZeroBox (a : Box) : Bool := by classical exact decide (a = Box.zero)
+def omitZeroBox (a : D) : Bool := by classical exact decide (a = AmplitudeDomain.zero)
 
-private def oneEntry : Entry := ⟨Box.one, 1, Rect.holds_one⟩
+private def oneEntry : Entry D := ⟨AmplitudeDomain.one, 1, AmplitudeDomain.holds_one⟩
 
-private theorem table_boxes (v : I → Word n → Entry) :
+private theorem table_boxes (v : I → Word n → Entry D) :
     (fromTable oneEntry (fun a => omitZeroBox a.box) n v).mapWeights Entry.box =
-      fromTable Box.one omitZeroBox n (fun i w => (v i w).box) := by
+      fromTable AmplitudeDomain.one omitZeroBox n (fun i w => (v i w).box) := by
   induction n generalizing I with
   | zero => rfl
   | succ n ih =>
@@ -73,28 +74,27 @@ private theorem table_boxes (v : I → Word n → Entry) :
       congr 1
       apply ih
 
-private theorem table_values (v : I → Word n → Entry) (hn : 0 < n) (i : I) (w : Word n) :
+private theorem table_values (v : I → Word n → Entry D) (hn : 0 < n) (i : I) (w : Word n) :
     ((fromTable oneEntry (fun a => omitZeroBox a.box) n v).mapWeights Entry.value).eval w i =
       (v i w).value := by
   apply fromTable_eval Entry.value oneEntry (fun a => omitZeroBox a.box) 0 1 (·+·) (·*·)
     rfl add_zero one_mul mul_one _ _ hn
   intro a h
-  have zero : a.box = Box.zero := by simpa [omitZeroBox] using h
+  have zero : a.box = AmplitudeDomain.zero := by simpa [omitZeroBox] using h
   have hv := a.valid
   rw [zero] at hv
-  simp [Box.Holds, Box.zero, Rect.Holds, Rect.zero, Span.Holds, Span.point] at hv
-  exact Complex.ext (le_antisymm hv.1.2 hv.1.1) (le_antisymm hv.2.2 hv.2.1)
+  exact AmplitudeDomain.holds_zero.mp hv
 
 /-- Componentwise soundness for *any* vector in the evaluated input boxes.
 Reification gives each coordinate its own coefficient, so it accepts the
 output of forceMerge_sound even when shared-edge choices have been forgotten. -/
-theorem gate_after_widening (d : DAG Box ((s+(k+1))+p) I) (M : Square Entry (k+1))
-    (v : I → Word ((s+(k+1))+p) → ℂ) (hv : ∀ i w, (d.box w i).Holds (v i w))
+theorem gate_after_widening (d : DAG D ((s+(k+1))+p) I) (M : Square (Entry D) (k+1))
+    (v : I → Word ((s+(k+1))+p) → ℂ) (hv : ∀ i w, AmplitudeDomain.Holds (d.box w i) (v i w))
     (x : Word ((s+(k+1))+p)) (i : I) :
-    ((applyBox p s k (M.map Entry.box)
-      (fromTable Box.one omitZeroBox _ (fun j w => d.box w j))).box x i).Holds
+    AmplitudeDomain.Holds ((applyBox p s k (M.map Entry.box)
+      (fromTable AmplitudeDomain.one omitZeroBox _ (fun j w => d.box w j))).box x i)
       (((embedded p s (M.map Entry.value)).mulVec (v i)) x) := by
-  let choices j w : Entry := ⟨d.box w j, v j w, hv j w⟩
+  let choices j w : Entry D := ⟨d.box w j, v j w, hv j w⟩
   have h := applyBox_sound M (fromTable oneEntry (fun a => omitZeroBox a.box) _ choices) x i
   rw [table_boxes] at h
   simpa only [table_values choices (by omega)] using h
