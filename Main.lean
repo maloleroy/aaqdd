@@ -39,14 +39,14 @@ private def parseQuery (n : Nat) (query : String) : Except String (Query n) := d
   else throw s!"query must have exactly {n} characters in qubit order"
 
 private def simulate (n budget : Nat) (source : String) : Except String (State n) := do
-  let mut state := State.initial n
+  let mut circuit := #[]
   for (line, number) in source.splitOn "\n" |>.zipIdx do
     let instruction := line.takeWhile (· != '#')
     let fields := (instruction.toString.splitToList Char.isWhitespace).filter (!·.isEmpty)
     unless fields.isEmpty do
       let g ← (parseGate n fields).mapError (fun e => s!"line {number+1}: {e}")
-      state := state.step budget g
-  return state
+      circuit := circuit.push g
+  return run n budget circuit.toList
 
 private def usage := "usage: coto-cert QUBITS POSITIVE_BUDGET CIRCUIT_FILE QUERY_BITS"
 
@@ -54,7 +54,10 @@ def main (args : List String) : IO UInt32 := do
   let [n,b,file,query] := args | IO.eprintln usage; return 2
   let (some n, some b) := (n.toNat?, b.toNat?) | IO.eprintln usage; return 2
   if b == 0 then IO.eprintln usage; return 2
-  let .ok query := parseQuery n query | IO.eprintln s!"expected {n} query characters from 0, 1, ?"; return 2
+  let query ← match parseQuery n query with
+    | .ok result => pure (some result)
+    | .error message => IO.eprintln message; pure none
+  let some query := query | return 2
   let source ← IO.FS.readFile file
   match simulate n b source with
   | .error message => IO.eprintln message; return 2

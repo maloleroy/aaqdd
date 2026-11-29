@@ -186,6 +186,21 @@ theorem query_sound (n budget : Nat) (gs : List (Gate n)) (x : Bits n) :
   exact (PiLp.norm_apply_le (ideal n gs - ketSum (run n budget gs).terms) x).trans
     (run_sound n budget gs)
 
+/-- A gate stages at most twice the incoming term count before reduction. -/
+theorem expansion_size (g : Gate n) (ps : List (Chain n)) :
+    (ps.flatMap g.expand).length ≤ 2 * ps.length := by
+  have per (p : Chain n) : (g.expand p).length ≤ 2 := by
+    cases g with
+    | single => exact Nat.le_succ 1
+    | ctrl op c t ne =>
+      by_cases hi : p[c.val].hi = Amp.zero <;> by_cases lo : p[c.val].lo = Amp.zero <;> simp [Gate.expand, hi, lo]
+  induction ps with
+  | nil => simp
+  | cons p ps ih =>
+    simp only [List.flatMap_cons, List.length_append, List.length_cons]
+    have := per p
+    omega
+
 theorem step_width (s : State n) (budget : Nat) (g : Gate n) :
     (s.step budget g).terms.length ≤ budget := by simp [State.step, List.splitAt_eq]
 
