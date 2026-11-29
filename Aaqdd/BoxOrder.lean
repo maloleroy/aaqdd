@@ -109,5 +109,13 @@ theorem mul_mono {a b c d : Box} (h : a ≤ b) (k : c ≤ d) : a.mul c ≤ b.mul
   simp [mul, one, Rect.mul, Rect.one, Span.mul, Span.add, Span.neg, Span.point, Span.hull,
     min_eq_left hr, max_eq_right hr, min_eq_left hi, max_eq_right hi]
 
+@[simp] theorem one_mul (a : Box) : Box.one.mul a = a := by
+  obtain ⟨r,⟨z,h⟩⟩ := a
+  have hr := Rat.cast_le.mp (h.1.1.trans h.1.2)
+  have hi := Rat.cast_le.mp (h.2.1.trans h.2.2)
+  apply Subtype.ext
+  simp [Box.mul, Box.one, Rect.mul, Rect.one, Span.mul, Span.add, Span.neg, Span.point,
+    Span.hull, min_eq_left hr, max_eq_right hr, min_eq_left hi, max_eq_right hi]
+
 end Box
 end Aaqdd
