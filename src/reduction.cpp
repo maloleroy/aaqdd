@@ -153,7 +153,7 @@ void reduction::enclose_normalized_state(Diagram *d)
 {
     if (d == nullptr || d->height == 0)
         throw std::invalid_argument("A normalized enclosure needs a nonterminal root");
-    d->replace_contents(uniform_enclosure(d->height, absi::Interval(-1, 1, -1, 1)));
+    d->replace_contents(uniform_enclosure(d->height, absi::unit_box));
 }
 
 Diagram *reduction::force_merge(const Diagram &a, const Diagram &b)

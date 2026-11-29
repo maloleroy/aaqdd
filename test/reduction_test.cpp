@@ -132,6 +132,23 @@ TEST(ReductionTest, unitary_image_enclosure_contains_hadamard_outputs)
     delete diagram;
 }
 
+TEST(ReductionTest, normalized_state_enclosure_is_the_unit_square)
+{
+    auto *diagram = diagram::Diagram::eig0(9);
+
+    reduction::enclose_normalized_state(diagram);
+
+    const auto evaluation = diagram->evaluate();
+    for (const auto &amplitude : evaluation)
+    {
+        EXPECT_EQ(amplitude.min_real(), -1);
+        EXPECT_EQ(amplitude.max_real(), 1);
+        EXPECT_EQ(amplitude.min_imag(), -1);
+        EXPECT_EQ(amplitude.max_imag(), 1);
+    }
+    delete diagram;
+}
+
 TEST(ReductionTest, node_budget_contains_original_state_and_reduces_memory)
 {
     const ampl::Amplitude values[] = {1, -2, 3, -4, 5, -6, 7, -8};

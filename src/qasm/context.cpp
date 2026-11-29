@@ -325,7 +325,7 @@ static double certify_unit_norm_approximation(diagram::Evaluation &evaluation)
     {
         // A normalized state lies in the unit disk, including when the
         // binary64 nominal path has overflowed.
-        std::fill(evaluation.begin(), evaluation.end(), absi::Interval(-1, 1, -1, 1));
+        std::fill(evaluation.begin(), evaluation.end(), absi::unit_box);
         return 1;
     }
     const double error = norm_squared == 0 ? 1 : upward(1 + upward(std::sqrt(norm_squared)));

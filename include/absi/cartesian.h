@@ -37,14 +37,10 @@ namespace cartesian
             : bottom_left(u),
               top_right(v) {};
 
-        /// @brief The interval between four real numbers.
-        /// @param a The first real part number.
-        /// @param b The second real part number.
-        /// @param c The first imaginary part number.
-        /// @param d The second imaginary part number.
-        Interval(ampl::Real a, ampl::Real b, ampl::Real c, ampl::Real d)
-            : bottom_left(ampl::Amplitude(a, b)),
-              top_right(ampl::Amplitude(c, d)) {};
+        /// @brief The interval with corners (lo_real, lo_imag) and (hi_real, hi_imag).
+        Interval(ampl::Real lo_real, ampl::Real lo_imag, ampl::Real hi_real, ampl::Real hi_imag)
+            : bottom_left(ampl::Amplitude(lo_real, lo_imag)),
+              top_right(ampl::Amplitude(hi_real, hi_imag)) {};
 
         [[nodiscard]] static Interval exp_2ipi_over(int n);
 
@@ -111,4 +107,5 @@ namespace cartesian
 
     const cartesian::Interval zero = ampl::zero;
     const cartesian::Interval one = ampl::one;
+    inline const Interval unit_box{RealInterval{-1, 1}, RealInterval{-1, 1}};
 }
