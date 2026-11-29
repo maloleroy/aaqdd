@@ -58,6 +58,23 @@ def sqrtUpper (q : Rat) : Rat :=
 
 def Chain.cost (p : Chain n) : Rat := sqrtUpper p.mass.upper
 
+/-- Inner product by independent two-component contractions at each site. -/
+def Chain.overlap (p q : Chain n) : Amp :=
+  (List.ofFn fun i : Fin n =>
+    (p[i].lo.conj.mul q[i].lo).add (p[i].hi.conj.mul q[i].hi)).foldr Amp.mul .one
+
+/-- Squared norm of a coherent sum, including the cross terms once per pair. -/
+def gramMass : List (Chain n) → Quad
+  | [] => .zero
+  | p :: ps =>
+    let cross := (ps.map fun q => (p.overlap q).re).foldr Quad.add .zero
+    (p.mass.add (cross.add cross)).add (gramMass ps)
+
+def discardCost : List (Chain n) → Rat
+  | [] => 0
+  | [p] => p.cost
+  | ps => min (ps.map Chain.cost).sum (sqrtUpper (gramMass ps).upper)
+
 structure State (n : Nat) where
   terms : List (Chain n)
   radius : Rat
@@ -73,7 +90,7 @@ def prioritize (budget : Nat) (terms : List (Chain n)) : List (Chain n) :=
 def State.step (budget : Nat) (s : State n) (g : Gate n) : State n :=
   let expanded := s.terms.flatMap g.expand
   let (kept, lost) := (prioritize budget expanded).splitAt budget
-  ⟨kept, s.radius + (lost.map Chain.cost).sum⟩
+  ⟨kept, s.radius + discardCost lost⟩
 
 def run (n budget : Nat) (circuit : List (Gate n)) : State n :=
   circuit.foldl (State.step budget) (State.initial n)

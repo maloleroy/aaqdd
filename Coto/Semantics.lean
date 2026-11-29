@@ -9,7 +9,7 @@ abbrev Ket n := EuclideanSpace ℂ (Bits n)
 noncomputable def Chain.ket (p : Chain n) : Ket n :=
   WithLp.toLp 2 fun x => ∏ i : Fin n, (p[i].atBit (x i)).val
 
-private theorem val_fold_mul (l : List Amp) :
+theorem val_fold_mul (l : List Amp) :
     (l.foldr Amp.mul .one).val = (l.map Amp.val).prod := by induction l <;> simp_all
 private theorem val_fold_mass (l : List Quad) :
     (l.foldr Quad.mul .one).val = (l.map Quad.val).prod := by induction l <;> simp_all

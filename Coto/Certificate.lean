@@ -1,5 +1,5 @@
 module
-public import Coto.Semantics
+public import Coto.Gram
 
 /-! End-to-end enclosure and width theorems for the executable kernel. -/
 @[expose] public section
@@ -52,11 +52,6 @@ private theorem zero_site (p : Chain n) (i : Fin n) (b : Bool)
     (h : p[i].atBit b = Amp.zero) (x : Bits n) (hx : x i = b) : p.ket x = 0 := by
   rw [split_site _ i, hx, h, Amp.val_zero, mul_zero]
 
-noncomputable def ketSum (l : List (Chain n)) : Ket n := (l.map Chain.ket).sum
-
-@[simp] theorem ketSum_nil : ketSum ([] : List (Chain n)) = 0 := rfl
-@[simp] theorem ketSum_cons (p : Chain n) (ps) : ketSum (p :: ps) = p.ket + ketSum ps := rfl
-
 theorem Gate.expand_spec (g : Gate n) (p : Chain n) :
     ketSum (g.expand p) = g.onKet p.ket := by
   apply PiLp.ext; intro x
@@ -101,13 +96,22 @@ private theorem expand_all (g : Gate n) (ps : List (Chain n)) :
     simp only [List.flatMap_cons, ketSum_cons, Gate.onKet_add, ← ih, ← g.expand_spec]
     simp [ketSum]
 
-private theorem lost_bound (ps : List (Chain n)) :
+private theorem triangle_bound (ps : List (Chain n)) :
     ‖ketSum ps‖ ≤ (((ps.map Chain.cost).sum : ℚ) : ℝ) := by
   induction ps with
   | nil => simp
   | cons p ps ih =>
     simp only [ketSum_cons, List.map_cons, List.sum_cons, Rat.cast_add]
     exact (norm_add_le _ _).trans (add_le_add p.norm_le_cost ih)
+
+private theorem lost_bound (ps : List (Chain n)) : ‖ketSum ps‖ ≤ (discardCost ps : ℝ) := by
+  have ht := triangle_bound ps
+  have hg := sqrtUpper_spec _ (norm_nonneg (ketSum ps)) _
+    ((gramMass_spec ps) ▸ (gramMass ps).le_upper)
+  match ps with
+  | [] => simp [discardCost]
+  | [p] => simpa [discardCost] using ht
+  | _ :: _ :: _ => simpa [discardCost] using le_min ht hg
 
 theorem prioritize_perm (budget : Nat) (ps : List (Chain n)) : (prioritize budget ps).Perm ps := by
   unfold prioritize

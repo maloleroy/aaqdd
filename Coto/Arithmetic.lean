@@ -39,6 +39,7 @@ def add (x y : Amp) : Amp := ⟨x.re.add y.re, x.im.add y.im⟩
 def neg (x : Amp) : Amp := ⟨x.re.neg, x.im.neg⟩
 def mul (x y : Amp) : Amp :=
   ⟨(x.re.mul y.re).add (x.im.mul y.im).neg, (x.re.mul y.im).add (x.im.mul y.re)⟩
+def conj (x : Amp) : Amp := ⟨x.re, x.im.neg⟩
 def timesI (x : Amp) : Amp := ⟨x.im.neg, x.re⟩
 def halfRoot (x : Amp) : Amp := ⟨x.re.halfRoot, x.im.halfRoot⟩
 def mass (x : Amp) : Quad := (x.re.mul x.re).add (x.im.mul x.im)

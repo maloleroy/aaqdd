@@ -53,6 +53,8 @@ noncomputable def hCoeff : ℂ := ((Real.sqrt 2 / 2 : ℝ) : ℂ)
 @[simp] theorem val_neg (x) : (neg x).val = -x.val := by apply Complex.ext <;> simp [neg, val]
 @[simp] theorem val_mul (x y) : (mul x y).val = x.val * y.val := by
   apply Complex.ext <;> simp [mul, val, Complex.mul_re, Complex.mul_im, sub_eq_add_neg]
+@[simp] theorem val_conj (x) : (conj x).val = star x.val := by
+  apply Complex.ext <;> simp [conj, val]
 @[simp] theorem val_timesI (x) : (timesI x).val = Complex.I * x.val := by
   apply Complex.ext <;> simp [timesI, val, Complex.mul_re, Complex.mul_im]
 @[simp] theorem val_halfRoot (x) : (halfRoot x).val = hCoeff * x.val := by
