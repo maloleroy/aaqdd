@@ -63,3 +63,14 @@ private def plus : Chain 1 := #v[⟨.one, .one⟩]
 private def minus : Chain 1 := #v[⟨Amp.one.neg, Amp.one.neg⟩]
 #guard discardCost [plus, minus] == 0
 end Regression
+
+/-- info: 'Coto.Diagram.amplitudeBox_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Coto.Diagram.amplitudeBox_sound
+
+namespace Regression
+open Coto Coto.Diagram
+private def bell := run 2 2 [.single .h 0, .ctrl .x 0 1 (by decide)]
+#guard amplitudeBox bell 2 (fun i => some (i == 1)) == Rect.zero
+#guard ((encodeSum bell.terms).reduce 1).width == 1
+end Regression
