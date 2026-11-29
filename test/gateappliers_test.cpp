@@ -678,6 +678,49 @@ TEST(GateAppliersTest, matrix_quadrants_follow_row_column_order)
     EXPECT_EQ(bottom_left(1, 1), absi::Interval(13));
 }
 
+// Exercise the hypotheses of transformRows_correct together: two additive
+// edges to a shared target, an interior two-qubit gate, and a live suffix.
+// Gaussian integers keep all intermediate operations exactly representable.
+TEST(GateAppliersTest, interior_block_matches_dense_product_with_parallel_edges)
+{
+    const ampl::Amplitude suffix[] = {ampl::i, 2};
+    auto *tail = Diagram::from_state_vector(ampl::ConcreteState(1, suffix));
+    auto *inner = new Diagram(2);
+    inner->lefto(tail, 3);
+    inner->righto(tail, -ampl::i);
+    auto *target = new Diagram(3);
+    target->lefto(inner, 2);
+    target->lefto(inner, ampl::i);
+    target->righto(inner, -1);
+    Diagram root(4);
+    root.lefto(target, -1);
+    root.righto(target, ampl::i);
+
+    const ampl::Amplitude entries[4][4] = {
+        {0, 0, ampl::i, 3}, {0, 0, -2, -ampl::i},
+        {2, ampl::i, 1, 0}, {-1, 0, ampl::i, 1}};
+    gateappliers::GateMatrix matrix(2);
+    for (size_t row = 0; row < 4; ++row)
+        for (size_t col = 0; col < 4; ++col)
+            matrix(row, col) = entries[row][col];
+
+    const auto before = root.evaluate();
+    gateappliers::apply_gate_matrix(&root, 1, matrix);
+    const auto after = root.evaluate();
+    for (size_t i = 0; i < after.size(); ++i)
+    {
+        const size_t row = (i >> 1) & 3;
+        const size_t outside = i & 0b1001;
+        ampl::Amplitude expected = 0;
+        for (size_t col = 0; col < 4; ++col)
+        {
+            const auto &v = before[outside | (col << 1)];
+            expected += entries[row][col] * ampl::Amplitude(v.min_real(), v.min_imag());
+        }
+        EXPECT_EQ(after[i], absi::Interval(expected)) << "basis index " << i;
+    }
+}
+
 TEST(GateAppliersTest, rejects_out_of_range_qubit)
 {
     auto d = Diagram::eig0(1);
