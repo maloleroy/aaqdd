@@ -23,10 +23,22 @@ private def parseGate (n : Nat) : List String → Except String (Gate n)
     if h : c ≠ t then return .ctrl op c t h else throw "control and target coincide"
   | _ => .error "expected a gate followed by its qubit indices"
 
-private def simulate (n budget : Nat) (source query : String) : Except String (State n × Amp) := do
-  let bits := query.toList.toArray
-  unless bits.size = n && bits.all (fun c => c == '0' || c == '1') do
-    throw s!"query must have exactly {n} binary digits in qubit order"
+private inductive Query (n : Nat)
+  | basis (bits : Bits n)
+  | marginal (outcome : Outcome n)
+
+private def parseQuery (n : Nat) (query : String) : Except String (Query n) := do
+  let chars := query.toList.toArray
+  if h : chars.size = n then
+    let bits : Vector Char n := ⟨chars, h⟩
+    unless chars.all (fun c => c == '0' || c == '1' || c == '?') do
+      throw "query accepts 0, 1, and ?"
+    if chars.contains '?' then
+      return .marginal fun i => if bits[i] == '?' then none else some (bits[i] == '1')
+    return .basis fun i => bits[i] == '1'
+  else throw s!"query must have exactly {n} characters in qubit order"
+
+private def simulate (n budget : Nat) (source : String) : Except String (State n) := do
   let mut state := State.initial n
   for (line, number) in source.splitOn "\n" |>.zipIdx do
     let instruction := line.takeWhile (· != '#')
@@ -34,7 +46,7 @@ private def simulate (n budget : Nat) (source query : String) : Except String (S
     unless fields.isEmpty do
       let g ← (parseGate n fields).mapError (fun e => s!"line {number+1}: {e}")
       state := state.step budget g
-  return (state, state.amplitude (fun i => bits[i.val]! == '1'))
+  return state
 
 private def usage := "usage: coto-cert QUBITS POSITIVE_BUDGET CIRCUIT_FILE QUERY_BITS"
 
@@ -42,14 +54,19 @@ def main (args : List String) : IO UInt32 := do
   let [n,b,file,query] := args | IO.eprintln usage; return 2
   let (some n, some b) := (n.toNat?, b.toNat?) | IO.eprintln usage; return 2
   if b == 0 then IO.eprintln usage; return 2
+  let .ok query := parseQuery n query | IO.eprintln s!"expected {n} query characters from 0, 1, ?"; return 2
   let source ← IO.FS.readFile file
-  match simulate n b source query with
+  match simulate n b source with
   | .error message => IO.eprintln message; return 2
-  | .ok (s, z) =>
+  | .ok s =>
     IO.println s!"terms {s.terms.length}"
     IO.println s!"radius {s.radius}"
-    IO.println s!"real {z.re.a} {z.re.b}"
-    IO.println s!"imag {z.im.a} {z.im.b}"
-    let (lo, hi) := probabilityBounds z s.radius
-    IO.println s!"probability {lo} {hi}"
+    let bounds ← match query with
+      | .basis bits => do
+        let z := s.amplitude bits
+        IO.println s!"real {z.re.a} {z.re.b}"
+        IO.println s!"imag {z.im.a} {z.im.b}"
+        pure (probabilityBounds z s.radius)
+      | .marginal outcome => pure (s.marginal outcome)
+    IO.println s!"probability {bounds.1} {bounds.2}"
     return 0

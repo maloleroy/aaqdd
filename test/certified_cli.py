@@ -67,6 +67,26 @@ class CertifiedCLI(unittest.TestCase):
                 else:
                     self.assertGreater(radius, 0)
 
+    def test_partial_measurements(self):
+        gates = ["h 2", "cx 2 0", "cx 2 0", "h 2", "t 2", "h 1", "cs 1 2"]
+        vector = dense(3, gates)
+        with tempfile.TemporaryDirectory() as tmp:
+            circuit = Path(tmp, "entangle-uncompute")
+            circuit.write_text("\n".join(gates))
+            for budget in (1, 8):
+                for mask in ("???", "?0?", "?11", "0?1", "1??"):
+                    rows = dict(line.split(" ", 1) for line in subprocess.check_output(
+                        [BINARY, "3", str(budget), circuit, mask], text=True
+                    ).splitlines())
+                    lo, hi = map(Fraction, rows["probability"].split())
+                    mass = sum(abs(z)**2 for j, z in enumerate(vector)
+                               if all(b == "?" or b == v for b, v in zip(mask, f"{j:03b}")))
+                    self.assertLessEqual(lo - 1e-14, mass)
+                    self.assertLessEqual(mass, hi + 1e-14)
+                    if budget == 8 or mask == "???":
+                        self.assertEqual(lo, hi)
+                    self.assertNotIn("real", rows)
+
     def test_reject_bad_circuits_and_queries(self):
         with tempfile.TemporaryDirectory() as tmp:
             circuit = Path(tmp, "bad")

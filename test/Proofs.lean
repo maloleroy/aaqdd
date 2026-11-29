@@ -31,3 +31,12 @@ import Coto
 /-- info: 'Coto.Diagram.encoded_term_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms Coto.Diagram.encoded_term_sound
+
+/-- info: 'Coto.gramMass_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Coto.gramMass_spec
+
+
+/-- info: 'Coto.marginal_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Coto.marginal_sound

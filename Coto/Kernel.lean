@@ -99,9 +99,25 @@ def State.amplitude (s : State n) (bits : Bits n) : Amp :=
   (s.terms.map (·.amplitude bits)).foldr Amp.add .zero
 
 /-- Rational bounds for the Born probability of a queried basis word. -/
-def probabilityBounds (center : Amp) (radius : Rat) : Rat × Rat :=
-  let mass := center.mass
+def massBounds (mass : Quad) (radius : Rat) : Rat × Rat :=
   let delta := (2 * sqrtUpper mass.upper + radius) * radius
   (max 0 (-mass.neg.upper - delta), min 1 (mass.upper + delta))
+
+def probabilityBounds (center : Amp) := massBounds center.mass
+
+abbrev Outcome n := Fin n → Option Bool
+
+def Spin.restrict (p : Spin) : Option Bool → Spin
+  | none => p
+  | some false => ⟨p.lo, .zero⟩
+  | some true => ⟨.zero, p.hi⟩
+
+def Chain.restrict (p : Chain n) (m : Outcome n) : Chain n :=
+  Vector.ofFn fun i => p[i].restrict (m i)
+
+/-- Marginalize all unspecified sites using product overlaps. -/
+def State.marginal (s : State n) (m : Outcome n) : Rat × Rat :=
+  if (List.ofFn m).all Option.isNone then (1, 1)
+  else massBounds (gramMass (s.terms.map (·.restrict m))) s.radius
 
 end Coto
