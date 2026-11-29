@@ -232,18 +232,36 @@ theorem phase_correct (c : ℂ) (d : DAG ℂ (s+1) I) (i : I) (x : Word 1) (z : 
     cases b <;> simp [Matrix.mulVec, dotProduct, Fintype.sum_prod_type, phaseMatrix, phase, Word.join,
       DAG.evalWith, dot_scale]
 
+/-- A global phase on a nonterminal root scales every outgoing edge once. -/
+def globalPhase (c : ℂ) : DAG ℂ (s+1) I → DAG ℂ (s+1) I
+  | .layer row d => .layer (fun i b => (row i b).map (fun (w,j) => (c*w,j))) d
+
+open Classical in
+def scalarMatrix (c : ℂ) : Gate n := c • (1 : Gate n)
+
+theorem globalPhase_correct (c : ℂ) (d : DAG ℂ (s+1) I) (i : I) :
+    (fun w => (globalPhase c d).eval w i) = (scalarMatrix c).mulVec (fun w => d.eval w i) := by
+  classical
+  cases d with
+  | layer row d =>
+    funext ⟨b,x⟩
+    simp [globalPhase, DAG.evalWith, scalarMatrix, dot_scale, Matrix.smul_mulVec]
+
 inductive Instruction : Nat → Type
   | block (p k s : Nat) (M : Gate (k+1)) : Instruction ((s+(k+1))+p)
+  | global (s : Nat) (c : ℂ) : Instruction (s+1)
   | x (p s : Nat) : Instruction ((s+1)+p)
   | diagonal (p s : Nat) (c : ℂ) : Instruction ((s+1)+p)
 
 def Instruction.rewrite : Instruction n → DAG ℂ n I → DAG ℂ n I
   | .block p k s M => atDepth (transformRows s k id (fun _ => M)) p
+  | .global _ c => globalPhase c
   | .x p _ => atDepth flip p
   | .diagonal p _ c => atDepth (phase c) p
 
 def Instruction.matrix : Instruction n → Gate n
   | .block p _ s M => embedded p s M
+  | .global _ c => scalarMatrix c
   | .x p s => embedded p s pauliX
   | .diagonal p s c => embedded p s (phaseMatrix c)
 
@@ -252,6 +270,7 @@ theorem Instruction.correct (g : Instruction n) (d : DAG ℂ n I) (i : I) :
   cases g with
   | block p k s M =>
     exact atDepth_correct M _ (fun d j => transformRows_correct s k id (fun _ => M) d j) d i
+  | global _ c => exact globalPhase_correct c d i
   | x => exact atDepth_correct _ _ flip_correct d i
   | diagonal _ _ c => exact atDepth_correct _ _ (phase_correct c) d i
 
