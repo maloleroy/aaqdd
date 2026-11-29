@@ -1,25 +1,27 @@
-PAPER = main
+BUILD_DIR ?= $(abspath ../build-research)
+TEX_DIR ?= $(abspath ../build-paper)
 
-.PHONY: all pdf clean figures verify experiments
-
+.PHONY: all pdf verify experiments figures clean
 all: pdf
 
 pdf:
-	latexmk -pdf -interaction=nonstopmode -halt-on-error $(PAPER).tex
+	latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir="$(TEX_DIR)" main.tex
+	cp "$(TEX_DIR)/main.pdf" main.pdf
+
+verify:
+	cd .. && lake build && test/replay.sh && uv run python test/certified_cli.py
+	cmake -S .. -B "$(BUILD_DIR)" -GNinja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=clang++
+	cmake --build "$(BUILD_DIR)"
+	ctest --test-dir "$(BUILD_DIR)" --output-on-failure -j2
+	cd ../analysis && uv run ruff check .
+
+experiments:
+	cd .. && lake build coto-cert
+	mkdir -p "$(BUILD_DIR)"
+	cd ../analysis && uv run python certified_bench.py --output "$(BUILD_DIR)/certified.json"
 
 figures:
 	cd ../analysis && uv run python plot_results.py
 
-verify:
-	cmake --build ../build-release -j2
-	ctest --test-dir ../build-release --output-on-failure -j2
-	cd ../analysis && COTO_PROMPT=../build-release/prompt uv run python -m unittest discover -s tests
-	cd ../analysis && uv run ruff check .
-
-experiments: verify
-	cd ../analysis && COTO_PROMPT=../build-release/prompt uv run python collect_fidelity.py --budget 1 --budget 2 --budget 4 --budget 8 --budget 16 --timeout 60 --output results/fidelity.csv
-	cd ../analysis && COTO_PROMPT=../build-release/prompt uv run python benchmarks.py --profile paper --repeats 3 --timeout 10 --memory-gib 4 --output results/benchmarks.csv || test $$? -eq 1
-	$(MAKE) figures
-
 clean:
-	latexmk -C $(PAPER).tex
+	latexmk -C -outdir="$(TEX_DIR)" main.tex

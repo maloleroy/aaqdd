@@ -1,33 +1,20 @@
-# Author review: known limitations and possible defects
+# Scope of the guarantees
 
-This list separates demonstrated guarantees from engineering and empirical limitations. It
-should be reviewed manually before submission.
+## Verified simulator
 
-1. **The budget is not monotone in memory, runtime, or fidelity.** The cap applies to nodes
-   per nonterminal level, not total branches. A merge can introduce additive interval branches
-   that increase later work. In the eight-qubit layered case, budget 1 is slower and larger
-   than several looser budgets. This is surprising but covered by the raw data, not hidden.
-2. **The useful nominal path has an eight-qubit cutoff.** Above eight qubits, an abstract
-   simulation switches to a compact uniform enclosure to prevent interval-branch explosion.
-   This preserves termination and soundness but gives a zero midpoint and no useful fidelity.
-3. **The global certificate is intentionally loose.** The implemented proof uses
-   `||psi-m||_2 <= 1 + ||m||_2`. It certifies containment but does not quantify a tight error;
-   improving it is the most important research follow-up.
-4. **Machine-readable amplitude output stops at 16 qubits.** Structural memory and timing can
-   be measured beyond that point, but exhaustive interval serialization cannot.
-5. **Circuit semantics are a unitary subset.** Mid-circuit measurement and classical control
-   are unsupported. The analysis compatibility layer removes final measurements and rejects
-   classically controlled operations. Results must not be generalized to dynamic circuits.
-6. **Benchmark timings include unequal startup costs.** Aer and DDSIM run in Python processes;
-   Coto is a native executable. Simulation-only time is available only for the Python engines.
-   One measured shot tests evolution/reachability, not sampling throughput.
-7. **Soundness testing is finite.** All 48 checked rows contain every Aer reference amplitude,
-   and deterministic C++ property tests exercise reductions, but this is validation rather
-   than a machine-checked proof of the entire implementation.
-8. **The legacy theory document overstates the old coefficient-wise merge.** General additive
-   parents can invalidate correlations; the implementation now uses a sound uniform enclosure.
-   The manuscript follows the implementation, while parts of `doc/Reduction/aaqdd.tex` still
-   need a full editorial rewrite.
-9. **Open engineering bugs remain out of paper scope.** GitHub issues #31 (reported prompt-exit
-   crash), #10 (random diagram generator), and UI/parser issues should be triaged separately.
-   They do not affect the file-mode benchmark path, but #31 deserves manual reproduction.
+The model is pure-state unitary evolution from the all-zero basis state. It covers X, H, S, T and one-control versions with distinct operands. It computes final measurement probabilities for basis words and wildcard patterns. Dynamic circuits, noise channels, and arbitrary-angle rotations require additional semantics. The executable and proof share the circuit fold and arithmetic. The reader, compiler, runtime, allocator and hardware are outside the formal model.
+
+The budget counts retained product chains. Before truncation a gate can produce up to twice that many candidates. Exact coefficient sizes and circuit text consume additional storage. The general rectangular DAG has a separate node-width theorem. Neither parameter sets an RSS limit.
+
+The radius adds losses across successive gates. This can erase all information about a queried probability. The fixed rational enclosure for √2 and the upward-rounded norm calculation can introduce slack even when the exact algebraic center is available. The layered benchmark reports the full [0, 1] measurement interval at every tested budget. [Measurements](../analysis/results/README.md)
+
+## Corrections to the archived prototype study
+
+The archived C++ ACM paper and its data describe the implementation at `2bec253`. Two qualifications affect its soundness and memory claims.
+
+1. After the first widening merge, a short-circuited Boolean expression skipped subsequent reducer calls. Merges could also introduce suffix nodes at previously visited levels. The archived measurements identify requested budgets. They cannot establish that small-circuit runs respected those budgets after every gate. The current driver checks each gate and processes oversized levels from the root down.
+2. The prototype's Cartesian arithmetic used ordinary floating-point operations. In unmerged mode it reported rounded points and the historical analysis filled an absent error bound with zero. Containment was measured against binary64 Aer vectors with tolerance. These observations do not prove exact real containment. Current C++ output labels its numerical mode, rounds each step in the widened unit-norm calculation upward, and leaves a missing global bound empty in the analysis.
+
+Current C++ runs can repack small diagrams into a dense middle coefficient layer when it fits the cap. Once a larger register widens, the normalized unit box encloses subsequent states with zero midpoint. These changes affect accuracy, timings and retained storage. Reproduce the archived comparisons using their recorded revision. Native pointer ownership, floating-point gate implementations and OpenQASM semantics have regression coverage without a Lean refinement proof.
+
+The historical derivations under `doc/Reduction` include coefficient-wise merge proposals. Under independent-occurrence semantics, two opposite-signed edges to a shared uncertain child may span a nonzero interval. The verified cut contracts the contributions independently before replacing the suffix. [Formal semantics](../Coto/Diagram.lean)

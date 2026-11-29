@@ -1,37 +1,22 @@
-# AAQDD manuscript and reproducibility
+# Research artifact
 
-`main.tex` is an author-facing ACM `sigconf` manuscript. It uses the checked-in raw CSV
-files and figures under `analysis/results/`; the older `doc/` tree remains the extended
-theory reference.
+[Current technical report](main.pdf) · [LaTeX source](main.tex) · [Measured results](../analysis/results/README.md) · [Scope and errata](KNOWN_ISSUES.md)
 
-## Build the manuscript
-
-On Nix/NixOS, the repository supplies the exact TeX environment:
+The report gives the general AAQDD semantics, the product-chain specialization, the truncation and measurement proofs, structural cost bounds, and measurements. It distinguishes the compiled Lean simulator from the C++ OpenQASM frontend. The report builds with pdfLaTeX, latexmk, Latin Modern, TikZ, booktabs and standard mathematics packages.
 
 ```sh
-cd paper
-nix-shell --run 'make pdf'
+make -C paper pdf
 ```
 
-With an existing TeX Live installation, install the `acmart` package and run `make pdf`.
-The output is `paper/main.pdf`.
-
-## Reproduce the results
-
-Initialize the QASMBench submodule and install the locked Python environment with `uv`, then
-configure a release build as described in the root README. From `paper/`:
+After following the root build instructions, run the proof audit, executable cross-checks, CTest suite and Python lint together. Set `BUILD_DIR` to the absolute path of an existing CMake build to reuse it.
 
 ```sh
-make verify
-make experiments
+make -C paper verify
+make -C paper experiments
 ```
 
-`verify` runs the C++ and Python checks. `experiments` additionally replaces the checked-in
-CSV and figures. The comparative run executes 396 fresh processes and deliberately records
-expected timeout/memory-limit rows, so its collector returns status 1; the Makefile accepts
-that status but no other failure code. Each process is limited to 10 seconds and 4 GiB.
+The experiments target writes a fresh certified dataset under the local build directory. For the paired native timing study, build `prompt` in Release mode at revisions `04ed341` and `e11569f` with the same compiler. The [results guide](../analysis/results/README.md) gives the comparison command and recorded timings.
 
-For archival reproduction, use implementation commit
-`2bec25369fb9ff0793f6b62b1ceb7e25034e1cbe`. The CSV metadata records the exact platform
-and dependency versions of the checked-in run. See `KNOWN_ISSUES.md` before interpreting
-the plots or preparing a submission.
+## Archived ACM manuscript
+
+The [prototype PDF](prototype.pdf) and [source](prototype.tex) preserve the earlier Aer and MQT DDSIM comparison. Read the [errata](KNOWN_ISSUES.md) alongside its numerical soundness and per-gate budget claims. The archived results and figures remain under `analysis/results/`. To recreate that experiment use commit `2bec25369fb9ff0793f6b62b1ceb7e25034e1cbe` and the build and experiment commands at that revision.

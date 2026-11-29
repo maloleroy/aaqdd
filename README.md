@@ -1,87 +1,76 @@
-# Coto - Abstract Additive Quantum Decision Diagrams
+# Coto · Certified quantum simulation with additive decision diagrams
 
-[![GitHub](https://img.shields.io/badge/GitHub-%23121011.svg?logo=github&logoColor=white)](https://github.com/maloleroy/coto)
-[![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?logo=github-actions&logoColor=white)](https://github.com/maloleroy/coto/actions)
-[![Build Status (GitHub Actions)](https://github.com/maloleroy/coto/workflows/CMake%20Tests/badge.svg)](https://github.com/maloleroy/coto/actions?query=workflow%3A"CMake%20Tests")
-[![C++](https://img.shields.io/badge/C++-%2300599C.svg?logo=c%2B%2B&logoColor=white)](https://en.cppreference.com/w/cpp/23)
-<a href="https://gitmoji.dev">
-  <img
-    src="https://img.shields.io/badge/gitmoji-%20😜%20😍-FFDD67.svg?style=flat-square"
-    alt="Gitmoji"
-  />
-</a>
-[![PlantUML](https://img.shields.io/badge/PlantUML-FABD14?logo=uml&logoColor=000)](http://www.plantuml.com/)
+Coto answers questions about the output of a quantum circuit with a proved error bound. Give the native Lean simulator a circuit, a positive term budget, and a measurement pattern. It returns rational lower and upper Born probabilities. A fully specified basis word also gives an algebraic amplitude and a global Euclidean error radius. [Research report](paper/main.pdf) · [Measurements and raw data](analysis/results/README.md)
 
-Theoretical research, experiments and implementation of _abstract additive quantum decision diagrams_, as part of a student research project.
+## Run a verified circuit
 
-## Scientific manuscript and artifacts
+Elan reads the pinned Lean toolchain. From the repository root, build the proofs and executable, then prepare a Bell pair and query its last qubit.
 
-The author-facing ACM manuscript, reproducibility commands, and known-limitations report are
-in [`paper/`](paper/). Checked-in raw benchmark/fidelity data and paper figures are under
-[`analysis/results/`](analysis/results/); the longer-form theoretical notes remain in [`doc/`](doc/).
+```sh
+lake exe cache get Mathlib.Analysis.Complex.Basic Mathlib.Analysis.InnerProductSpace.PiL2 Mathlib.Tactic.Ring Mathlib.Tactic.Linarith Mathlib.Tactic.Positivity Mathlib.Tactic.NormNum
+lake build
+.lake/build/bin/coto-cert 2 2 examples/bell.coto '?1'
+```
 
-## Building
+```text
+terms 2
+radius 0
+probability 1/2 1/2
+```
 
-To build the project, you must have Clang, CMake and Ninja installed. The code uses some C++23 features, so a recent version of `clang++` is required. *Other versions probably work*, but I personally use the following on my machine:
-* Clang 19.1.7
-* CMake 3.31.6
-* Ninja 1.12.1
+The arguments are `QUBITS BUDGET CIRCUIT_FILE QUERY`. Each circuit line contains a lowercase gate and zero-based indices. The runner accepts `x h s t` and `cx ch cs ct`. For a controlled gate the control comes first. Blank lines and `#` comments are allowed. In a query, the leftmost character corresponds to qubit 0. Quote wildcard patterns in the shell. [Example circuit](examples/bell.coto)
 
-1. Configure the project
-```bash
+For query `11` on this circuit, the output includes `real 0 1/2` and `imag 0 0`. Each pair `a b` denotes the exact number `a + b√2`. The amplitude is therefore √2/2. Reducing the budget to one allows one branch to be discarded, and the radius becomes positive. All reported probabilities refer to the normalized ideal state, including when the retained terms have lost norm.
+
+## What Lean checks
+
+| Result | Guarantee |
+| --- | --- |
+| [Circuit evolution](Coto/Certificate.lean) | After every gate the retained vector is within the reported radius of ideal complex evolution. A positive budget B permits at most B retained terms and at most 2B expanded candidates. |
+| [Discarded mass](Coto/Gram.lean) | Pairwise overlaps compute the exact squared norm of a group of product chains, including constructive and destructive interference. |
+| [Measurements](Coto/Marginal.lean) | Every reported interval encloses the ideal Born probability for the requested pattern, including any number of unspecified sites. |
+| [General additive DAG](Coto/Diagram.lean) | Rational rectangle contraction encloses every compatible amplitude. Cutting an oversized suffix preserves all admitted values and satisfies the width budget when the root level fits. |
+| [Encoding](Coto/Encoding.lean) | Each product chain on a nonempty register has a general-DAG representation that preserves its amplitude through cuts and masked contraction. |
+
+The simulator stores exact coefficients in ℚ(√2, i). A local gate updates one spinor per term. A coherent control can split a term into two. On overflow the simulator keeps the terms with the largest estimated squared norms and adds an upper bound on the discarded vector's norm to the radius. A term cap bounds structural size. Rational coefficient lengths can grow with circuit depth. A large radius can give the full probability interval [0, 1]. The proofs cover the executable kernel and its ideal mathematical specification. Text parsing, native compilation, and the runtime are tested parts of the trust boundary.
+
+Recheck the compiled proofs, axiom audit, and independent CLI integration tests with
+
+```sh
+test/replay.sh
+uv run python test/certified_cli.py
+```
+
+## C++ OpenQASM frontend
+
+The C++23 `prompt` supports a wider gate vocabulary including parameterized rotations. Its numerical mode uses binary64. With reduction disabled, an amplitude rectangle can be a rounded point. Widened runs use a separate unit-norm error bound. The Lean proofs above apply to `coto-cert`. [Frontend scope and corrections to the prototype study](paper/KNOWN_ISSUES.md)
+
+```sh
 git submodule update --init --recursive
-export CXX=$(which clang++)
-cmake -S . -B build -GNinja
-```
-2. Build the project
-```bash
+uv sync --project analysis --locked
+cmake -S . -B build -GNinja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=clang++
 cmake --build build
-```
-3. To run the tests (optional)
-```bash
-cd build
-ctest
+ctest --test-dir build --output-on-failure
+./build/prompt
 ```
 
-## QASM interactive interpreter
+Enter one semicolon-terminated statement per line, or pass a QASM file to `prompt`. Gates queue until a query requests the diagram.
 
-After building the project (steps 1. and 2. above), simply run `./build/prompt`. You can then enter QASM instructions, for example
+```text
+qubit[2] q;
+@reduce(2);
+h q[0];
+cx q[0],q[1];
+@describe;
+@intervals;
 ```
-qubit a;
-qubit b;
-h a;
-p(pi/3) b;
-cx a b;
-h b;
-```
 
-This prompt utility comes with a few available **run statements** that should be `;`-terminated:
-* `@build`, `@inst`, `@instantiate` - create a new diagram
-* `@list`, `@actions` - list the actions (gate applicaitons) to be performed
-* `@display`, `@evaluate`, `@eval` - display the evaluation of the current diagram
-* `@intervals` - emit machine-readable certified interval amplitudes (limited to 16 qubits)
-* `@describe`, `@desc` - display the description of the current diagram
-* `@memory`, `@mem` - display the memory usage of the current diagram
-* `@reduce(N)` - enable approximate simulation and cap each nonterminal level at `N` nodes after every gate
-* `@exact` - disable automatic reduction (the default)
-* `@help`, `@man`, `@manual` - display a help message
+| Directive | Effect |
+| --- | --- |
+| `@reduce(N)` | Cap nodes at each nonterminal level after every gate. |
+| `@exact` | Disable further automatic reduction. Previously lost information stays abstract. |
+| `@intervals` | Print the numerical mode and all amplitude rectangles, up to 16 qubits. |
+| `@memory`, `@describe` | Simulate queued gates and report structural bytes or graph statistics. |
+| `@build`, `@list`, `@eval`, `@help` | Build the initial diagram, list queued actions, evaluate, or show command help. |
 
-Applying gates to qubits is deferred until a statement needs the diagram. `@display`,
-`@describe`, and `@memory` all simulate every queued gate first.
-
-The `prompt` executable can also take a `.qasm` file path as an argument, in this case it quits after executing all statements in the file, without entering interactive mode.
-
-## Repository architecture
-
-Presentation of this repository's main directories:
--  `.github/workflows` GitHub actions continuous integration (CI) and continous deployment (CD) configuration files
-    - Runs the unit tests that are in the `test` directory and marked as ready for testing in `CMakeLists.txt`
-    - Generate the docs using Doxygen and publish them to [maloleroy.github.io/coto](https://maloleroy.github.io/coto/) using GitHub Pages
--  `archives` Legacy documents or code, that still should be indexed
--  `doc` Theory documents (basically, LaTeX)
--  `include` Code header files (`.h` C++ files)
--  `ref` References, code or case studies that can be used as examples
--  `s6` Final report and presentation for semester 6 (in French)
--  `s7` Final report and presentation for semester 6 (in French)
--  `src` Source code (`.cpp` C++ files, not headers)
--  `test` Test code (`.cpp` C++ files)
+The original theory notes and project deliverables remain in [doc](doc/) and [deliverables](deliverables/). The archived ACM manuscript and raw comparisons are linked from the [research artifact guide](paper/README.md).

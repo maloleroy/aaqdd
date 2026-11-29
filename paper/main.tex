@@ -1,377 +1,300 @@
-\documentclass[sigconf,nonacm]{acmart}
-
-\usepackage{booktabs}
-\usepackage{amsmath}
-\usepackage{microtype}
-
-\settopmatter{printacmref=false}
-\renewcommand\footnotetextcopyrightpermission[1]{}
-\pagestyle{plain}
-
-\newcommand{\tool}{\textsc{Coto}}
-\newcommand{\aaqdd}{AAQDD}
-\newcommand{\C}{\mathbb{C}}
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=23mm,bottom=24mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,microtype,xcolor,tikz}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=teal,citecolor=black]{hyperref}
+\hypersetup{pdftitle={Certified quantum simulation with bounded additive decision diagrams},pdfauthor={Coto project},pdfsubject={Executable formalization and reproducible measurements}}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{193A4B}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Q}{\mathbb Q}
 \newcommand{\norm}[1]{\left\lVert #1\right\rVert}
-
-\title{Sound Memory-Bounded Quantum Simulation with Abstract Additive Decision Diagrams}
-
-\author{Malo Leroy}
-\author{Renaud Vilmart}
-
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\thm}[1]{\smallskip\noindent\textbf{#1.}\enspace}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+\raggedbottom
 \begin{document}
+{\small\sffamily COTO\quad /\quad RESEARCH SOFTWARE REPORT}\par
+\vspace{4pt}
+{\color{ink}\LARGE\bfseries Certified quantum simulation with bounded\\[2pt] additive decision diagrams}\par
+{\small\sffamily November 2026}\par
 
-\begin{abstract}
-Classical simulation is indispensable for developing quantum programs, but explicit state
-vectors require exponential memory and exact decision diagrams can lose compression on
-unfavourable circuits. We introduce abstract additive quantum decision diagrams
-(\aaqdd{}s), a representation that combines shared decision-diagram structure, multiple
-additive branches, and rectangular complex intervals. A user-supplied per-level node budget
-triggers sound joins, trading structural memory for precision while allowing simulation to
-continue. Because correlation-insensitive interval propagation is easily unsound, the
-implementation separates a useful nominal midpoint from a certificate: for a unitary circuit
-with exact state $\psi$ and reported midpoint $m$, it encloses the result using the universal
-bound $\norm{\psi-m}_2 \leq 1+\norm{m}_2$.
+\textbf{Abstract.}
+How much can a simulation say about a measurement after it has discarded part of the state?
+We give an executable Lean implementation that returns a rational interval for the Born
+probability of any computational-basis pattern. It propagates a coherent sum of at most
+$B$ product chains, computes the norm of a discarded group using exact algebraic overlaps,
+and charges that loss to a global Euclidean error radius. Lean checks containment against
+the ideal complex state after an arbitrary sequence of supported gates. A second, general
+diagram model handles additive edges with rectangular weights and proves a width-bounded
+cut sound for partially specified queries. A 4,096-qubit GHZ circuit gives probability
+$1/2$ exactly for both an individual word and a two-site marginal. A width-one run on an
+815-gate circuit certifies error below $0.002026$. An entangling eight-qubit example
+returns the full probability interval even at width sixteen.
 
-We implement the method in the C++23 simulator \tool{} and evaluate it against Qiskit Aer's
-state-vector method and MQT DDSIM. Every one of 48 exact and approximate validation runs
-contains every reference amplitude. On an eight-qubit adversarial circuit, one setting
-achieves midpoint fidelity $0.651$, while another reduces stored diagram structure from
-$3.00$ to $1.32$ MiB. On a deeper 30-qubit adversarial circuit, the bounded modes complete
-under fixed 10-second and 4-GiB limits where dense and exact decision-diagram baselines do
-not. The present certificate is deliberately conservative and useful nominal propagation is
-limited to eight qubits; accordingly, the contribution is a sound memory-bounded mechanism
-and reproducible reachability result, not a uniformly monotone accuracy curve.
-\end{abstract}
+\section{Two kinds of uncertainty}
+An additive quantum decision diagram (AQDD) splits on one qubit at each level. Each
+branch carries a list of weighted edges, so the amplitude associated with a bit $b$ and
+suffix $x$ at row $r$ is
+\[
+ D_r(bx)=\sum_{(a,j)\in E_{r,b}} a\,D_j(x),\qquad D_{\rm leaf}=1.
+\]
+Reusable child indices capture shared suffixes. An abstract AQDD (AAQDD) allows
+rectangular complex weights. Its componentwise semantics permits each occurrence of
+an edge or abstract suffix value to choose a value in its enclosure. This overapproximates
+any assignment that shares a choice across uses. In particular, two edges with weights
+$+1$ and $-1$ into the same suffix with range $[-1,1]$ can produce any value in
+$[-2,2]$ under these semantics. Adding their weights first would lose both endpoints.
 
-\keywords{quantum circuit simulation, decision diagrams, abstract interpretation,
-interval arithmetic, approximate computing, reproducibility}
+The circuit simulator retains a sum of \emph{concrete} algebraic product chains.
+For these terms, repeated occurrences have defined amplitudes, so their interference can
+be calculated. The simulation stores a single error radius for the discarded vector.
+These two interpretations of sharing determine which algebraic rewrites are sound.
 
-\maketitle
+\begin{center}
+\begin{tikzpicture}[>=Stealth,every node/.style={font=\small},thick]
+  \node[draw=ink,rounded corners,inner sep=5pt] (u) at (0,0) {row $r$, bit 0};
+  \node[draw=ink,rounded corners,inner sep=5pt] (s) at (4,0) {suffix $j$};
+  \draw[->,ink] (u) to[bend left=22] node[above] {$+1$} (s);
+  \draw[->,ink] (u) to[bend right=22] node[below] {$-1$} (s);
+  \node[align=left,anchor=west] at (5.1,0) {$s(x)\in[-1,1]$\\
+    independent uses give $s_1-s_2\in[-2,2]$};
+\end{tikzpicture}
+\end{center}
 
-\section{Introduction}
+\thm{General diagram guarantee}
+For any row, basis word, and value admitted by the diagram, a mask query that accepts
+the word returns a rectangle containing the value. At the first child level wider than
+the budget, the reducer computes each child's all-wildcard box. It contracts each
+surviving row's left and right edge lists separately against these boxes and stores the
+two answers at the cut. Each formerly admitted value is still admitted after the cut.
+The maximum stored level width is at most $B$ whenever the root level fits $B$.
+Lean proves these statements by induction on the layered graph and on its additive
+lists. Finite child indices enforce valid references. Table contraction evaluates each
+row once and uses $O(V+E)$ exact rectangle operations for $V$ rows and $E$ edges.
 
-An $n$-qubit pure state has $2^n$ complex amplitudes. Dense state-vector simulators are
-therefore predictable but encounter an exponential memory wall. Decision diagrams instead
-share repeated substructure and can represent states such as GHZ or separable products in
-space polynomial in $n$; their performance, however, depends strongly on circuit structure
-and simulation order~\cite{wille2022tools,burgholzer2022paths}. Existing approximate
-decision-diagram techniques commonly discard low-weight contributions while targeting an
-empirical fidelity~\cite{zulehner2020approximation}. This is valuable, but it does not by
-itself provide a component-wise sound enclosure of the exact state.
+\newpage
+\section{A circuit kernel with a state-vector invariant}
+A product chain $p=\bigotimes_{j=0}^{n-1}(a_j,b_j)$ has one row at each site with two
+edges to the same suffix. For bit word $x$, $p(x)=\prod_j p_j[x_j]$. The state holds a
+list $L$ of chains and a nonnegative rational $r$. Its nominal vector is
+$m=\sum_{p\in L}p$. For positive register sizes, \texttt{Encoding.lean} constructs a
+general AAQDD with one row per chain per level. It encloses each algebraic coefficient
+in a rational rectangle and proves that cuts and mask queries preserve the chain's
+concrete amplitude. Multiple chains are added coherently at the output of the circuit kernel.
 
-Our starting point is different: when an exact diagram exceeds a memory policy, continue in
-an abstract domain that contains the exact computation. The idea follows abstract
-interpretation~\cite{cousot1977abstract}: replace exact complex coefficients by sets of
-coefficients, and replace structurally distinct subgraphs by a join. A result then carries
-quantified uncertainty rather than silently becoming an unqualified approximation. The
-engineering difficulty is preserving both soundness and usefulness. Additive diagrams expose
-correlations between branches; naively joining edge intervals or applying gates to already
-merged branches can cancel uncertainty and become unsound. Conversely, repeatedly applying
-global interval matrix bounds is sound but rapidly destroys the midpoint.
+The execution starts at $\ket{0^n}$ and accepts $X,H,S,T$ and each corresponding
+single-control operation on distinct sites in either order. Coefficients use
+$\Q(\sqrt{2},i)$. Each complex coordinate has the form $a+b\sqrt{2}$ with rational
+$a,b$, stored exactly as arbitrary-precision numerators and denominators.
+This field contains the Clifford+$T$ coefficient ring studied in exact synthesis~\cite{kmm}.
+For example, multiplication by $1/\sqrt{2}$ maps $(a,b)$ to $(b,a/2)$.
+Only conversion to rational \emph{bounds} rounds.
 
-This paper makes four contributions:
+A local gate updates a single spinor in each chain. For a controlled operation, write
+$P_0,P_1$ for the control projectors and $U$ for the target action. Linearity gives
+\[
+ C(U)p=P_0p+U P_1p.
+\]
+A basis-valued control requires one term. A coherent control requires at most two.
+Thus at most $2B$ terms reach the truncation step. If the candidate list exceeds $B$,
+the implementation orders it by decreasing upper estimate of squared term norm and
+retains the first $B$. Sorting only permutes a sum. The estimates influence which terms
+survive, while the following argument covers the actual discarded list $D$.
 
-\begin{itemize}
-  \item We define \aaqdd{}s, whose additive interval-labelled edges represent sets of
-  state vectors.
-  \item We give a memory policy that caps nodes at every nonterminal level and a sound general
-  join for additive contexts.
-  \item We separate nominal propagation from a simple, independently checkable unit-norm
-  certificate, and state precisely where the implementation falls back to a coarse enclosure.
-  \item We provide an open implementation, isolated baseline comparisons, raw data, figures,
-  tests, and one-command build and experiment targets.
-\end{itemize}
+\thm{Circuit invariant}
+For every supported circuit prefix, Lean proves
+\[
+  \norm{\psi-m}_2\le r,\qquad |L|\le B.
+\]
+Here $\psi$ is the ideal evolution in the complex Euclidean space indexed by all $n$-bit
+words. For one gate $G$, exact expansion gives $Gm=m'+d$ with
+$d=\sum_{p\in D}p$. If $c(D)\ge\norm d_2$, the new radius $r'=r+c(D)$ suffices because
+\[
+  \norm{G\psi-m'}_2
+  \le \norm{G(\psi-m)}_2+\norm d_2
+  =\norm{\psi-m}_2+\norm d_2.
+\]
+The formalization proves the isometry of each gate, including both control cases,
+and proves the update identity for the executable expansion. Induction starts with zero
+radius. A single amplitude query therefore returns an exact algebraic center and a
+closed disk of radius $r$. A zero radius certifies the entire nominal vector exactly.
 
-The evaluation answers three questions: whether returned rectangles contain exact reference
-amplitudes (RQ1), whether budgets expose a measurable memory--precision trade-off (RQ2), and
-whether bounded abstraction reaches circuits that exceed exact methods under identical
-resource limits (RQ3).
+\thm{Structural cost}
+At most $2nB$ complex coefficients occur in the retained chains, before any physical
+sharing. Scoring a chain requires $O(n)$ scalar operations. Staging and sorting at
+overflow cost $O(nB+B\log B)$ operations before computing the discarded norm.
+These counts treat scalar arithmetic as unit cost. Integer bit lengths can grow with
+depth. The command-line reader also stores the circuit, and process RSS includes the
+Lean runtime. A term budget controls neither of these byte costs.
 
-\section{Background and Representation}
+\newpage
+\section{Interference and measurement}
+\subsection{A computable discarded norm}
+The squared norm of a single chain factors as $\prod_j(|a_j|^2+|b_j|^2)$. For a list of
+$d$ discarded chains, the off-diagonal terms also factor across sites.
+\begin{align}
+ G_{pq} &= \langle p,q\rangle =
+    \prod_j\left(\overline{p_j[0]}q_j[0]+\overline{p_j[1]}q_j[1]\right),\\
+ M(D) &= \sum_{p\in D} G_{pp}
+          +2\sum_{p<q}\operatorname{Re}G_{pq}
+        = \left\|\sum_{p\in D}p\right\|_2^2 . \label{eq:gram}
+\end{align}
+The last sum ranges over distinct list positions. Lean establishes
+Equation~\eqref{eq:gram} by factoring the finite sum over all words and expanding the
+squared norm after each cons. The runtime computes only one triangular half of the
+pairwise overlaps, in $O(nd^2)$ scalar operations. It can accumulate the sums without
+storing a $d$-by-$d$ matrix. For example, the discarded list $(p,-p)$ has exactly zero
+mass. Charging each term's norm separately would increase the radius by $2\norm p_2$.
 
-\subsection{Quantum states and decision diagrams}
+To convert $M=A+B\sqrt2$ to a rational upper bound, use the appropriate endpoint of
+$[1.414213562373,1.414213562374]$ according to the sign of $B$. Squaring the rational
+endpoints proves their ordering with respect to $\sqrt2$. Given a rational upper
+bound $u$ on a squared norm, the integer square root of $\lceil 2^{80}u\rceil$, rounded
+up and divided by $2^{40}$, bounds the norm itself. The runtime takes the smaller of the
+Gram-based bound and the sum of individual norm bounds. Both are proved sound.
+Errors contributed at \emph{different gates} still accumulate by the triangle inequality.
 
-Let $\psi\in\C^{2^n}$ be an $n$-qubit state with $\norm{\psi}_2=1$. A gate on $k$ qubits is
-embedded as a unitary transformation $U$, and circuit simulation computes
-$\psi_t=U_t\cdots U_1\lvert 0^n\rangle$. A quantum decision diagram recursively decomposes a
-vector by qubit and shares equal sub-vectors. Weighted edges factor complex amplitudes;
-canonical normalization permits extensive sharing on structured states. The same mechanism
-can nevertheless approach the dense representation on unstructured states.
+\subsection{Partially specified outcomes}
+For a pattern $y\in\{0,1,?\}^n$, let $P_y$ be the orthogonal projection onto matching
+basis words. Zeroing the incompatible spinor entry at every constrained site gives a
+product chain for $P_yp$. Summing these projected chains and applying
+Equation~\eqref{eq:gram} gives $M_y=\norm{P_y m}_2^2$ exactly, including interference.
+The algorithm costs $O(nB^2)$ scalar operations for any number of wildcards. For a
+fully specified word it evaluates the amplitude directly in $O(nB)$ operations.
 
-\tool{} uses an additive variant. At height $h>0$, a node contains finite multisets of left
-and right edges $(a_i,D_i)$, where each child has height $h-1$. Its evaluation concatenates
-two sums:
-\begin{equation}
- \mathcal E_h(L,R)=
- \begin{pmatrix}
-   \sum_{(a,D)\in L} a\,\mathcal E_{h-1}(D)\\
-   \sum_{(a,D)\in R} a\,\mathcal E_{h-1}(D)
- \end{pmatrix},
- \qquad \mathcal E_0(\boxed{1})=1.
- \label{eq:evaluation}
-\end{equation}
-Multiple edges to shared children make sums explicit and are useful during gate rewriting.
+Write $a=\norm{P_y\psi}_2$ and $b=\sqrt{M_y}$. Orthogonal projection is contractive,
+so $|a-b|\le r$. Since $a+b\le 2b+r$, the following interval encloses the Born probability.
+\[
+ \Pr(y)=a^2\in [M_y-(2b+r)r,\ M_y+(2b+r)r]\cap [0,1].
+\]
+The executable uses outward rational bounds for $M_y$ and $b$. It returns $[1,1]$
+immediately when every position is unspecified, using the normalization theorem.
 
-\subsection{Rectangular complex intervals}
+\thm{Proof boundary}
+The circuit fold, coefficients, truncation, basis query and marginal query are
+executable Lean definitions. The specification uses ideal complex gates. The plain-text
+reader, native compiler, runtime and hardware lie outside the theorem. The proof suite
+replays the compiled project modules and audits the axioms of the main results.
+Dense complex arithmetic provides a separate integration check of parsing, bit order,
+coherent controls, cancellation and output serialization.
 
-An abstract coefficient is a closed rectangle
-$A=[r_-,r_+]+i[s_-,s_+]\subseteq\C$. Interval addition and multiplication outwardly round
-their endpoints. Replacing every $a$ in Equation~\ref{eq:evaluation} by such an $A$ yields a
-set-valued evaluation $\mathcal E^\sharp(D)$. We order diagrams by concretization:
-$D_1\sqsubseteq D_2$ when $\mathcal E^\sharp(D_1)\subseteq
-\mathcal E^\sharp(D_2)$ component-wise. A reduction is sound if $D\sqsubseteq R(D)$.
+\newpage
+\section{Measurements and interpretation}
+Table~\ref{tab:results} reports five fresh-process trials per configuration on an AMD
+Ryzen 7 7840S running Linux x86-64, with Lean 4.36.0. Times cover process launch,
+parsing, evolution, one query and serialization. The runner records peak resident
+memory via GNU time. Each positive radius shown is rounded upward. All exact rational
+outputs, individual timings, register sizes and query masks are in the artifact.
 
-This representation differs from attaching one error scalar to a conventional diagram.
-Intervals can express asymmetric real and imaginary uncertainty locally, while additive
-branches retain alternatives created by rewriting. They also expose the central hazard:
-independently varying occurrences of an interval loses correlations, and later algebraic
-cancellation cannot be assumed.
-
-\section{Memory-Bounded Abstract Simulation}
-
-\subsection{Budgeted reduction}
-
-After each gate, the simulator counts reachable nodes at every nonterminal height. Given a
-budget $B\geq1$, it repeatedly selects two nodes from an over-budget level using a
-minimum-imprecision heuristic and redirects their parents to a merged node. The policy ends
-when each such level has at most $B$ nodes. $B$ is therefore a structural control, not a
-direct byte limit: edge-vector capacity and the number of additive branches remain visible in
-the measured footprint.
-
-For non-additive contexts, one might join corresponding edge coefficients. That construction
-is not sound in the general additive case because the same child can participate in several
-sums. \tool{} instead evaluates a global complex enclosure for each merge operand, joins the
-two enclosures, and constructs a uniform diagram whose every amplitude is contained by the
-joined rectangle. This loses precision but is monotone under arbitrary incoming additive
-coefficients. Parent links are rebuilt before reduction so replacement is scoped to the
-owned root, and dead branches are removed without deleting shared live children.
-
-\subsection{Nominal propagation and certification}
-
-A uniform enclosure propagated through many gates using interval row bounds becomes enormous
-and has zero midpoint. For small diagrams, \tool{} therefore propagates the reduced structure
-as a \emph{nominal} interval diagram. That midpoint is useful empirically, but the structural
-intervals alone are not trusted as a sound certificate after correlation-sensitive rewrites.
-
-Instead, let $m$ be the vector of component-wise rectangle midpoints after nominal
-propagation. Every supported circuit gate is unitary and the initial state is normalized, so
-$\norm{\psi}_2=1$. The triangle inequality gives
-\begin{equation}
-  \norm{\psi-m}_2 \leq \norm{\psi}_2+\norm{m}_2=1+\norm{m}_2=:\varepsilon.
-  \label{eq:certificate}
-\end{equation}
-For each component $j$, both
-$|\operatorname{Re}(\psi_j-m_j)|\leq\varepsilon$ and
-$|\operatorname{Im}(\psi_j-m_j)|\leq\varepsilon$. The machine-readable result is therefore
-the outward-rounded rectangle
-\begin{equation}
- [\operatorname{Re}m_j-\varepsilon,\operatorname{Re}m_j+\varepsilon]
- +i[\operatorname{Im}m_j-\varepsilon,\operatorname{Im}m_j+\varepsilon].
-\end{equation}
-
-\noindent\textbf{Proposition 1.} \emph{For a supported unitary circuit, every exact output
-amplitude belongs to its reported certified rectangle.}
-
-\noindent\emph{Proof.} Equation~\ref{eq:certificate} bounds the Euclidean norm of the error.
-The magnitude of each component, and hence each of its real and imaginary parts, is no larger
-than that norm. Outward rounding can only enlarge the resulting rectangle. \hfill$\square$
-
-The certificate is universal but weak: even a good midpoint may receive a bound near two.
-It is intentionally reported separately from midpoint fidelity. Nominal propagation is
-limited to eight qubits, based on the measured onset of interval-branch explosion. Once a
-larger diagram becomes abstract, subsequent gates use a compact uniform unitary-image
-enclosure. Exhaustive certified output is capped at 16 qubits; structural measurements have
-no such serialization requirement.
-
-\section{Implementation}
-
-\tool{} is a C++23 file-mode and interactive OpenQASM simulator. It supports common one-,
-two-, and three-qubit unitary gates, parameterized rotations, global phase, and a universal
-single-qubit gate. OpenQASM 3 provides the surrounding circuit syntax~\cite{cross2022openqasm}.
-The directives \texttt{@reduce(B)}, \texttt{@exact}, \texttt{@memory}, and
-\texttt{@intervals} control reduction and machine-readable output.
-
-Structural memory counts each reachable node once and includes allocated edge-vector and
-parent-vector capacities. It excludes allocator overhead; the comparative harness separately
-records peak resident set size (RSS) using GNU \texttt{time}. The analysis layer transpiles a
-supported OpenQASM 2 subset, removes final measurements, and rejects classical control rather
-than changing it silently.
-
-Correctness checks cover interval arithmetic, gate conventions, qubit ordering, shared-node
-ownership, duplicate additive branches, deterministic reduction properties, enclosure, and
-large-circuit memory safeguards. The release and ASan/UBSan configurations each execute 121
-tests; 32 Python tests cover parsing, transpilation, isolation, resource classification, and
-Aer/DDSIM integration.
-
-\section{Evaluation}
-
-\subsection{Protocol}
-
-Experiments ran on Linux x86-64 with 16 logical CPUs. The checked metadata records Python
-3.13.11, Qiskit 2.5.2, Qiskit Aer 0.17.2, and MQT DDSIM 2.5.0. Each comparative configuration
-runs in a fresh process with a 10-second wall-time limit and 4-GiB address-space limit, repeated
-three times. Aer uses its state-vector simulator~\cite{qiskitaer}; MQT uses its decision-
-diagram QASM simulator~\cite{mqtddsim}; both execute one measured shot. \tool{} runs exact and
-with $B\in\{1,4,16\}$. Successful plots use medians and never turn failures into numeric
-points.
-
-The 22 circuits comprise scalable separable and GHZ families (10--60 qubits), four-layer
-deterministic entangling circuits (6--12 qubits), two deep adversarial circuits (20 and 30
-qubits, 20 layers), and four small QASMBench kernels~\cite{li2021qasmbench}. The deep circuits
-apply seeded $R_x/R_y/R_z$ rotations to every qubit and alternating nearest-neighbour CNOTs.
-They are explicitly contrived to erode exact decision-diagram sharing.
-
-For RQ1 and RQ2, Aer computes exact vectors for separable, GHZ, layered 6/8-qubit, and four
-QASMBench instances. \tool{} runs exact and with $B\in\{1,2,4,8,16\}$. We reverse state
-indices to account for Coto's most-significant-bit convention, then record component
-containment, normalized midpoint fidelity
-$|\langle\psi/\norm\psi,m/\norm m\rangle|^2$, midpoint error, rectangle diameters, and the
-certificate of Equation~\ref{eq:certificate}.
-
-\subsection{Resource scaling and reachability}
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\columnwidth]{../analysis/results/figures/scaling.pdf}
-  \Description{Two log-scale line charts show wall time and peak RSS versus qubits for Aer,
-  MQT DDSIM, exact Coto, and budget-4 Coto on separable circuits.}
-  \caption{Median whole-process time and peak RSS on separable states. Missing Aer points hit
-  the 4-GiB address-space limit. DD methods compress this favourable family.}
-  \label{fig:scaling}
-\end{figure}
-
-Figure~\ref{fig:scaling} first provides a sanity check. At 60 qubits, Aer exceeds the memory
-limit, MQT DDSIM completes in roughly $0.4$ s with about 139 MiB RSS, and exact \tool{}
-completes in about $0.009$ s with 12.3 KiB of stored structure. GHZ shows the same qualitative
-result. These favourable families demonstrate compression but not a unique advantage over
-existing DD simulation.
-
-The layered cases expose the distinction. Exact \tool{} times out at 10 and 12 qubits, while
-all bounded modes complete in milliseconds using only a few KiB after the large-circuit
-safeguard. The deep 20-qubit case is still tractable for Aer but times out in MQT DDSIM. At 30
-qubits, Aer crosses the memory limit and MQT DDSIM and exact \tool{} time out; bounded
-\tool{} completes. Table~\ref{tab:deep} reports the final medians and statuses.
-
-\begin{table}[t]
-  \caption{Deep adversarial circuits under 10 s and 4 GiB. Times are medians of successful
-  runs; failures occurred in all three repetitions.}
-  \label{tab:deep}
-  \centering
-  \begin{tabular}{llrr}
-    \toprule
-    Qubits & Engine/configuration & Time (s) & Structure \\
-    \midrule
-    20 & Aer state vector & 0.652 & --- \\
-    20 & MQT DDSIM & timeout & --- \\
-    20 & \tool{} exact & timeout & --- \\
-    20 & \tool{} $B=4$ & 0.0127 & 4.42 KiB \\
-    30 & Aer state vector & memory & --- \\
-    30 & MQT DDSIM & timeout & --- \\
-    30 & \tool{} exact & timeout & --- \\
-    30 & \tool{} $B=4$ & 0.0270 & 6.70 KiB \\
-    \bottomrule
-  \end{tabular}
+\begin{table}[h!]
+\centering\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Circuit and query & Qubits & Gates & $B$ & Radius bound & Median ms \\
+\midrule
+GHZ, all ones & 64 & 64 & 2 & 0 & 12.3\\
+GHZ, all ones & 1,024 & 1,024 & 2 & 0 & 20.4\\
+GHZ, all ones & 4,096 & 4,096 & 2 & 0 & 45.2\\
+GHZ, endpoints one & 4,096 & 4,096 & 2 & 0 & 101.8\\
+HT near recurrence, 11 & 2 & 815 & 1 & 0.002026 & 15.1\\
+HT near recurrence, 11 & 2 & 815 & 2 & 0 & 14.2\\
+Layered, all zeros & 8 & 69 & 1 & 2.308 & 12.7\\
+Layered, all zeros & 8 & 69 & 4 & 2.201 & 20.0\\
+Layered, all zeros & 8 & 69 & 16 & 1.988 & 81.5\\
+\bottomrule
+\end{tabular}
+\caption{Certified queries at three different levels of difficulty.}\label{tab:results}
 \end{table}
 
-Thus RQ3 is positive for the deliberately adverse 30-qubit instance: within the stated
-limits, bounded abstraction returns a sound structural enclosure where both selected
-alternatives fail. This is a reachability statement, not a claim that it returns a precise
-state estimate at that scale.
+\textbf{Exact structured evolution.}
+Applying $H$ to qubit zero followed by a nearest-neighbor CNOT chain creates GHZ.
+Only the first controlled gate splits a product chain. For each later CNOT the two
+control spinors are already basis-valued. All four GHZ queries return exactly
+$[1/2,1/2]$. The 4,096-qubit complete-word query uses 12.1 MiB median peak RSS.
+This family has a known two-term description at every size.
 
-\subsection{Soundness and memory--precision behaviour}
+\textbf{A small discarded component.}
+The circuit applies $H$ followed by $T$ to qubit zero 407 times, then a CNOT onto qubit
+one. The repetition count selects a near recurrence with a small $\ket 1$ component.
+With $B=1$ the dominant branch survives and the nominal amplitude of $11$ is zero.
+Its certified probability upper bound is $4.105\times10^{-6}$. With $B=2$ both terms
+survive and the probability is enclosed between $4.1045124\times10^{-6}$ and
+$4.1045126\times10^{-6}$. The positive interval width in the latter run comes from
+conversion of an exact quadratic irrational to rational endpoints.
 
-All 48 validation rows have containment rate 1.0: every exact Aer amplitude lies in the
-reported rectangle (RQ1). Exact rows have fidelity one and zero certificate radius up to
-floating-point noise. Approximate rows exercise all five budgets and repeated reductions.
+\textbf{A weak certificate.}
+Six layers of seeded local gates alternate with even- and odd-bond CNOTs. For all
+three tested budgets the probability interval of the all-zero word is $[0,1]$. At
+$B=16$ the group norm accounts for cancellation within each truncation, but accumulated
+errors across time still exhaust the measurement bound. These circuits illustrate
+distinct behaviors. They give no estimate of a typical production workload.
 
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=0.82\textwidth]{../analysis/results/figures/tradeoff.pdf}
-  \Description{Two scatter-line charts show midpoint fidelity and certified L2 error bound
-  versus Coto structural memory for eight validation circuits.}
-  \caption{Empirical midpoint fidelity (left) and the independently certified $\ell_2$ error
-  bound (right) versus stored \tool{} structure. Lines connect configurations sorted by
-  memory, not by budget; nonmonotonicity is genuine.}
-  \label{fig:tradeoff}
-\end{figure*}
+\textbf{Native contraction experiment.}
+The separate C++23 OpenQASM frontend stores general additive diagrams and uses
+binary64 arithmetic. We compared adjacent Release revisions \texttt{04ed341} and
+\texttt{e11569f} on a fixture applying $H$ twice at every qubit and printing every
+amplitude. The latter evaluates each shared node once per level and specializes singleton
+products. At 8, 10 and 12 qubits the median speed ratios were $3.48$, $24.1$ and
+$194.7$ over five paired trials with alternating order. At 12 qubits wall time fell
+from 1,047 to 5.37 ms. All serialized amplitude rows matched byte for byte.
+Multiple paths to the same child deliberately favor the optimized contraction here.
 
-Figure~\ref{fig:tradeoff} answers RQ2 with an important qualification. On the eight-qubit
-layered circuit, $B=4$ gives fidelity 0.651 with certified bound 1.807. $B=16$ stores 1.32 MiB
-instead of the exact diagram's 3.00 MiB, but its fidelity is only 0.174. On the six-qubit
-layered circuit, $B=16$ reaches fidelity 0.628. Several small QASMBench midpoints remain near
-unit fidelity.
+\newpage
+\section{Relation to the prototype and open questions}
+The prototype manuscript by Malo Leroy and Renaud Vilmart develops additive weighted decision diagrams and
+interval-labelled reductions. The verified cut preserves the first bit of each surviving
+row even if the rest of its suffix must be summarized. It applies to arbitrary edge
+multiplicity. The circuit kernel specializes to sums of product chains so that unitary
+updates, exact scalar arithmetic and discarded masses admit an end-to-end proof.
+It can still require exponentially many terms for exact evolution on general circuits.
 
-The relationship is not monotone. A smaller node cap can cause a wider merged node to create
-more additive branches during later gates; budget 1 on the eight-qubit layered case is both
-larger and slower than several looser settings. Selection is heuristic, so additional nodes
-also need not improve the final midpoint. The data therefore demonstrate a tunable mechanism
-with useful operating points, but not an ordered Pareto family. The certified bound remains
-sound at every point and is kept visually separate from empirical fidelity.
+The C++ implementation has a separate lossless repacking option for small diagrams.
+Split an $n$-bit word into a prefix, a middle bit and a suffix. Store a binary trie for
+the prefix and one shared basis vector per suffix. The middle row stores the coefficient
+of each suffix on the corresponding edge. For prefix length $\lfloor(n-1)/2\rfloor$ and
+suffix length $\lfloor n/2\rfloor$, each layer fits $2^{\lfloor n/2\rfloor}$ rows.
+The middle layer can still store $2^n$ coefficients. The implementation limits this
+dense conversion to eight qubits and tests even and odd sizes. This construction
+illustrates why a row limit must be reported separately from byte use.
 
-\section{Related Work}
+\textbf{Historical measurements.}
+The prototype's archived study compared Coto with Aer and MQT DDSIM under process
+resource limits. Its C++ reducer used a short-circuited expression that skipped later
+reduction calls once an earlier merge succeeded. The archived budget column identifies
+the requested setting. It cannot establish a per-gate width guarantee for those runs.
+In addition, unmerged binary64 point values could lose containment by roundoff.
+Historical containment counts used numerical tolerance. The current native driver
+enforces the cap after every gate, labels nominal output, and uses a separate unit-norm
+bound for widened runs. These C++ paths have regression tests. The machine-checked
+guarantees in this report apply to the Lean implementation.
 
-QMDD-style representations compress quantum vectors and matrices by recursive decomposition
-and weighted sharing; a broad account and the tool ecosystem are given by Wille et
-al.~\cite{wille2022tools}. MQT DDSIM is the closest experimental baseline. Simulation-path
-research shows that contraction order alone can change DD cost by orders of magnitude
-\cite{burgholzer2022paths}; our fixed sequential path leaves this optimization complementary.
+\textbf{Related methods.}
+Decision-diagram pruning has been used to control fidelity~\cite{zulehner2020approximation};
+Hillmich et al. also analyze error over repeated approximations~\cite{hillmich}.
+Vidal exploits small Schmidt ranks to simulate states with restricted entanglement
+efficiently~\cite{vidal}. Our budget counts whole product terms, which can be a poor
+measure of entanglement structure. The particular guarantee here is a checked Euclidean
+disk around an algebraic amplitude and a rational enclosure for partially specified
+measurements after budgeted updates.
 
-Zulehner et al.~\cite{zulehner2020approximation} reduce quantum-state DDs using fidelity-
-oriented schemes and report large empirical savings. \aaqdd{}s instead make uncertainty part
-of the representation and prioritize set containment. The present midpoint can be compared by
-the same fidelity metric, but Equation~\ref{eq:certificate} is independent of that comparison.
-This resembles the sound-overapproximation discipline of abstract interpretation
-\cite{cousot1977abstract}, applied to complex amplitudes and graph reduction rather than
-program fixpoints.
+\textbf{Two extensions.}
+An orthogonality certificate between the propagated residual and a newly discarded
+group would allow squared errors to add at that step. Orthogonality within one group is
+already included in its Gram matrix. Establishing the corresponding relation across
+different gates would require information about the discarded subspace.
+A second direction is to factor the retained sum across selected qubit cuts, storing
+several shared suffix states per prefix. This could handle circuits with modest bond
+dimensions but many product terms. A verified truncation in that representation would
+need both a computable residual norm and a storage budget for the new bonds.
 
-Dense state-vector simulation remains a strong baseline because its cost is regular and its
-semantics straightforward. Aer also offers several non-dense methods, but we deliberately
-select its state-vector mode to expose the memory wall and pair it with DDSIM to avoid treating
-all structural simulation as new. QASMBench supplies externally defined kernels; the
-adversarial circuits serve a different, clearly labelled purpose by isolating failure modes.
-
-\section{Threats to Validity and Limitations}
-
-The certificate is mathematically sound but too loose to establish practical accuracy; for an
-abstract result it is at least one and often near two or more. Deriving a tighter compositional
-error bound is the main research problem left open. Above eight qubits the safeguarded midpoint
-is zero, so large reachability results say only that a sound enclosure was computed. Certified
-amplitude serialization is limited to 16 qubits.
-
-The benchmark uses one measured shot and includes unequal process startup: Aer and DDSIM load
-Python packages, while \tool{} is native. The CSV provides Python-engine simulation time, but
-whole-process comparisons remain imperfect. The 10-second cutoff is intentionally operational,
-not an asymptotic result. The deep circuits are seeded and reproducible but contrived; real
-workload distributions may behave differently. Aer has methods beyond state vectors, and MQT
-offers path choices not evaluated here.
-
-The supported language is unitary-only. Mid-circuit measurement, noise, and classical control
-are outside scope. Finally, 100\% containment on 48 rows plus deterministic property tests is
-strong validation, not a mechanized end-to-end proof. The repository's author-review report
-lists these limitations and open engineering bugs explicitly.
-
-\section{Reproducibility}
-
-The repository contains source, pinned QASMBench data, raw per-process CSV rows, metadata,
-plot generation, and the manuscript. The recorded implementation commit is \texttt{2bec253};
-its full hash is in the metadata. From \texttt{paper/},
-\texttt{nix-shell --run 'make pdf'} builds this document with ACM's \texttt{acmart} class.
-\texttt{make verify} builds and tests the simulator; \texttt{make experiments} reruns the
-bounded collectors and figures. Metadata records versions, limits, repetitions, platform,
-and the implementation commit; failed rows remain in the raw data.
-
-\section{Conclusion}
-
-\aaqdd{}s turn a fixed structural budget into a sound continuation strategy for quantum
-simulation. The implementation never equates a high-fidelity midpoint with a guarantee:
-nominal quality is measured empirically, while a separate unit-norm argument certifies every
-reported amplitude rectangle. The experiments find useful small-circuit midpoints, expose
-nonmonotone heuristic behaviour, and show a 30-qubit adverse circuit reachable within fixed
-limits after both dense and exact-DD alternatives fail. The next step is not a larger claim,
-but a tighter compositional certificate and a merge policy that makes precision and memory
-more predictably monotone.
-
-\bibliographystyle{ACM-Reference-Format}
-\bibliography{references}
-
+\begingroup\small
+\begin{thebibliography}{4}\setlength{\itemsep}{0pt}
+\bibitem{kmm} V. Kliuchnikov, D. Maslov and M. Mosca. Fast and efficient exact synthesis of single qubit unitaries generated by Clifford and T gates. \href{https://arxiv.org/abs/1206.5236}{arXiv:1206.5236}.
+\bibitem{zulehner2020approximation} A. Zulehner, S. Hillmich, I. L. Markov and R. Wille. Approximation of quantum states using decision diagrams. \href{https://arxiv.org/abs/2002.04904}{arXiv:2002.04904}.
+\bibitem{hillmich} S. Hillmich, R. Kueng, I. L. Markov and R. Wille. As accurate as needed, as efficient as possible: approximations in DD-based quantum circuit simulation. \href{https://arxiv.org/abs/2012.05615}{arXiv:2012.05615}.
+\bibitem{vidal} G. Vidal. Efficient classical simulation of slightly entangled quantum computations. \href{https://arxiv.org/abs/quant-ph/0301063}{arXiv:quant-ph/0301063}.
+\end{thebibliography}
+\endgroup
 \end{document}

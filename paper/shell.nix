@@ -3,6 +3,11 @@
 pkgs.mkShell {
   packages = [
     (pkgs.texliveSmall.withPackages (ps: with ps; [
+      lm
+      geometry
+      pgf
+      amsmath
+      amsfonts
       acmart
       xstring
       iftex
