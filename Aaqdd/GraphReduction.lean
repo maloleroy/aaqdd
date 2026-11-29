@@ -23,6 +23,18 @@ private theorem total_mono (es : Edges Box J) {u v : J → Box} (h : ∀ j, u j 
   | nil => exact Box.refl _
   | cons e es ih => exact Box.add_mono (Box.mul_mono (Box.refl _) (h e.2)) ih
 
+private theorem total_perm (v : J → Box) {a b : Edges Box J} (h : a.Perm b) :
+    total v a = total v b := by
+  induction h with
+  | nil => rfl
+  | cons e _ ih => obtain ⟨w,j⟩ := e; simp [dot, ih]
+  | swap a b es =>
+    obtain ⟨u,i⟩ := a
+    obtain ⟨w,j⟩ := b
+    simp only [dot, ← Box.add_assoc]
+    rw [Box.add_comm (w.mul (v j)) (u.mul (v i))]
+  | trans _ _ ab bc => exact ab.trans bc
+
 /-- Prefix above the parents whose pointers will be redirected. -/
 inductive Prefix (A : Type) : Nat → Type → Type → Type 1
   | hole : Prefix A 0 I I
@@ -213,8 +225,8 @@ theorem aligned_join_sound (slots : List (Slot J)) (right : Bool) (v : J → Box
 alignment on each side states exactly which edge occurrences are paired. -/
 theorem alignedMerge_sound [DecidableEq J] (ctx : Prefix Box p R I) (parents : Rows Box I J)
     (row : Rows Box J K) (d : DAG Box n K) (a b : J) (slots : Bool → List (Slot K))
-    (ha : ∀ q, row a q = (slots q).filterMap (Slot.operand false))
-    (hb : ∀ q, row b q = (slots q).filterMap (Slot.operand true))
+    (ha : ∀ q, (row a q).Perm ((slots q).filterMap (Slot.operand false)))
+    (hb : ∀ q, (row b q).Perm ((slots q).filterMap (Slot.operand true)))
     (w : Word ((n+2)+p)) (r : R) :
     (ctx.plug (.layer parents (.layer row d))).box w r ≤
       (ctx.plug (redirect parents (mergeIndex a b)
@@ -226,8 +238,8 @@ theorem alignedMerge_sound [DecidableEq J] (ctx : Prefix Box p R I) (parents : R
   next h =>
     change total _ (row j q) ≤ total _ _
     rcases h with rfl | rfl
-    · rw [ha]; apply aligned_join_sound
-    · rw [hb]; apply aligned_join_sound
+    · rw [total_perm _ (ha q)]; apply aligned_join_sound
+    · rw [total_perm _ (hb q)]; apply aligned_join_sound
   next => exact Box.refl _
 
 end Aaqdd.Graph

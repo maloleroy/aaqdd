@@ -70,6 +70,18 @@ private theorem valid (a : Box) :
   obtain ⟨z, ⟨hr,hr'⟩,hi,hi'⟩ := a.property
   exact ⟨Rat.cast_le.mp (hr.trans hr'), Rat.cast_le.mp (hi.trans hi')⟩
 
+theorem le_iff_holds (a b : Box) : a ≤ b ↔ ∀ z, a.Holds z → b.Holds z := by
+  constructor
+  · exact fun h _ => holds_of_le h
+  · intro h
+    obtain ⟨hre, him⟩ := a.valid
+    have lo : a.Holds ⟨a.val.re.lo, a.val.im.lo⟩ :=
+      ⟨⟨le_rfl, Rat.cast_le.mpr hre⟩, le_rfl, Rat.cast_le.mpr him⟩
+    have hi : a.Holds ⟨a.val.re.hi, a.val.im.hi⟩ :=
+      ⟨⟨Rat.cast_le.mpr hre, le_rfl⟩, Rat.cast_le.mpr him, le_rfl⟩
+    exact ⟨⟨Rat.cast_le.mp (h _ lo).1.1, Rat.cast_le.mp (h _ hi).1.2⟩,
+      Rat.cast_le.mp (h _ lo).2.1, Rat.cast_le.mp (h _ hi).2.2⟩
+
 def zero : Box := ⟨.zero, 0, Rect.holds_zero⟩
 def one : Box := ⟨.one, 1, Rect.holds_one⟩
 def hull (a b : Box) : Box :=
@@ -89,6 +101,14 @@ theorem hull_le {a b c : Box} (h : a ≤ c) (k : b ≤ c) : a.hull b ≤ c :=
   ⟨Span.hull_inside h.1 k.1, Span.hull_inside h.2 k.2⟩
 theorem add_mono {a b c d : Box} (h : a ≤ b) (k : c ≤ d) : a.add c ≤ b.add d :=
   ⟨Span.add_inside h.1 k.1, Span.add_inside h.2 k.2⟩
+theorem add_assoc (a b c : Box) : (a.add b).add c = a.add (b.add c) := by
+  apply Subtype.ext
+  simp [add, Rect.add, Span.add, _root_.add_assoc]
+
+theorem add_comm (a b : Box) : a.add b = b.add a := by
+  apply Subtype.ext
+  simp [add, Rect.add, Span.add, _root_.add_comm]
+
 theorem mul_mono {a b c d : Box} (h : a ≤ b) (k : c ≤ d) : a.mul c ≤ b.mul d :=
   ⟨Span.add_inside (Span.mul_inside a.valid.1 c.valid.1 h.1 k.1)
       (Span.neg_inside (Span.mul_inside a.valid.2 c.valid.2 h.2 k.2)),
