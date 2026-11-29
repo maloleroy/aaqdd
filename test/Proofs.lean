@@ -77,6 +77,10 @@ import Aaqdd
 #guard_msgs in
 #print axioms Aaqdd.Sector.cap_exact
 
+/-- info: 'Aaqdd.Sector.normalizedProduct_exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Aaqdd.Sector.normalizedProduct_exact
+
 /-- info: 'Aaqdd.Polar.mul_exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms Aaqdd.Polar.mul_exact

@@ -91,6 +91,13 @@ theorem atPolar_sub_turns (r t : ℝ) (n : ℤ) :
   simp only [atPolar, Complex.ofReal_sub, Complex.ofReal_zsmul, Complex.ofReal_mul,
     Complex.ofReal_ofNat, Complex.exp_mul_I_periodic.sub_zsmul_eq]
 
+private theorem atPolar_toIcoMod (r t origin : ℝ) :
+    atPolar r (toIcoMod Real.two_pi_pos origin t) = atPolar r t := by
+  have he := self_sub_toIcoMod Real.two_pi_pos origin t
+  rw [show toIcoMod Real.two_pi_pos origin t = t - toIcoDiv Real.two_pi_pos origin t • (2*Real.pi)
+    by linarith]
+  apply atPolar_sub_turns
+
 def rebase (a : Sector) (origin : ℝ) : Sector :=
   let start := toIcoMod Real.two_pi_pos origin a.start
   {a with start, stop := start + (a.stop-a.start), angular := by linarith [a.angular]}
@@ -125,9 +132,36 @@ theorem cap_exact (a : Sector) (z : ℂ) : a.cap.Holds z ↔ a.Holds z := by
     · let v := toIcoMod Real.two_pi_pos a.start t
       have hv := toIcoMod_mem_Ico Real.two_pi_pos a.start t
       refine ⟨r,hr,v,⟨hv.1,le_min (hv.2.le.trans (le_of_not_ge h)) hv.2.le⟩,?_⟩
-      have he := self_sub_toIcoMod Real.two_pi_pos a.start t
-      rw [show v = t - toIcoDiv Real.two_pi_pos a.start t • (2*Real.pi) by dsimp only [v]; linarith]
-      apply atPolar_sub_turns
+      exact atPolar_toIcoMod ..
+
+/-- A full turn describes the entire radial shell at any starting angle. -/
+theorem fullTurn_holds (a : Sector) (full : a.start + 2*Real.pi ≤ a.stop) (z : ℂ) :
+    a.Holds z ↔ ‖z‖ ∈ Set.Icc a.inner a.outer := by
+  constructor
+  · rintro ⟨r,hr,t,_,rfl⟩
+    simpa only [norm_atPolar (a.nonneg.trans hr.1)] using hr
+  · intro hr
+    let t := toIcoMod Real.two_pi_pos a.start z.arg
+    have ht := toIcoMod_mem_Ico Real.two_pi_pos a.start z.arg
+    exact ⟨‖z‖,hr,t,⟨ht.1,ht.2.le.trans full⟩,
+      (atPolar_toIcoMod ..).trans (Complex.norm_mul_exp_arg_mul_I z)⟩
+
+/-- Exact-real interpretation of the native start-and-width normal form. -/
+def normalize (a : Sector) : Sector :=
+  if a.start + 2*Real.pi ≤ a.stop then
+    {a with start := 0, stop := 2*Real.pi, angular := Real.two_pi_pos.le}
+  else a.rebase 0
+
+theorem normalize_exact (a : Sector) (z : ℂ) : a.normalize.Holds z ↔ a.Holds z := by
+  unfold normalize
+  split
+  next h =>
+    exact (fullTurn_holds _ (by simp) z).trans (fullTurn_holds a h z).symm
+  next => exact rebase_exact ..
+
+theorem normalizedProduct_exact (a b : Sector) (z : ℂ) :
+    (a.product b).normalize.Holds z ↔ ∃ x y, a.Holds x ∧ b.Holds y ∧ x*y = z :=
+  (normalize_exact ..).trans (product_exact ..)
 
 /-- Candidate cover that starts at the first sector. -/
 def coverFrom (a b : Sector) : Sector :=
@@ -295,7 +329,6 @@ theorem hull_sound (a b : Polar) : Included a (hull a b) ∧ Included b (hull a 
       split
       next he => subst b; exact ⟨fun _ => id,fun _ => id⟩
       next =>
-
         split
         · exact ⟨fun z hz => (Sector.cap_exact ..).2 ((Sector.coverFrom_sound a b).1 z hz),
                  fun z hz => (Sector.cap_exact ..).2 ((Sector.coverFrom_sound a b).2 z hz)⟩
