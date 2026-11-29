@@ -9,7 +9,7 @@ pdf:
 	cp "$(TEX_DIR)/main.pdf" main.pdf
 
 verify:
-	cd .. && lake build && test/replay.sh && uv run python test/certified_cli.py
+	cd .. && lake build Aaqdd Aaqdd.Reference aaqdd-cert && test/replay.sh && test/replay.sh --reference && uv run python test/certified_cli.py
 	cmake -S .. -B "$(BUILD_DIR)" -GNinja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=clang++
 	cmake --build "$(BUILD_DIR)"
 	ctest --test-dir "$(BUILD_DIR)" --output-on-failure -j2

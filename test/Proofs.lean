@@ -1,76 +1,66 @@
 import Aaqdd
 
-/-- info: 'Aaqdd.run_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+-- Reject proof placeholders and additional axioms in the graph correspondence.
+/-- info: 'Aaqdd.Graph.from_state_vector_exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms Aaqdd.run_sound
+#print axioms Aaqdd.Graph.from_state_vector_exact
 
-/-- info: 'Aaqdd.query_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Aaqdd.Graph.transformRows_correct' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms Aaqdd.query_sound
+#print axioms Aaqdd.Graph.transformRows_correct
 
-/-- info: 'Aaqdd.probability_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Aaqdd.Graph.Instruction.correct' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms Aaqdd.probability_sound
+#print axioms Aaqdd.Graph.Instruction.correct
 
-/-- info: 'Aaqdd.run_width' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Aaqdd.Graph.circuit_correct' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms Aaqdd.run_width
+#print axioms Aaqdd.Graph.circuit_correct
 
-/-- info: 'Aaqdd.Diagram.DAG.reduce_width' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Aaqdd.Graph.routed_gate_correct' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms Aaqdd.Diagram.DAG.reduce_width
+#print axioms Aaqdd.Graph.routed_gate_correct
 
-/-- info: 'Aaqdd.Diagram.DAG.bounds_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Aaqdd.Graph.DAG.eval_contains' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms Aaqdd.Diagram.DAG.bounds_sound
+#print axioms Aaqdd.Graph.DAG.eval_contains
 
-/-- info: 'Aaqdd.Diagram.DAG.reduce_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Aaqdd.Graph.applyBox_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms Aaqdd.Diagram.DAG.reduce_sound
+#print axioms Aaqdd.Graph.applyBox_sound
 
-/-- info: 'Aaqdd.Diagram.encoded_term_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Aaqdd.Graph.gate_after_widening' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms Aaqdd.Diagram.encoded_term_sound
+#print axioms Aaqdd.Graph.gate_after_widening
 
-/-- info: 'Aaqdd.gramMass_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Aaqdd.Graph.DAG.prune_exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms Aaqdd.gramMass_spec
+#print axioms Aaqdd.Graph.DAG.prune_exact
 
-
-/-- info: 'Aaqdd.marginal_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Aaqdd.Graph.repack_exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms Aaqdd.marginal_sound
+#print axioms Aaqdd.Graph.repack_exact
 
-/-- info: 'Aaqdd.expansion_size' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Aaqdd.Graph.DAG.radiusBox_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms Aaqdd.expansion_size
+#print axioms Aaqdd.Graph.DAG.radiusBox_sound
 
-namespace Regression
-open Aaqdd Aaqdd.Diagram
-
--- Two edges of opposite sign share an uncertain suffix. Independent choices
--- permit the endpoints -2 and +2 even though the coefficients add to zero.
-private def realBox (lo hi : Rat) : Rect := ⟨⟨lo, hi⟩, .point 0⟩
-private def shared : DAG 2 1 :=
-  let tail : DAG 1 2 := .cut #v[(realBox (-1) 1, Rect.zero), (Rect.zero, Rect.zero)]
-  .layer #v[([(Rect.one, (0 : Fin 2)), (realBox (-1) (-1), 0)], [])] tail
-
-#guard ((shared.reduce 1).bounds (fun _ => some false))[0] == realBox (-2) 2
-#guard ((shared.reduce 1).bounds (fun _ => some true))[0] == Rect.zero
-
--- Two coherent, opposite vectors cancel exactly in a discarded batch.
-private def plus : Chain 1 := #v[⟨.one, .one⟩]
-private def minus : Chain 1 := #v[⟨Amp.one.neg, Amp.one.neg⟩]
-#guard discardCost [plus, minus] == 0
-end Regression
-
-/-- info: 'Aaqdd.Diagram.amplitudeBox_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Aaqdd.Graph.redirect_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms Aaqdd.Diagram.amplitudeBox_sound
+#print axioms Aaqdd.Graph.redirect_sound
 
-namespace Regression
-open Aaqdd Aaqdd.Diagram
-private def bell := run 2 2 [.single .h 0, .ctrl .x 0 1 (by decide)]
-#guard amplitudeBox bell 2 (fun i => some (i == 1)) == Rect.zero
-#guard ((encodeSum bell.terms).reduce 1).width == 1
-end Regression
+/-- info: 'Aaqdd.Graph.alignedMerge_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Aaqdd.Graph.alignedMerge_sound
+
+/-- info: 'Aaqdd.Graph.forceMerge_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Aaqdd.Graph.forceMerge_sound
+
+/-- info: 'Aaqdd.Graph.DAG.chain_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Aaqdd.Graph.DAG.chain_sound
+
+/-- info: 'Aaqdd.Graph.unitaryCircuit_enclosed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Aaqdd.Graph.unitaryCircuit_enclosed

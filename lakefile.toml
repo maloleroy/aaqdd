@@ -1,6 +1,6 @@
 name = "aaqdd"
 version = "0.1.0"
-defaultTargets = ["Aaqdd", "aaqdd-cert"]
+defaultTargets = ["Aaqdd"]
 
 [[require]]
 name = "mathlib"

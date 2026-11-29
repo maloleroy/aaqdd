@@ -1,9 +1,9 @@
-name: Verified simulation
+name: Graph correspondence
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
-  proof-and-cli:
+  proof-check:
     runs-on: ubuntu-latest
     env:
       LEAN_NUM_THREADS: 3
@@ -16,8 +16,11 @@ jobs:
       - name: Fetch proof dependencies
         run: >
           lake exe cache get Mathlib.Analysis.Complex.Basic Mathlib.Analysis.InnerProductSpace.PiL2
+          Mathlib.Data.Matrix.Mul Mathlib.LinearAlgebra.Matrix.ConjTranspose
           Mathlib.Tactic.Ring Mathlib.Tactic.Linarith Mathlib.Tactic.Positivity Mathlib.Tactic.NormNum
       - run: lake build
       - run: test/replay.sh
+      - name: Check the optional product-chain artifact
+        run: lake build Aaqdd.Reference aaqdd-cert && test/replay.sh --reference
       - uses: astral-sh/setup-uv@v7
       - run: uv run python test/certified_cli.py
