@@ -16,7 +16,7 @@ jobs:
       - name: Fetch proof dependencies
         run: >
           lake exe cache get Mathlib.Analysis.Complex.Basic Mathlib.Analysis.InnerProductSpace.PiL2
-          Mathlib.Data.Matrix.Mul Mathlib.LinearAlgebra.Matrix.ConjTranspose
+          Mathlib.Analysis.SpecialFunctions.Complex.Arg Mathlib.Data.Matrix.Mul Mathlib.LinearAlgebra.Matrix.ConjTranspose
           Mathlib.Tactic.Ring Mathlib.Tactic.Linarith Mathlib.Tactic.Positivity Mathlib.Tactic.NormNum
       - run: lake build
       - run: test/replay.sh

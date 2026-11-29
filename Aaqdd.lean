@@ -3,4 +3,4 @@ public import Aaqdd.GraphRouting
 public import Aaqdd.GraphTable
 public import Aaqdd.CoefficientTable
 public import Aaqdd.GraphChain
-public import Aaqdd.GraphNorm
+public import Aaqdd.GraphPolar

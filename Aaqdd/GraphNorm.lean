@@ -23,26 +23,42 @@ theorem mass_mulVec [DecidableEq (Word n)] (U : Gate n) (h : U.conjTranspose * U
 
 def unitBox : Box := ⟨⟨⟨-1,1⟩,⟨-1,1⟩⟩, 0, by norm_num [Rect.Holds, Span.Holds]⟩
 
-theorem normalized_enclosure (v : Word (n+1) → ℂ) (hv : mass v ≤ 1) (x : Word (n+1)) :
-    ((uniform n unitBox).box x ()).Holds (v x) := by
+theorem normalized_enclosure_of (b : D) [AmplitudeDomain D]
+    (unit : ∀ z : ℂ, ‖z‖ ≤ 1 → AmplitudeDomain.Holds b z)
+    (v : Word (n+1) → ℂ) (hv : mass v ≤ 1) (x : Word (n+1)) :
+    AmplitudeDomain.Holds ((uniform n b).box x ()) (v x) := by
   have hs : ‖v x‖^2 ≤ mass v := Finset.single_le_sum
     (f := fun y => ‖v y‖^2) (fun y _ => sq_nonneg _) (Finset.mem_univ x)
   have hm : ‖v x‖ ≤ 1 := by nlinarith [hs.trans hv]
-  have hr := abs_le.mp ((Complex.abs_re_le_norm (v x)).trans hm)
-  have hi := abs_le.mp ((Complex.abs_im_le_norm (v x)).trans hm)
   rw [uniform_box]
+  exact unit _ hm
+
+theorem unitBox_sound (z : ℂ) (hm : ‖z‖ ≤ 1) : unitBox.Holds z := by
+  have hr := abs_le.mp ((Complex.abs_re_le_norm z).trans hm)
+  have hi := abs_le.mp ((Complex.abs_im_le_norm z).trans hm)
   simpa [Box.Holds, unitBox, Rect.Holds, Span.Holds] using And.intro hr hi
 
+theorem normalized_enclosure (v : Word (n+1) → ℂ) (hv : mass v ≤ 1) (x : Word (n+1)) :
+    ((uniform n unitBox).box x ()).Holds (v x) := normalized_enclosure_of unitBox unitBox_sound v hv x
+
 open Classical in
-theorem unitaryCircuit_enclosed (gs : List (Instruction (n+1))) (v : Word (n+1) → ℂ)
+theorem unitaryCircuit_enclosed_of (b : D) [AmplitudeDomain D]
+    (unit : ∀ z : ℂ, ‖z‖ ≤ 1 → AmplitudeDomain.Holds b z)
+    (gs : List (Instruction (n+1))) (v : Word (n+1) → ℂ)
     (hu : ∀ g ∈ gs, g.matrix.conjTranspose * g.matrix = 1) (hv : mass v ≤ 1) (x : Word (n+1)) :
-    ((uniform n unitBox).box x ()).Holds ((circuitMatrix gs).mulVec v x) := by
+    AmplitudeDomain.Holds ((uniform n b).box x ()) ((circuitMatrix gs).mulVec v x) := by
   induction gs generalizing v with
-  | nil => simpa [circuitMatrix] using normalized_enclosure v hv x
+  | nil => simpa [circuitMatrix] using normalized_enclosure_of b unit v hv x
   | cons g gs ih =>
     have hh := mass_mulVec g.matrix (hu g (by simp)) v
     have hrest := ih (g.matrix.mulVec v) (fun l hl => hu l (by simp [hl])) (hh ▸ hv)
     simpa only [circuitMatrix, List.foldr_cons, Matrix.mulVec_mulVec] using hrest
+
+open Classical in
+theorem unitaryCircuit_enclosed (gs : List (Instruction (n+1))) (v : Word (n+1) → ℂ)
+    (hu : ∀ g ∈ gs, g.matrix.conjTranspose * g.matrix = 1) (hv : mass v ≤ 1) (x : Word (n+1)) :
+    ((uniform n unitBox).box x ()).Holds ((circuitMatrix gs).mulVec v x) :=
+  unitaryCircuit_enclosed_of unitBox unitBox_sound gs v hu hv x
 
 end
 end Aaqdd.Graph

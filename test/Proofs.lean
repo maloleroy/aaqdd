@@ -64,3 +64,46 @@ import Aaqdd
 /-- info: 'Aaqdd.Graph.unitaryCircuit_enclosed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms Aaqdd.Graph.unitaryCircuit_enclosed
+
+/-- info: 'Aaqdd.Sector.rebase_exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Aaqdd.Sector.rebase_exact
+
+/-- info: 'Aaqdd.Sector.cap_exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Aaqdd.Sector.cap_exact
+
+/-- info: 'Aaqdd.Polar.mul_exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Aaqdd.Polar.mul_exact
+
+/-- info: 'Aaqdd.Polar.hull_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Aaqdd.Polar.hull_sound
+
+/-- info: 'Aaqdd.Polar.instAmplitudeDomain' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Aaqdd.Polar.instAmplitudeDomain
+
+/-- info: 'Aaqdd.Graph.polar_unitaryCircuit_enclosed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Aaqdd.Graph.polar_unitaryCircuit_enclosed
+
+namespace DomainChecks
+open Aaqdd Aaqdd.Graph
+
+-- Elaborate both instances at the public gate and reduction entry points.
+example := @applyBox_sound Polar inferInstance
+example := @applyBox_sound Box inferInstance
+example := @gate_after_widening Polar inferInstance
+example := @gate_after_widening Box inferInstance
+example := @forceMerge_sound Polar inferInstance
+example := @forceMerge_sound Box inferInstance
+example := @alignedMerge_sound Polar inferInstance
+example := @alignedMerge_sound Box inferInstance
+example := @DAG.chain_sound Polar inferInstance
+example := @DAG.chain_sound Box inferInstance
+example := @DAG.prune_exact Polar inferInstance
+example := @repack_exact Polar inferInstance
+
+end DomainChecks

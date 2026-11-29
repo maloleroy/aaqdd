@@ -6,7 +6,7 @@ ulimit -s 65536
 export LEAN_NUM_THREADS=1
 case "${1:-}" in
   "")
-    files=(Aaqdd/Graph*.lean Aaqdd/{Rectangle,BoxOrder,CoefficientTable}.lean)
+    files=(Aaqdd/Graph*.lean Aaqdd/{Rectangle,BoxOrder,AmplitudeDomain,Polar,CoefficientTable}.lean)
     audit=test/Proofs.lean ;;
   --reference)
     files=(Aaqdd/{Arithmetic,Certificate,Diagram,Encoding,Export,Gram,Kernel,Marginal,Probability,Reference,Scalar,Semantics}.lean)
