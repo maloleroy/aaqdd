@@ -101,6 +101,22 @@ theorem hull_le {a b c : Box} (h : a ≤ c) (k : b ≤ c) : a.hull b ≤ c :=
   ⟨Span.hull_inside h.1 k.1, Span.hull_inside h.2 k.2⟩
 theorem add_mono {a b c d : Box} (h : a ≤ b) (k : c ≤ d) : a.add c ≤ b.add d :=
   ⟨Span.add_inside h.1 k.1, Span.add_inside h.2 k.2⟩
+/-- Coordinatewise addition realizes every point of the output rectangle. -/
+theorem add_exact (a b : Box) (z : ℂ) :
+    (a.add b).Holds z ↔ ∃ x y, a.Holds x ∧ b.Holds y ∧ x+y = z := by
+  constructor
+  · intro hz
+    have split {u v : Span} {t : ℝ} (hu : u.lo ≤ u.hi) (hv : v.lo ≤ v.hi) (ht : (u.add v).Holds t) :
+        ∃ x, u.Holds x ∧ ∃ y, v.Holds y ∧ x+y = t := by
+      apply (Set.mem_add (s := Set.Icc (u.lo : ℝ) u.hi) (t := Set.Icc (v.lo : ℝ) v.hi)).mp
+      rw [Set.Icc_add_Icc (Rat.cast_le.mpr hu) (Rat.cast_le.mpr hv)]
+      simpa only [Span.Holds, Span.add, Rat.cast_add, Set.mem_Icc] using ht
+    obtain ⟨xr,hxr,yr,hyr,hr⟩ := split a.valid.1 b.valid.1 hz.1
+    obtain ⟨xi,hxi,yi,hyi,hi⟩ := split a.valid.2 b.valid.2 hz.2
+    exact ⟨⟨xr,xi⟩,⟨yr,yi⟩,⟨hxr,hxi⟩,⟨hyr,hyi⟩,Complex.ext hr hi⟩
+  · rintro ⟨x,y,hx,hy,rfl⟩
+    exact Rect.add_holds hx hy
+
 theorem add_assoc (a b c : Box) : (a.add b).add c = a.add (b.add c) := by
   apply Subtype.ext
   simp [add, Rect.add, Span.add, _root_.add_assoc]

@@ -69,6 +69,10 @@ import Aaqdd
 #guard_msgs in
 #print axioms Aaqdd.Graph.unitaryCircuit_enclosed
 
+/-- info: 'Aaqdd.Box.add_exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Aaqdd.Box.add_exact
+
 /-- info: 'Aaqdd.Sector.rebase_exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms Aaqdd.Sector.rebase_exact
