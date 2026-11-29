@@ -1,11 +1,46 @@
-# Comparative benchmark results
+# Experimental results
+
+## Certified simulator
+
+The certified dataset contains five fresh-process repetitions per configuration on an AMD Ryzen 7 7840S. Wall time includes launch, file parsing, evolution, one query, serialization, and the GNU time wrapper. RSS is the child process peak. The JSON includes every repetition and the exact rational endpoints. The layered case uses the fixed seed 1729. These are individual circuit families on one machine. [Raw observations](certified.json) · [Circuit generator and runner](../certified_bench.py)
+
+| Circuit and query | Qubits | Budget | Certified state error, at most¹ | Median ms | Median MiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| GHZ, all ones | 64 | 2 | 0 | 12.3 | 10.0 |
+| GHZ, all ones | 1,024 | 2 | 0 | 20.4 | 12.0 |
+| GHZ, all ones | 4,096 | 2 | 0 | 45.2 | 12.1 |
+| GHZ, first and last bits one | 4,096 | 2 | 0 | 101.8 | 11.9 |
+| HT near recurrence, 11 | 2 | 1 | 0.002026 | 15.1 | 12.0 |
+| HT near recurrence, 11 | 2 | 2 | 0 | 14.2 | 12.0 |
+| Six alternating layers, all zeros | 8 | 1 | 2.308 | 12.7 | 10.0 |
+| Six alternating layers, all zeros | 8 | 4 | 2.201 | 20.0 | 10.0 |
+| Six alternating layers, all zeros | 8 | 16 | 1.988 | 81.5 | 9.9 |
+
+¹ Positive upper bounds are rounded upward for display. For all four GHZ runs the probability interval is exactly [1/2, 1/2]. The width-one near recurrence gives [0, 0.000004105] after outward decimal rounding. All three layered runs give [0, 1] for the queried probability.
+
+## C++ contraction comparison
+
+Each circuit applies H twice at each qubit and prints every amplitude rectangle. Repeated additive edges make this a stress test for sharing. Both executables used Clang 21.1.8, CMake Release, and the same host. Five alternating-order paired trials include file parsing, gates, contraction, and serialization. The complete amplitude rows matched byte for byte on every run. The revision pair isolates the change to dense contraction and point multiplication. [Paired times and output hashes](contraction.json) · [Runner](../contraction_bench.py)
+
+| Qubits | Before, ms | After, ms | Ratio of medians |
+| ---: | ---: | ---: | ---: |
+| 8 | 6.13 | 1.76 | 3.48× |
+| 10 | 68.80 | 2.86 | 24.1× |
+| 12 | 1046.71 | 5.37 | 194.7× |
+
+Build the `prompt` target in separate Release checkouts of `04ed341` and `e11569f`. From the analysis directory run `uv run python contraction_bench.py /path/to/before/prompt /path/to/after/prompt --output /tmp/contraction.json`. To reproduce the certified runs, build `coto-cert` at the revision recorded in the JSON and run `uv run python certified_bench.py --output /tmp/certified.json`.
+
+## Archived C++ comparisons
+
+**Correction.** The remaining results below describe the historical executable. It skipped subsequent reduction calls after its first widening merge. Configurations identify the requested budget. The small-circuit rows do not establish compliance with that cap after every gate. The Aer containment check used binary64 reference amplitudes and a numerical tolerance. The archival plots and CSVs retain their original values. [Artifact and scope notes](../../paper/KNOWN_ISSUES.md)
+
 
 These are the raw results used to assess Coto against Qiskit Aer's state-vector simulator
 and MQT DDSIM's decision-diagram simulator. The checked-in CSV contains every attempted run,
 including timeouts and memory-limit failures. `benchmarks.metadata.json` records the software
 versions, harness commit, resource limits, and platform.
 
-## Protocol
+### Protocol
 
 - 22 circuits: separable and GHZ families from 10 to 60 qubits, deterministic four-layer
   entangling circuits from 6 to 12 qubits, 20-layer adversarial circuits at 20 and 30
@@ -19,7 +54,7 @@ versions, harness commit, resource limits, and platform.
 - Plots use the median of successful repetitions. Failed runs are not converted to censored
   numeric values and do not appear as successful points.
 
-## Main observations
+### Main observations
 
 MQT DDSIM succeeded in 60 of 66 runs and timed out on every deep layered run. Aer succeeded
 in 39 of 66 runs and hit the memory limit in 27 runs, including all repetitions of the deep
@@ -55,7 +90,7 @@ into a small, terminating abstract result. On the deep 30-qubit case, bounded Co
 tested configuration to complete within both limits. These cases are deliberately contrived
 and must be discussed as such rather than treated as a representative workload distribution.
 
-## Interpretation limits
+### Interpretation limits
 
 Whole-process timings and RSS include Python interpreter and package startup for Aer and MQT,
 whereas Coto is a native executable. They are useful end-to-end measurements but not pure

@@ -24,6 +24,8 @@ CMakeFiles/
 Testing/
 __pycache__/
 analysis/results/*
+!analysis/results/certified.json
+!analysis/results/contraction.json
 !analysis/results/fidelity.csv
 !analysis/results/fidelity.metadata.json
 !analysis/results/benchmarks.csv
