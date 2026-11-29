@@ -30,7 +30,7 @@ For query `11` on this circuit, the output includes `real 0 1/2` and `imag 0 0`.
 | [Discarded mass](Coto/Gram.lean) | Pairwise overlaps compute the exact squared norm of a group of product chains, including constructive and destructive interference. |
 | [Measurements](Coto/Marginal.lean) | Every reported interval encloses the ideal Born probability for the requested pattern, including any number of unspecified sites. |
 | [General additive DAG](Coto/Diagram.lean) | Rational rectangle contraction encloses every compatible amplitude. Cutting an oversized suffix preserves all admitted values and satisfies the width budget when the root level fits. |
-| [Encoding](Coto/Encoding.lean) | Each product chain on a nonempty register has a general-DAG representation that preserves its amplitude through cuts and masked contraction. |
+| [Single-root export](Coto/Export.lean) | On a nonempty register, combine all retained chains into one AAQDD, apply a separate cut budget, and bound every matching ideal amplitude in a single complex rectangle. |
 
 The simulator stores exact coefficients in ℚ(√2, i). A local gate updates one spinor per term. A coherent control can split a term into two. On overflow the simulator keeps the terms with the largest estimated squared norms and adds an upper bound on the discarded vector's norm to the radius. A term cap bounds structural size. Rational coefficient lengths can grow with circuit depth. A large radius can give the full probability interval [0, 1]. The proofs cover the executable kernel and its ideal mathematical specification. Text parsing, native compilation, and the runtime are tested parts of the trust boundary.
 

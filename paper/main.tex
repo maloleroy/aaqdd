@@ -79,10 +79,13 @@ row once and uses $O(V+E)$ exact rectangle operations for $V$ rows and $E$ edges
 A product chain $p=\bigotimes_{j=0}^{n-1}(a_j,b_j)$ has one row at each site with two
 edges to the same suffix. For bit word $x$, $p(x)=\prod_j p_j[x_j]$. The state holds a
 list $L$ of chains and a nonnegative rational $r$. Its nominal vector is
-$m=\sum_{p\in L}p$. For positive register sizes, \texttt{Encoding.lean} constructs a
-general AAQDD with one row per chain per level. It encloses each algebraic coefficient
-in a rational rectangle and proves that cuts and mask queries preserve the chain's
-concrete amplitude. Multiple chains are added coherently at the output of the circuit kernel.
+$m=\sum_{p\in L}p$. For a nonempty register, the
+exporter places all first-site coefficients at one additive root and assigns one row
+per chain in the suffix. It encloses each algebraic coefficient in a rational rectangle.
+The library can cut this DAG to a second positive width budget. Masked contraction
+encloses each matching $m(x)$. Expanding both coordinate intervals by $r$ then
+encloses every matching ideal amplitude $\psi(x)$. Lean proves this composition in
+\texttt{Export.lean}.
 
 The execution starts at $\ket{0^n}$ and accepts $X,H,S,T$ and each corresponding
 single-control operation on distinct sites in either order. Coefficients use
