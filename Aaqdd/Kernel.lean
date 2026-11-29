@@ -1,10 +1,10 @@
 module
-public import Coto.Arithmetic
+public import Aaqdd.Arithmetic
 
 /-! A sum of product chains. Each site has two weighted edges to the same
 suffix. Only a coherent control on a superposition needs an additive split. -/
 @[expose] public section
-namespace Coto
+namespace Aaqdd
 
 structure Spin where
   lo : Amp
@@ -120,4 +120,4 @@ def State.marginal (s : State n) (m : Outcome n) : Rat × Rat :=
   if (List.ofFn m).all Option.isNone then (1, 1)
   else massBounds (gramMass (s.terms.map (·.restrict m))) s.radius
 
-end Coto
+end Aaqdd

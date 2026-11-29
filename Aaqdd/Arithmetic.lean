@@ -2,7 +2,7 @@ module
 public import Std
 
 @[expose] public section
-namespace Coto
+namespace Aaqdd
 
 structure Quad where
   a : Rat
@@ -44,4 +44,4 @@ def timesI (x : Amp) : Amp := ⟨x.im.neg, x.re⟩
 def halfRoot (x : Amp) : Amp := ⟨x.re.halfRoot, x.im.halfRoot⟩
 def mass (x : Amp) : Quad := (x.re.mul x.re).add (x.im.mul x.im)
 end Amp
-end Coto
+end Aaqdd

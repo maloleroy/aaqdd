@@ -1,52 +1,52 @@
-import Coto
+import Aaqdd
 
-/-- info: 'Coto.run_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Aaqdd.run_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms Coto.run_sound
+#print axioms Aaqdd.run_sound
 
-/-- info: 'Coto.query_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Aaqdd.query_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms Coto.query_sound
+#print axioms Aaqdd.query_sound
 
-/-- info: 'Coto.probability_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Aaqdd.probability_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms Coto.probability_sound
+#print axioms Aaqdd.probability_sound
 
-/-- info: 'Coto.run_width' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Aaqdd.run_width' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms Coto.run_width
+#print axioms Aaqdd.run_width
 
-/-- info: 'Coto.Diagram.DAG.reduce_width' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Aaqdd.Diagram.DAG.reduce_width' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms Coto.Diagram.DAG.reduce_width
+#print axioms Aaqdd.Diagram.DAG.reduce_width
 
-/-- info: 'Coto.Diagram.DAG.bounds_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Aaqdd.Diagram.DAG.bounds_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms Coto.Diagram.DAG.bounds_sound
+#print axioms Aaqdd.Diagram.DAG.bounds_sound
 
-/-- info: 'Coto.Diagram.DAG.reduce_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Aaqdd.Diagram.DAG.reduce_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms Coto.Diagram.DAG.reduce_sound
+#print axioms Aaqdd.Diagram.DAG.reduce_sound
 
-/-- info: 'Coto.Diagram.encoded_term_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Aaqdd.Diagram.encoded_term_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms Coto.Diagram.encoded_term_sound
+#print axioms Aaqdd.Diagram.encoded_term_sound
 
-/-- info: 'Coto.gramMass_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Aaqdd.gramMass_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms Coto.gramMass_spec
+#print axioms Aaqdd.gramMass_spec
 
 
-/-- info: 'Coto.marginal_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Aaqdd.marginal_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms Coto.marginal_sound
+#print axioms Aaqdd.marginal_sound
 
-/-- info: 'Coto.expansion_size' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Aaqdd.expansion_size' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms Coto.expansion_size
+#print axioms Aaqdd.expansion_size
 
 namespace Regression
-open Coto Coto.Diagram
+open Aaqdd Aaqdd.Diagram
 
 -- Two edges of opposite sign share an uncertain suffix. Independent choices
 -- permit the endpoints -2 and +2 even though the coefficients add to zero.
@@ -64,12 +64,12 @@ private def minus : Chain 1 := #v[⟨Amp.one.neg, Amp.one.neg⟩]
 #guard discardCost [plus, minus] == 0
 end Regression
 
-/-- info: 'Coto.Diagram.amplitudeBox_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'Aaqdd.Diagram.amplitudeBox_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms Coto.Diagram.amplitudeBox_sound
+#print axioms Aaqdd.Diagram.amplitudeBox_sound
 
 namespace Regression
-open Coto Coto.Diagram
+open Aaqdd Aaqdd.Diagram
 private def bell := run 2 2 [.single .h 0, .ctrl .x 0 1 (by decide)]
 #guard amplitudeBox bell 2 (fun i => some (i == 1)) == Rect.zero
 #guard ((encodeSum bell.terms).reduce 1).width == 1

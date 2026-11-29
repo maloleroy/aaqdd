@@ -25,11 +25,11 @@ class FidelityTest(unittest.TestCase):
 
     def test_endianness_alignment(self):
         exact = np.asarray([0, 1, 0, 0], dtype=complex)  # Qiskit |01>: q0 is set.
-        coto = [0, 0, 1, 0]  # Coto renders q0 as the most-significant bit.
-        intervals = [ComplexInterval(value, value, 0, 0) for value in coto]
+        aaqdd = [0, 0, 1, 0]  # aaqdd renders q0 as the most-significant bit.
+        intervals = [ComplexInterval(value, value, 0, 0) for value in aaqdd]
         self.assertEqual(calculate_metrics(intervals, exact).midpoint_fidelity, 1)
 
-    def test_aer_and_coto_integration(self):
+    def test_aer_and_aaqdd_integration(self):
         source = """OPENQASM 2.0;
 include "qelib1.inc";
 qreg q[3];
@@ -38,8 +38,8 @@ cx q[0],q[2];
 rz(0.37) q[1];
 """
         exact = aer_statevector(source)
-        coto = intervals_from_qasm(transpile(source, run_directive="@intervals"), timeout=5)
-        metrics = calculate_metrics(coto, exact)
+        aaqdd = intervals_from_qasm(transpile(source, run_directive="@intervals"), timeout=5)
+        metrics = calculate_metrics(aaqdd, exact)
         self.assertEqual(metrics.containment_rate, 1)
         self.assertAlmostEqual(metrics.midpoint_fidelity, 1, places=12)
 

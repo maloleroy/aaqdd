@@ -1,4 +1,4 @@
-"""Parse and evaluate Coto's machine-readable complex interval output."""
+"""Parse and evaluate aaqdd's machine-readable complex interval output."""
 
 from __future__ import annotations
 
@@ -104,7 +104,7 @@ def parse_interval_output(output: str) -> list[ComplexInterval]:
 
 
 def certified_intervals_from_qasm(qasm: str, timeout: float = 60.0) -> CertifiedIntervalEvaluation:
-    """Run Coto and return amplitude enclosures with their global certificate."""
+    """Run aaqdd and return amplitude enclosures with their global certificate."""
     result = subprocess.run(
         [find_prompt_executable(), "-"],
         input=qasm,
@@ -113,10 +113,10 @@ def certified_intervals_from_qasm(qasm: str, timeout: float = 60.0) -> Certified
         timeout=timeout,
     )
     if result.returncode != 0:
-        raise RuntimeError(f"Coto failed ({result.returncode}): {result.stderr.strip()}")
+        raise RuntimeError(f"aaqdd failed ({result.returncode}): {result.stderr.strip()}")
     return parse_certified_interval_output(result.stdout)
 
 
 def intervals_from_qasm(qasm: str, timeout: float = 60.0) -> list[ComplexInterval]:
-    """Run Coto and return its final complex amplitude enclosures."""
+    """Run aaqdd and return its final complex amplitude enclosures."""
     return certified_intervals_from_qasm(qasm, timeout).intervals

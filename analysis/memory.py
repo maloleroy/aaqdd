@@ -3,11 +3,11 @@ def find_prompt_executable() -> str:
     from os import environ
     from os.path import isfile, join, dirname
 
-    configured = environ.get("COTO_PROMPT")
+    configured = environ.get("AAQDD_PROMPT")
     if configured:
         if isfile(configured):
             return configured
-        raise FileNotFoundError(f"COTO_PROMPT does not exist: {configured}")
+        raise FileNotFoundError(f"AAQDD_PROMPT does not exist: {configured}")
 
     current_dir = dirname(__file__)
     possible_paths = [

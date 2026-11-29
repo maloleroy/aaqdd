@@ -1,11 +1,11 @@
 module
-public import Coto.Rectangle
-public import Coto.Kernel
+public import Aaqdd.Rectangle
+public import Aaqdd.Kernel
 
 /-! A layered AAQDD with checked child indices and arbitrary additive edge lists.
 A cut stores separate rectangles for the two branches of each surviving node. -/
 @[expose] public section
-namespace Coto
+namespace Aaqdd
 namespace Diagram
 
 abbrev Edges k := List (Rect × Fin k)
@@ -124,4 +124,4 @@ theorem DAG.reduce_width (d : DAG n w) (hw : w ≤ budget) :
     · exact hw
 
 end Diagram
-end Coto
+end Aaqdd

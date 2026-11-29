@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.14)
-project(coto)
+project(aaqdd)
 
 # GoogleTest requires at least C++20
 set(CMAKE_GENERATOR Ninja)
@@ -92,7 +92,7 @@ if(EXISTS "${CMAKE_SOURCE_DIR}/analysis/.venv/bin/python")
 endif()
 add_test(
   NAME analysis_test
-  COMMAND ${CMAKE_COMMAND} -E env COTO_PROMPT=$<TARGET_FILE:prompt>
+  COMMAND ${CMAKE_COMMAND} -E env AAQDD_PROMPT=$<TARGET_FILE:prompt>
           ${ANALYSIS_PYTHON} -m unittest discover -s tests -v
 )
 set_tests_properties(analysis_test PROPERTIES WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/analysis)

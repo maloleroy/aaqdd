@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 ulimit -s 65536
 export LEAN_NUM_THREADS=1
 lake env bash -ec '
-  for file in Coto/*.lean; do
+  for file in Aaqdd/*.lean; do
     module=${file%.lean}
     leanchecker -v "${module/\//.}"
   done

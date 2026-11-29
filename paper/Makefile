@@ -16,7 +16,7 @@ verify:
 	cd ../analysis && uv run ruff check .
 
 experiments:
-	cd .. && lake build coto-cert
+	cd .. && lake build aaqdd-cert
 	mkdir -p "$(BUILD_DIR)"
 	cd ../analysis && uv run python certified_bench.py --output "$(BUILD_DIR)/certified.json"
 

@@ -37,14 +37,14 @@ FIELDS = (
     "process_wall_seconds",
     "simulation_seconds",
     "peak_rss_bytes",
-    "coto_structural_bytes",
+    "aaqdd_structural_bytes",
     "timeout_seconds",
     "memory_limit_bytes",
     "status",
     "error",
 )
-TIME_PATTERN = re.compile(r"COTO_TIME max_rss_kib=(\d+) exit=(-?\d+)")
-WORKER_PATTERN = re.compile(r"^COTO_WORKER (\{.*\})$", re.MULTILINE)
+TIME_PATTERN = re.compile(r"AAQDD_TIME max_rss_kib=(\d+) exit=(-?\d+)")
+WORKER_PATTERN = re.compile(r"^AAQDD_WORKER (\{.*\})$", re.MULTILINE)
 MEMORY_PATTERN = re.compile(r"~ memory usage:\s+(\d+)\s+bytes")
 
 
@@ -104,7 +104,7 @@ def run_isolated(
     timeout: float,
     memory_limit_bytes: int,
 ) -> dict[str, str | int | float]:
-    timed = ["/usr/bin/time", "-f", "COTO_TIME max_rss_kib=%M exit=%x", *command]
+    timed = ["/usr/bin/time", "-f", "AAQDD_TIME max_rss_kib=%M exit=%x", *command]
     started = time.perf_counter()
     process = subprocess.Popen(
         timed,
@@ -170,7 +170,7 @@ def collect(
     repeats: int,
     timeout: float,
     memory_limit_bytes: int,
-    coto_budgets: list[int | None],
+    aaqdd_budgets: list[int | None],
 ) -> int:
     output.parent.mkdir(parents=True, exist_ok=True)
     metadata = _metadata()
@@ -180,7 +180,7 @@ def collect(
             "repeats": repeats,
             "timeout_seconds": timeout,
             "memory_limit_bytes": memory_limit_bytes,
-            "coto_budgets": ["exact" if budget is None else budget for budget in coto_budgets],
+            "aaqdd_budgets": ["exact" if budget is None else budget for budget in aaqdd_budgets],
         }
     )
     output.with_suffix(".metadata.json").write_text(
@@ -191,7 +191,7 @@ def collect(
     with output.open("w", newline="", encoding="utf-8") as stream:
         writer = csv.DictWriter(stream, fieldnames=FIELDS, lineterminator="\n")
         writer.writeheader()
-        with tempfile.TemporaryDirectory(prefix="coto-benchmark-") as temporary:
+        with tempfile.TemporaryDirectory(prefix="aaqdd-benchmark-") as temporary:
             temporary_path = Path(temporary)
             for circuit_id, source in benchmark_cases(profile):
                 source_hash = hashlib.sha256(source.encode()).hexdigest()
@@ -201,7 +201,7 @@ def collect(
                 configurations: list[tuple[str, int | None]] = [
                     ("aer", None),
                     ("mqt_ddsim", None),
-                    *(("coto", budget) for budget in coto_budgets),
+                    *(("aaqdd", budget) for budget in aaqdd_budgets),
                 ]
                 for engine, budget in configurations:
                     for repeat in range(repeats):
@@ -214,7 +214,7 @@ def collect(
                             "reduction_max_nodes": (
                                 budget
                                 if budget is not None
-                                else ("exact" if engine == "coto" else "")
+                                else ("exact" if engine == "aaqdd" else "")
                             ),
                             "repeat": repeat,
                             "timeout_seconds": timeout,
@@ -222,10 +222,10 @@ def collect(
                             "status": "error",
                             "error": "",
                         }
-                        if engine == "coto":
-                            coto_source = transpile.transpile(source, budget, "@memory")
-                            run_path = temporary_path / f"{source_hash}-coto-{budget}.qasm"
-                            run_path.write_text(coto_source, encoding="utf-8")
+                        if engine == "aaqdd":
+                            aaqdd_source = transpile.transpile(source, budget, "@memory")
+                            run_path = temporary_path / f"{source_hash}-aaqdd-{budget}.qasm"
+                            run_path.write_text(aaqdd_source, encoding="utf-8")
                             command = [find_prompt_executable(), str(run_path)]
                         else:
                             command = [sys.executable, str(worker), engine, str(source_path)]
@@ -237,13 +237,13 @@ def collect(
                             }
                         )
                         stdout = str(result["stdout"])
-                        if result["status"] == "ok" and engine == "coto":
+                        if result["status"] == "ok" and engine == "aaqdd":
                             match = MEMORY_PATTERN.search(stdout)
                             if match:
-                                row["coto_structural_bytes"] = int(match.group(1))
+                                row["aaqdd_structural_bytes"] = int(match.group(1))
                             else:
                                 row["status"] = "error"
-                                row["error"] = "missing Coto structural-memory marker"
+                                row["error"] = "missing aaqdd structural-memory marker"
                         elif result["status"] == "ok":
                             match = WORKER_PATTERN.search(stdout)
                             if match:
@@ -259,7 +259,7 @@ def collect(
                                 detail = [
                                     line
                                     for line in str(result["stderr"]).strip().splitlines()
-                                    if "COTO_TIME" not in line
+                                    if "AAQDD_TIME" not in line
                                     and not line.startswith("Command exited")
                                 ]
                                 informative = next(
@@ -283,7 +283,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--timeout", type=float, default=60)
     parser.add_argument("--memory-gib", type=float, default=8)
-    parser.add_argument("--coto-budget", type=int, action="append")
+    parser.add_argument("--aaqdd-budget", type=int, action="append")
     parser.add_argument("--prompt", type=Path)
     return parser.parse_args()
 
@@ -292,11 +292,11 @@ def main() -> int:
     args = parse_args()
     if args.repeats <= 0 or args.timeout <= 0 or args.memory_gib <= 0:
         raise SystemExit("repeats, timeout, and memory must be positive")
-    budgets = args.coto_budget or [1, 4, 16]
+    budgets = args.aaqdd_budget or [1, 4, 16]
     if any(budget <= 0 for budget in budgets):
-        raise SystemExit("--coto-budget must be positive")
+        raise SystemExit("--aaqdd-budget must be positive")
     if args.prompt:
-        os.environ["COTO_PROMPT"] = str(args.prompt.resolve())
+        os.environ["AAQDD_PROMPT"] = str(args.prompt.resolve())
     failures = collect(
         args.output,
         args.profile,

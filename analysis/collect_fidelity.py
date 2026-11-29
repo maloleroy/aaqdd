@@ -1,4 +1,4 @@
-"""Collect Coto interval soundness and midpoint-fidelity measurements."""
+"""Collect aaqdd interval soundness and midpoint-fidelity measurements."""
 
 from __future__ import annotations
 
@@ -107,10 +107,10 @@ def collect(
                     "error": "",
                 }
                 try:
-                    coto_qasm = transpile.transpile(
+                    aaqdd_qasm = transpile.transpile(
                         source, reduction_max_nodes=budget, run_directive="@intervals"
                     )
-                    enclosed = certified_intervals_from_qasm(coto_qasm, timeout=timeout)
+                    enclosed = certified_intervals_from_qasm(aaqdd_qasm, timeout=timeout)
                     row.update(
                         calculate_metrics(
                             enclosed.intervals,
@@ -147,7 +147,7 @@ def main() -> int:
     if args.prompt:
         import os
 
-        os.environ["COTO_PROMPT"] = str(args.prompt.resolve())
+        os.environ["AAQDD_PROMPT"] = str(args.prompt.resolve())
     failures = collect(
         args.output,
         [None, *budgets],

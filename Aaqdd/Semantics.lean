@@ -1,9 +1,9 @@
 module
-public import Coto.Scalar
-public import Coto.Kernel
+public import Aaqdd.Scalar
+public import Aaqdd.Kernel
 
 @[expose] public section
-namespace Coto
+namespace Aaqdd
 
 abbrev Ket n := EuclideanSpace ℂ (Bits n)
 noncomputable def Chain.ket (p : Chain n) : Ket n :=
@@ -138,4 +138,4 @@ theorem Gate.onKet_sub (g : Gate n) (u v : Ket n) :
   | single op i => exact op.mix_sub ..
   | ctrl op c i _ => cases h : x c <;> simp [onKet, Local.onKet, h, Local.mix_sub]
 
-end Coto
+end Aaqdd

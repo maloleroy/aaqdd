@@ -1,9 +1,9 @@
 module
-public import Coto.Semantics
+public import Aaqdd.Semantics
 
 /-! Factorization of the Hilbert inner product and coherent discarded mass. -/
 @[expose] public section
-namespace Coto
+namespace Aaqdd
 open scoped InnerProductSpace
 
 noncomputable def ketSum (l : List (Chain n)) : Ket n := (l.map Chain.ket).sum
@@ -38,4 +38,4 @@ theorem gramMass_spec (ps : List (Chain n)) : (gramMass ps).val = ‖ketSum ps�
   | cons p ps ih =>
     simp [gramMass, sum_cross, Chain.mass_spec, norm_add_sq (𝕜 := ℂ), ih]
     ring
-end Coto
+end Aaqdd

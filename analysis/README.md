@@ -1,7 +1,7 @@
 # Analysis of abstract additive quantum decision diagrams
 
-This project contains reproducible tools for measuring Coto on QASMBench circuits. The
-current collector records the final structural footprint of Coto's diagram, the circuit
+This project contains reproducible tools for measuring aaqdd on QASMBench circuits. The
+current collector records the final structural footprint of aaqdd's diagram, the circuit
 size, elapsed wall-clock time, and any timeout or compatibility failure in CSV format.
 
 The reported `memory_bytes` includes each reachable diagram node once, the allocated
@@ -11,11 +11,11 @@ resident-set size separately.
 
 ## Setup
 
-Clone the repository and its QASMBench submodule, then build Coto:
+Clone the repository and its QASMBench submodule, then build aaqdd:
 
 ```sh
-git clone --recurse-submodules git@github.com:maloleroy/coto.git
-cd coto
+git clone --recurse-submodules git@github.com:maloleroy/aaqdd.git
+cd aaqdd
 cmake -S . -B build -GNinja -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ```
@@ -38,7 +38,7 @@ number of circuits, and each circuit has its own `--timeout`. Rows are flushed i
 so completed observations remain available if a later circuit fails. The command returns a
 nonzero status if any row failed.
 
-To collect an approximate run, add `--reduction-max-nodes N`. Coto then applies its
+To collect an approximate run, add `--reduction-max-nodes N`. aaqdd then applies its
 minimum-imprecision merge heuristic after every gate until every nonterminal level has at
 most `N` nodes. A general additive merge uses a compact uniform amplitude enclosure. After
 the first merge, subsequent gates propagate the reduced diagram as a nominal approximation;
@@ -52,7 +52,7 @@ changing circuit semantics.
 
 ## Validate soundness and fidelity
 
-The fidelity collector compares Coto's complex amplitude rectangles with a state vector
+The fidelity collector compares aaqdd's complex amplitude rectangles with a state vector
 computed by Qiskit Aer. It reports the amplitude containment rate (the primary soundness
 check), fidelity and L2 error of the rectangle midpoints, and aggregate rectangle radii.
 It includes deterministic contrived circuits and a small QASMBench selection:
@@ -65,7 +65,7 @@ uv run python collect_fidelity.py --prompt ../build/prompt \
 
 The exact run and every approximate budget are written as individual rows and flushed
 immediately. Package and platform versions are stored next to the CSV in
-`fidelity.metadata.json`. Coto indexes qubit 0 as the most-significant state bit, while
+`fidelity.metadata.json`. aaqdd indexes qubit 0 as the most-significant state bit, while
 Qiskit uses it as the least-significant bit; the collector explicitly reverses state indices
 before comparing amplitudes. Mid-circuit measurements and classical control are rejected.
 
@@ -79,14 +79,14 @@ row bounds, and it preserves a meaningful midpoint for fidelity measurement.
 
 The nominal path is limited to eight qubits. Empirically, propagating interval-valued
 branches beyond that point can itself become exponential on adversarial layered circuits.
-For larger reduced simulations, Coto therefore propagates the compact sound uniform
+For larger reduced simulations, aaqdd therefore propagates the compact sound uniform
 enclosure directly. Certified interval output remains available through 16 qubits, but its
 midpoint is zero in this safeguard regime. This cutoff preserves the reachability benefit
 without presenting the nominal fidelity as a scalability guarantee.
 
 ## Compare simulators
 
-The comparative collector runs Coto, Qiskit Aer, and MQT DDSIM in fresh processes. GNU
+The comparative collector runs aaqdd, Qiskit Aer, and MQT DDSIM in fresh processes. GNU
 `time` records process peak RSS and wall time; Python workers also report simulation-only
 time. Every run has an address-space limit and timeout, and failures remain in the CSV:
 
@@ -99,7 +99,7 @@ uv run python plot_results.py
 
 The paper profile includes scaled separable, GHZ, and deterministic entangling circuits plus
 QASMBench instances. Aer uses its state-vector method and MQT uses its decision-diagram QASM
-simulator; both execute one measured shot so circuit evolution cannot be optimized away. Coto
+simulator; both execute one measured shot so circuit evolution cannot be optimized away. aaqdd
 runs in exact mode and with node budgets 1, 4, and 16. Metadata records package versions,
 the Git commit, platform, resource limits, and repetition count.
 

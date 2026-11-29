@@ -1,8 +1,8 @@
 module
-public import Coto.Certificate
+public import Aaqdd.Certificate
 
 @[expose] public section
-namespace Coto
+namespace Aaqdd
 
 theorem ideal_normalized (n : Nat) (gs : List (Gate n)) : ‖ideal n gs‖ = 1 := by
   have hu (l : List (Gate n)) (v : Ket n) :
@@ -42,4 +42,4 @@ theorem probability_sound (n budget : Nat) (gs : List (Gate n)) (x : Bits n) :
   apply massBounds_sound _ _ rfl (norm_nonneg _) (norm_nonneg _)
     ((PiLp.norm_apply_le (ideal n gs) x).trans (ideal_normalized n gs).le) (Amp.val_mass _)
   exact (abs_norm_sub_norm_le ..).trans (query_sound ..)
-end Coto
+end Aaqdd

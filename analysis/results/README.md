@@ -28,7 +28,7 @@ Each circuit applies H twice at each qubit and prints every amplitude rectangle.
 | 10 | 68.80 | 2.86 | 24.1× |
 | 12 | 1046.71 | 5.37 | 194.7× |
 
-Build the `prompt` target in separate Release checkouts of `04ed341` and `e11569f`. From the analysis directory run `uv run python contraction_bench.py /path/to/before/prompt /path/to/after/prompt --output /tmp/contraction.json`. To reproduce the certified runs, build `coto-cert` at the revision recorded in the JSON and run `uv run python certified_bench.py --output /tmp/certified.json`.
+Build the `prompt` target in separate Release checkouts of `04ed341` and `e11569f`. From the analysis directory run `uv run python contraction_bench.py /path/to/before/prompt /path/to/after/prompt --output /tmp/contraction.json`. To reproduce the certified runs, check out the revision recorded in the JSON, build its `coto-cert` target, and run `uv run python certified_bench.py --output /tmp/certified.json`.
 
 ## Archived C++ comparisons
 

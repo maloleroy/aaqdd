@@ -3,7 +3,7 @@
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,amsmath,amssymb,booktabs,microtype,xcolor,tikz}
 \usepackage[colorlinks=true,linkcolor=black,urlcolor=teal,citecolor=black]{hyperref}
-\hypersetup{pdftitle={Certified quantum simulation with bounded additive decision diagrams},pdfauthor={Coto project},pdfsubject={Executable formalization and reproducible measurements}}
+\hypersetup{pdftitle={Certified quantum simulation with bounded additive decision diagrams},pdfauthor={aaqdd project},pdfsubject={Executable formalization and reproducible measurements}}
 \usetikzlibrary{arrows.meta}
 \definecolor{ink}{HTML}{193A4B}
 \newcommand{\C}{\mathbb C}
@@ -15,7 +15,7 @@
 \setlength{\parskip}{0.45em}
 \raggedbottom
 \begin{document}
-{\small\sffamily COTO\quad /\quad RESEARCH SOFTWARE REPORT}\par
+{\small\sffamily AAQDD\quad /\quad RESEARCH SOFTWARE REPORT}\par
 \vspace{4pt}
 {\color{ink}\LARGE\bfseries Certified quantum simulation with bounded\\[2pt] additive decision diagrams}\par
 {\small\sffamily November 2026}\par
@@ -263,7 +263,7 @@ dense conversion to eight qubits and tests even and odd sizes. This construction
 illustrates why a row limit must be reported separately from byte use.
 
 \textbf{Historical measurements.}
-The prototype's archived study compared Coto with Aer and MQT DDSIM under process
+The prototype's archived study compared aaqdd with Aer and MQT DDSIM under process
 resource limits. Its C++ reducer used a short-circuited expression that skipped later
 reduction calls once an earlier merge succeeded. The archived budget column identifies
 the requested setting. It cannot establish a per-gate width guarantee for those runs.

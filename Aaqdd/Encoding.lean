@@ -1,11 +1,11 @@
 module
-public import Coto.Diagram
-public import Coto.Certificate
+public import Aaqdd.Diagram
+public import Aaqdd.Certificate
 
 /-! Embedding the nonempty-register product-chain representation into the
 general additive DAG. Each term occupies one row at each level. -/
 @[expose] public section
-namespace Coto
+namespace Aaqdd
 namespace Diagram
 
 def spanOf (x : Quad) : Span := ⟨-x.neg.upper, x.upper⟩
@@ -55,4 +55,4 @@ theorem encoded_term_sound (ps : Vector (Chain (h+1)) w) (budget : Nat)
   exact chains_meaning ..
 
 end Diagram
-end Coto
+end Aaqdd

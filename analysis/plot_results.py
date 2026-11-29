@@ -19,14 +19,20 @@ plt.rcParams.update({"pdf.fonttype": 42, "ps.fonttype": 42})
 COLORS = {
     "Aer": "#4477AA",
     "MQT DDSIM": "#228833",
-    "Coto exact": "#CC6677",
-    "Coto B=4": "#AA3377",
+    "aaqdd exact": "#CC6677",
+    "aaqdd B=4": "#AA3377",
 }
 
 
 def read_rows(path: Path) -> list[dict[str, str]]:
     with path.open(encoding="utf-8") as stream:
-        return list(csv.DictReader(stream))
+        rows = list(csv.DictReader(stream))
+    # The archived benchmark CSV uses the original engine and column names.
+    for row in rows:
+        if row.get("engine") == "coto":
+            row["engine"] = "aaqdd"
+            row["aaqdd_structural_bytes"] = row.pop("coto_structural_bytes")
+    return rows
 
 
 def engine_label(row: dict[str, str]) -> str | None:
@@ -35,9 +41,9 @@ def engine_label(row: dict[str, str]) -> str | None:
     if row["engine"] == "mqt_ddsim":
         return "MQT DDSIM"
     if row["reduction_max_nodes"] == "exact":
-        return "Coto exact"
+        return "aaqdd exact"
     if row["reduction_max_nodes"] == "4":
-        return "Coto B=4"
+        return "aaqdd B=4"
     return None
 
 
@@ -97,9 +103,9 @@ def plot_tradeoff(
 ) -> None:
     memory: dict[tuple[str, str], list[float]] = defaultdict(list)
     for row in benchmarks:
-        if row["engine"] == "coto" and row["status"] == "ok":
+        if row["engine"] == "aaqdd" and row["status"] == "ok":
             memory[row["circuit"], row["reduction_max_nodes"]].append(
-                float(row["coto_structural_bytes"])
+                float(row["aaqdd_structural_bytes"])
             )
     figure, axes = plt.subplots(1, 2, figsize=(7.1, 2.8))
     for circuit in sorted({row["circuit"] for row in fidelity}):
@@ -138,13 +144,13 @@ def plot_tradeoff(
                 markersize=3,
             )
     axes[0].set(
-        xlabel="Coto structural memory (KiB)",
+        xlabel="aaqdd structural memory (KiB)",
         ylabel="Midpoint fidelity",
         xscale="log",
         ylim=(-0.03, 1.03),
     )
     axes[1].set(
-        xlabel="Coto structural memory (KiB)",
+        xlabel="aaqdd structural memory (KiB)",
         ylabel=r"Certified $\ell_2$ error bound",
         xscale="log",
         yscale="log",

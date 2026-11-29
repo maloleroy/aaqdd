@@ -1,10 +1,10 @@
 module
-public import Coto.Encoding
+public import Aaqdd.Encoding
 
 /-! Export a coherent sum to a single-root AAQDD. A second, independent budget
 controls the exported DAG. A masked result encloses every matching ideal amplitude. -/
 @[expose] public section
-namespace Coto.Diagram
+namespace Aaqdd.Diagram
 
 structure Suffix (n terms : Nat) where
   width : Nat
@@ -86,4 +86,4 @@ theorem amplitudeBox_sound (gs : List (Gate (n+1))) (budget cutBudget : Nat)
     simpa [errorBox, Rect.Holds, Span.Holds] using And.intro hr hi
   simpa [amplitudeBox, a, c, s] using Rect.add_holds hc he
 
-end Coto.Diagram
+end Aaqdd.Diagram

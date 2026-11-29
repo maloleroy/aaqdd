@@ -1,8 +1,8 @@
 module
-public import Coto.Probability
+public import Aaqdd.Probability
 
 @[expose] public section
-namespace Coto
+namespace Aaqdd
 
 def Compatible (m : Outcome n) (x : Bits n) := ∀ i, m i = none ∨ m i = some (x i)
 
@@ -71,4 +71,4 @@ theorem marginal_sound (n budget : Nat) (gs : List (Gate n)) (m : Outcome n) :
     exact (abs_norm_sub_norm_le ..).trans (hd ▸
       (project_contracts m (ideal n gs - center)).trans (run_sound ..))
 
-end Coto
+end Aaqdd

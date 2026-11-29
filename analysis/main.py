@@ -1,4 +1,4 @@
-"""Collect final Coto diagram footprints for QASMBench circuits."""
+"""Collect final aaqdd diagram footprints for QASMBench circuits."""
 
 from __future__ import annotations
 
@@ -84,7 +84,7 @@ def parse_args() -> argparse.Namespace:
         type=int,
         help="Approximate mode: maximum nodes per nonterminal level (must be positive)",
     )
-    parser.add_argument("--prompt", type=Path, help="Path to the Coto prompt executable")
+    parser.add_argument("--prompt", type=Path, help="Path to the aaqdd prompt executable")
     return parser.parse_args()
 
 
@@ -95,7 +95,7 @@ def main() -> int:
     if args.prompt:
         import os
 
-        os.environ["COTO_PROMPT"] = str(args.prompt.resolve())
+        os.environ["AAQDD_PROMPT"] = str(args.prompt.resolve())
     failures = collect(
         args.output,
         args.size or ["small"],

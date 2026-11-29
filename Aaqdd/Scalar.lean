@@ -1,6 +1,6 @@
 module
 
-public import Coto.Arithmetic
+public import Aaqdd.Arithmetic
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Tactic.Ring
@@ -11,7 +11,7 @@ public import Mathlib.Tactic.NormNum
 /-! Exact executable coefficients for Clifford+T circuits. The real embedding is
 used only in propositions. Numerators and denominators have arbitrary precision. -/
 @[expose] public section
-namespace Coto
+namespace Aaqdd
 
 namespace Quad
 noncomputable def val (x : Quad) : ℝ := x.a + x.b * Real.sqrt 2
@@ -63,4 +63,4 @@ noncomputable def hCoeff : ℂ := ((Real.sqrt 2 / 2 : ℝ) : ℂ)
   simp [mass, Complex.sq_norm, Complex.normSq_apply, val]
 
 end Amp
-end Coto
+end Aaqdd

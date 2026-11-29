@@ -1,6 +1,6 @@
-name = "coto"
+name = "aaqdd"
 version = "0.1.0"
-defaultTargets = ["Coto", "coto-cert"]
+defaultTargets = ["Aaqdd", "aaqdd-cert"]
 
 [[require]]
 name = "mathlib"
@@ -8,8 +8,8 @@ git = "https://github.com/leanprover-community/mathlib4.git"
 rev = "v4.36.0"
 
 [[lean_lib]]
-name = "Coto"
+name = "Aaqdd"
 
 [[lean_exe]]
-name = "coto-cert"
+name = "aaqdd-cert"
 root = "Main"

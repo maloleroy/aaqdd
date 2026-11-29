@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 import unittest
 
-BINARY = Path(__file__).resolve().parents[1] / ".lake/build/bin/coto-cert"
+BINARY = Path(__file__).resolve().parents[1] / ".lake/build/bin/aaqdd-cert"
 
 
 def dense(n, gates):

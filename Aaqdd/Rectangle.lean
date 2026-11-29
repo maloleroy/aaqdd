@@ -1,9 +1,9 @@
 module
-public import Coto.Scalar
+public import Aaqdd.Scalar
 
 /-! Exact rational endpoints enclosing arbitrary complex numbers. -/
 @[expose] public section
-namespace Coto
+namespace Aaqdd
 structure Span where
   lo : ℚ
   hi : ℚ
@@ -78,4 +78,4 @@ theorem mul_holds {a b : Rect} (hx : a.Holds x) (hy : b.Holds y) : (a.mul b).Hol
   simpa [mul, Complex.mul_re, sub_eq_add_neg] using
     Span.add_holds (Span.mul_holds hx.1 hy.1) (Span.neg_holds (Span.mul_holds hx.2 hy.2))
 end Rect
-end Coto
+end Aaqdd

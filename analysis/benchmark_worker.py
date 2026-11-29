@@ -58,7 +58,7 @@ def main() -> int:
     parser.add_argument("engine", choices=("aer", "mqt_ddsim"))
     parser.add_argument("qasm", type=Path)
     args = parser.parse_args()
-    print("COTO_WORKER " + json.dumps(run(args.engine, args.qasm), sort_keys=True))
+    print("AAQDD_WORKER " + json.dumps(run(args.engine, args.qasm), sort_keys=True))
     return 0
 
 

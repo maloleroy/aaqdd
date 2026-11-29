@@ -52,7 +52,7 @@ def aer_statevector(qasm: str) -> np.ndarray:
 
 
 def reverse_bits(index: int, width: int) -> int:
-    """Convert Coto's MSB-first state index to Qiskit's LSB-first index."""
+    """Convert aaqdd's MSB-first state index to Qiskit's LSB-first index."""
     result = 0
     for _ in range(width):
         result = (result << 1) | (index & 1)

@@ -1,6 +1,6 @@
-import Coto.Kernel
+import Aaqdd.Kernel
 
-open Coto
+open Aaqdd
 
 private def index (n : Nat) (s : String) : Except String (Fin n) := do
   let some i := s.toNat? | throw s!"invalid qubit index '{s}'"
@@ -48,7 +48,7 @@ private def simulate (n budget : Nat) (source : String) : Except String (State n
       circuit := circuit.push g
   return run n budget circuit.toList
 
-private def usage := "usage: coto-cert QUBITS POSITIVE_BUDGET CIRCUIT_FILE QUERY_BITS"
+private def usage := "usage: aaqdd-cert QUBITS POSITIVE_BUDGET CIRCUIT_FILE QUERY_BITS"
 
 def main (args : List String) : IO UInt32 := do
   let [n,b,file,query] := args | IO.eprintln usage; return 2

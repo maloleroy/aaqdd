@@ -59,7 +59,7 @@ void interpreter_main_loop()
 {
     if (g_interactive_mode)
     {
-        std::cout << "Coto QASM Interpreter" << std::endl;
+        std::cout << "aaqdd QASM Interpreter" << std::endl;
     }
     print_prompt();
     for (std::string line; std::getline(std::cin, line);)

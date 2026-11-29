@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: Coto
+title: aaqdd
 message: Abstract additive decision diagrams
 type: software
 authors:
@@ -7,7 +7,7 @@ authors:
     family-names: Leroy
     email: malo.leroy@student-cs.fr
     affiliation: CentraleSupélec & INRIA
-repository-code: 'https://github.com/maloleroy/coto/'
+repository-code: 'https://github.com/maloleroy/aaqdd/'
 abstract: >-
   Abstract additive quantum decision diagrams theoretical
   model and efficient implementation for quantum states and

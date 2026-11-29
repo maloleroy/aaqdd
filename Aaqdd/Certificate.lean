@@ -1,9 +1,9 @@
 module
-public import Coto.Gram
+public import Aaqdd.Gram
 
 /-! End-to-end enclosure and width theorems for the executable kernel. -/
 @[expose] public section
-namespace Coto
+namespace Aaqdd
 
 private noncomputable def rest (p : Chain n) (i : Fin n) (x : Bits n) : ℂ :=
   ∏ j ∈ Finset.univ.erase i, (p[j].atBit (x j)).val
@@ -213,4 +213,4 @@ theorem run_width (n budget : Nat) (hb : 0 < budget) (gs : List (Gate n)) :
     | cons g gs ih => exact ih _ (step_width ..)
   exact aux _ _ hb
 
-end Coto
+end Aaqdd

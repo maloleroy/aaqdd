@@ -42,8 +42,8 @@ small exact state vectors for gate placement and operand order.
   tier only after inspecting completion time and peak RSS.
 - Record failures and timeouts as rows; never silently omit them.
 - Flush results after every circuit so an interrupted run remains usable.
-- Do not evaluate Coto's full state vector when measuring structural memory.
-- Measure peak RSS separately from Coto's reachable-structure byte estimate.
+- Do not evaluate aaqdd's full state vector when measuring structural memory.
+- Measure peak RSS separately from aaqdd's reachable-structure byte estimate.
 - Stop a batch before aggregate RSS approaches 24 GiB or free disk approaches 10 GiB.
 - Use fixed circuit inputs, simulator versions, build configuration, and seeds where a backend
   is stochastic.

@@ -37,9 +37,9 @@ def cases():
 
 def measure(repeats: int) -> dict:
     rows = []
-    binary = ROOT / ".lake/build/bin/coto-cert"
+    binary = ROOT / ".lake/build/bin/aaqdd-cert"
     with tempfile.TemporaryDirectory() as tmp:
-        source = Path(tmp) / "circuit.coto"
+        source = Path(tmp) / "circuit.aaqdd"
         rss = Path(tmp) / "rss"
         for name, n, budget, gates, query in cases():
             source.write_text("\n".join(gates) + "\n")
