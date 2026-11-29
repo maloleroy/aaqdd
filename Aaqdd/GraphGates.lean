@@ -8,30 +8,45 @@ namespace Aaqdd.Graph
 open scoped BigOperators
 noncomputable section
 
-abbrev Gate (k : Nat) := Matrix (Word k) (Word k) ℂ
+abbrev Square (F : Type) (k : Nat) := Matrix (Word k) (Word k) F
+abbrev Gate := Square ℂ
+abbrev Skip (F : Type) := {k : Nat} → Square F k → Bool
 
-def quadrant (M : Gate (k+1)) (out input : Bool) : Gate k :=
+/-- Matrix entries may themselves be enclosures. Skipping a quadrant requires
+every represented concrete entry of that quadrant to vanish. -/
+structure Interpretation (F : Type) where
+  value : F → ℂ
+  skip : Skip F
+  sound : ∀ {k} (B : Square F k), skip B = true → ∀ x y, value (B x y) = 0
+
+def exactEntries : Interpretation ℂ := by
+  classical exact ⟨id, fun M => decide (M = 0), fun M h x y => by
+    have hz : M = 0 := of_decide_eq_true h
+    simp [hz]⟩
+
+def quadrant (M : Square F (k+1)) (out input : Bool) : Square F k :=
   fun x y => M (out,x) (input,y)
 
 /-- The list contributed by one input side to one output side. A zero block
 contributes no edges. All surviving edges retain their multiplicities. -/
-def emit (M : Gate k) (edge : ℂ × J → ℂ × K) (es : Edges ℂ J) : Edges ℂ K := by
-  classical exact if M = 0 then [] else es.map edge
+def emit (skip : Skip F) (M : Square F k) (edge : A × J → A × K)
+    (es : Edges A J) : Edges A K :=
+  if skip M then [] else es.map edge
 
 /-- Each tagged child records the matrix quadrant to apply to that child.
 At a scalar block the original suffix is reused and only the weight changes. -/
-def transformRows (s : Nat) : (k : Nat) → {I R : Type} → (R → I) →
-    (R → Gate (k+1)) → DAG ℂ (s+(k+1)) I → DAG ℂ (s+(k+1)) R
+def transformBy (skip : Skip F) (scale : F → A → A) (s : Nat) : (k : Nat) → {I R : Type} → (R → I) →
+    (R → Square F (k+1)) → DAG A (s+(k+1)) I → DAG A (s+(k+1)) R
   | 0, _, _, root, M, .layer row d =>
     .layer (fun r out =>
-      let part := fun b => emit (quadrant (M r) out b)
-        (fun (w,j) => (M r (out,()) (b,()) * w,j)) (row (root r) b)
+      let part := fun b => emit skip (quadrant (M r) out b)
+        (fun (w,j) => (scale (M r (out,()) (b,())) w,j)) (row (root r) b)
       part false ++ part true) d
   | k+1, _, R, root, M, .layer (J := J) row d =>
-    let part := fun r out b => emit (quadrant (M r) out b)
+    let part := fun r out b => emit skip (quadrant (M r) out b)
       (fun (w,j) => (w, ((r,out,b),j))) (row (root r) b)
     .layer (fun r out => part r out false ++ part r out true)
-      (transformRows s k (R := (R × Bool × Bool) × J) Prod.snd
+      (transformBy skip scale s k (R := (R × Bool × Bool) × J) Prod.snd
         (fun ((r,out,b),_) => quadrant (M r) out b) d)
 
 private abbrev contract {J : Type} := @dot ℂ J 0 (·+·) (·*·)
@@ -48,16 +63,16 @@ private theorem dot_scale (v : J → ℂ) (c : ℂ) (e : Edges ℂ J) :
   | nil => simp [dot]
   | cons a e ih => obtain ⟨w,j⟩ := a; simp [dot, ih, mul_add, mul_assoc]
 
-private theorem dot_scalar_emit (M : Gate 1) (v : J → ℂ) (out b : Bool) (e : Edges ℂ J) :
-    contract v (emit (quadrant (k := 0) M out b)
-      (fun (w,j) => (M (out,()) (b,()) * w,j)) e) =
-    M (out,()) (b,()) * contract v e := by
+private theorem dot_scalar_emit (P : Interpretation F) (M : Square F 1) (v : J → ℂ) (out b : Bool) (e : Edges ℂ J) :
+    contract v (emit P.skip (quadrant (k := 0) M out b)
+      (fun (w,j) => (P.value (M (out,()) (b,())) * w,j)) e) =
+    P.value (M (out,()) (b,())) * contract v e := by
   classical
   unfold emit
   split
   next h =>
-    have hz := congrFun (congrFun h ()) ()
-    change M (out,()) (b,()) = 0 at hz
+    have hz := P.sound _ h () ()
+    change P.value (M (out,()) (b,())) = 0 at hz
     simp [hz, dot]
   next => exact dot_scale ..
 
@@ -75,15 +90,15 @@ private theorem dot_mix [Fintype T] (v : K → ℂ) (tag : J → K)
     intro y _
     ring
 
-private theorem dot_block_emit (B : Gate k) (x : Word k) (v : K → ℂ) (tag : J → K)
+private theorem dot_block_emit (P : Interpretation F) (B : Square F k) (x : Word k) (v : K → ℂ) (tag : J → K)
     (u : Word k → J → ℂ)
-    (h : ∀ j, v (tag j) = ∑ y, B x y * u y j) (es : Edges ℂ J) :
-    contract v (emit B (fun (w,j) => (w,tag j)) es) =
-      ∑ y, B x y * contract (u y) es := by
+    (h : ∀ j, v (tag j) = ∑ y, P.value (B x y) * u y j) (es : Edges ℂ J) :
+    contract v (emit P.skip B (fun (w,j) => (w,tag j)) es) =
+      ∑ y, P.value (B x y) * contract (u y) es := by
   classical
   unfold emit
   split
-  next hz => simp [hz, dot]
+  next hz => simp [P.sound _ hz, dot]
   next => exact dot_mix _ _ _ _ h es
 
 private theorem sum_word_succ (f : Word (k+1) → ℂ) :
@@ -93,16 +108,17 @@ private theorem sum_word_succ (f : Word (k+1) → ℂ) :
 
 /-- The structural rewrite at a boundary equals a dense matrix-vector product
 for every suffix and every source row, including empty and repeated edges. -/
-theorem transformRows_correct (s k : Nat) {I R : Type} (root : R → I) (M : R → Gate (k+1))
+theorem transformBy_correct (P : Interpretation F) (s k : Nat) {I R : Type}
+    (root : R → I) (M : R → Square F (k+1))
     (d : DAG ℂ (s+(k+1)) I) (r : R) (x : Word (k+1)) (z : Word s) :
-    (transformRows s k root M d).eval (x.join z) r =
-      ((M r).mulVec fun y => d.eval (y.join z) (root r)) x := by
+    (transformBy P.skip (fun c w => P.value c * w) s k root M d).eval (x.join z) r =
+      (((M r).map P.value).mulVec fun y => d.eval (y.join z) (root r)) x := by
   induction k generalizing I R with
   | zero =>
     cases d with
     | layer row d =>
       obtain ⟨out,⟨⟩⟩ := x
-      simp only [transformRows, Word.join, DAG.eval, DAG.evalWith, dot_append, dot_scalar_emit,
+      simp only [transformBy, Word.join, DAG.eval, DAG.evalWith, dot_append, dot_scalar_emit,
         Matrix.mulVec, dotProduct]
       rw [sum_word_succ]
       simp
@@ -110,14 +126,22 @@ theorem transformRows_correct (s k : Nat) {I R : Type} (root : R → I) (M : R �
     cases d with
     | layer row d =>
       obtain ⟨out,x⟩ := x
-      simp only [transformRows, Word.join, DAG.eval, DAG.evalWith, dot_append,
+      simp only [transformBy, Word.join, DAG.eval, DAG.evalWith, dot_append,
         Matrix.mulVec, dotProduct]
       rw [sum_word_succ]
       congr 1
       all_goals
-        apply dot_block_emit (quadrant _ _ _) x _ _ (fun y => d.eval (y.join z))
+        apply dot_block_emit P (quadrant _ _ _) x _ _ (fun y => d.eval (y.join z))
         intro j
         apply ih
+
+abbrev transformRows := @transformBy ℂ ℂ exactEntries.skip (·*·)
+
+theorem transformRows_correct (s k : Nat) {I R : Type} (root : R → I) (M : R → Gate (k+1))
+    (d : DAG ℂ (s+(k+1)) I) (r : R) (x : Word (k+1)) (z : Word s) :
+    (transformRows s k root M d).eval (x.join z) r =
+      ((M r).mulVec fun y => d.eval (y.join z) (root r)) x :=
+  transformBy_correct exactEntries s k root M d r x z
 
 /-- The matrix of a gate with identity on its prefix and suffix. The two
 Kronecker deltas make the qubit ordering explicit. -/
