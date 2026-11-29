@@ -29,6 +29,10 @@ import Aaqdd
 #guard_msgs in
 #print axioms Aaqdd.Graph.applyBox_sound
 
+/-- info: 'Aaqdd.Graph.intervalCircuit_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Aaqdd.Graph.intervalCircuit_sound
+
 /-- info: 'Aaqdd.Graph.gate_after_widening' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms Aaqdd.Graph.gate_after_widening
@@ -95,6 +99,8 @@ open Aaqdd Aaqdd.Graph
 -- Elaborate both instances at the public gate and reduction entry points.
 example := @applyBox_sound Polar inferInstance
 example := @applyBox_sound Box inferInstance
+example := @intervalCircuit_sound Polar inferInstance
+example := @intervalCircuit_sound Box inferInstance
 example := @gate_after_widening Polar inferInstance
 example := @gate_after_widening Box inferInstance
 example := @forceMerge_sound Polar inferInstance

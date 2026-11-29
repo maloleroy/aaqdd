@@ -109,23 +109,60 @@ private theorem atDepth_map (f : A → B) (src : {J : Type} → DAG A h J → DA
   | zero => exact comm d
   | succ p ih => cases d; simp only [atDepth, DAG.mapWeights, ih]
 
+/-- Keep a concrete witness on each edge as successive gates rewrite the graph. -/
+private def applyEntries (p s k : Nat) (M : Square (Entry D) (k+1)) :
+    DAG (Entry D) ((s+(k+1))+p) I → DAG (Entry D) ((s+(k+1))+p) I :=
+  atDepth (transformBy entryModel.skip Entry.times s k id (fun _ => M)) p
+
+private theorem applyEntries_boxes (M : Square (Entry D) (k+1)) (d : DAG (Entry D) ((s+(k+1))+p) I) :
+    (applyEntries p s k M d).mapWeights Entry.box = applyBox p s k (M.map Entry.box) (d.mapWeights Entry.box) :=
+  atDepth_map _ _ _ (fun a => transformBy_map Entry.box Entry.box entryModel.skip zeroBoxes (fun _ => rfl)
+    Entry.times AmplitudeDomain.mul (fun _ _ => rfl) s k id (fun _ => M) a) p d
+
+private theorem applyEntries_values (M : Square (Entry D) (k+1)) (d : DAG (Entry D) ((s+(k+1))+p) I) (i : I) :
+    (fun w => ((applyEntries p s k M d).mapWeights Entry.value).eval w i) =
+      (embedded p s (M.map Entry.value)).mulVec (fun w => (d.mapWeights Entry.value).eval w i) := by
+  have exacts : (applyEntries p s k M d).mapWeights Entry.value = atDepth
+      (transformBy entryModel.skip (fun c w => c.value*w) s k id (fun _ => M)) p (d.mapWeights Entry.value) :=
+    atDepth_map _ _ _ (fun a => transformBy_map Entry.value id _ _ (fun _ => rfl)
+      _ _ (fun _ _ => rfl) s k id (fun _ => M) a) p d
+  rw [exacts]
+  exact atDepth_correct (M.map Entry.value) _
+    (fun a j => transformBy_correct entryModel s k id (fun _ => M) a j) (d.mapWeights Entry.value) i
+
 theorem applyBox_sound (M : Square (Entry D) (k+1)) (d : DAG (Entry D) ((s+(k+1))+p) I)
     (x : Word ((s+(k+1))+p)) (i : I) :
     AmplitudeDomain.Holds ((applyBox p s k (M.map Entry.box) (d.mapWeights Entry.box)).box x i)
       (((embedded p s (M.map Entry.value)).mulVec (fun w => (d.mapWeights Entry.value).eval w i)) x) := by
-  let result := atDepth (transformBy entryModel.skip Entry.times s k id (fun _ => M)) p d
-  have boxes : result.mapWeights Entry.box = applyBox p s k (M.map Entry.box) (d.mapWeights Entry.box) :=
-    atDepth_map _ _ _ (fun a => transformBy_map Entry.box Entry.box entryModel.skip zeroBoxes (fun _ => rfl)
-      Entry.times AmplitudeDomain.mul (fun _ _ => rfl) s k id (fun _ => M) a) p d
-  have exacts : result.mapWeights Entry.value = atDepth
-      (transformBy entryModel.skip (fun c w => c.value*w) s k id (fun _ => M)) p (d.mapWeights Entry.value) :=
-    atDepth_map _ _ _ (fun a => transformBy_map Entry.value id _ _ (fun _ => rfl)
-      _ _ (fun _ _ => rfl) s k id (fun _ => M) a) p d
-  have matrix := atDepth_correct (M.map Entry.value) _
-    (fun a j => transformBy_correct entryModel s k id (fun _ => M) a j) (d.mapWeights Entry.value) i
-  have contains := result.eval_contains x i
-  rw [boxes, exacts] at contains
-  exact (congrFun matrix x) ▸ contains
+  rw [← applyEntries_boxes, ← applyEntries_values]
+  exact (applyEntries p s k M d).eval_contains x i
+
+/-- A local gate with an arbitrary matrix coefficient type. The type records
+the total register width, so a circuit may mix gate sizes and locations. -/
+inductive GateBlock (A : Type) : Nat → Type where
+  | block (p k s : Nat) (M : Square A (k+1)) : GateBlock A ((s+(k+1))+p)
+
+def GateBlock.bounds : GateBlock (Entry D) n → DAG D n I → DAG D n I
+  | .block p k s M => applyBox p s k (M.map Entry.box)
+
+def GateBlock.concrete : GateBlock (Entry D) n → Instruction n
+  | .block p k s M => .block p k s (M.map Entry.value)
+
+/-- Directly composing structural interval gates encloses the ordered matrix
+product for every compatible assignment. Intermediate edges carry their witnesses. -/
+theorem intervalCircuit_sound (gs : List (GateBlock (Entry D) n)) (d : DAG (Entry D) n I)
+    (x : Word n) (i : I) :
+    AmplitudeDomain.Holds ((gs.foldl (fun a g => g.bounds a) (d.mapWeights Entry.box)).box x i)
+      ((circuitMatrix (gs.map GateBlock.concrete)).mulVec (fun w => (d.mapWeights Entry.value).eval w i) x) := by
+  classical
+  induction gs generalizing d with
+  | nil => simpa [circuitMatrix] using d.eval_contains x i
+  | cons g gs ih =>
+    cases g with
+    | block p k s M =>
+      have h := ih (applyEntries p s k M d)
+      rw [applyEntries_boxes, applyEntries_values, Matrix.mulVec_mulVec] at h
+      exact h
 
 end
 end Aaqdd.Graph
