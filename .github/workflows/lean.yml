@@ -18,6 +18,5 @@ jobs:
           lake exe cache get Mathlib.Analysis.Complex.Basic Mathlib.Analysis.InnerProductSpace.PiL2
           Mathlib.Tactic.Ring Mathlib.Tactic.Linarith Mathlib.Tactic.Positivity Mathlib.Tactic.NormNum
       - run: lake build
-      - run: lake env leanchecker Coto
-      - run: lake env lean test/Proofs.lean
+      - run: test/replay.sh
       - run: python3 test/certified_cli.py

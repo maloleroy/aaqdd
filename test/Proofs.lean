@@ -40,3 +40,26 @@ import Coto
 /-- info: 'Coto.marginal_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms Coto.marginal_sound
+
+/-- info: 'Coto.expansion_size' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Coto.expansion_size
+
+namespace Regression
+open Coto Coto.Diagram
+
+-- Two edges of opposite sign share an uncertain suffix. Independent choices
+-- permit the endpoints -2 and +2 even though the coefficients add to zero.
+private def realBox (lo hi : Rat) : Rect := ⟨⟨lo, hi⟩, .point 0⟩
+private def shared : DAG 2 1 :=
+  let tail : DAG 1 2 := .cut #v[(realBox (-1) 1, Rect.zero), (Rect.zero, Rect.zero)]
+  .layer #v[([(Rect.one, (0 : Fin 2)), (realBox (-1) (-1), 0)], [])] tail
+
+#guard ((shared.reduce 1).bounds (fun _ => some false))[0] == realBox (-2) 2
+#guard ((shared.reduce 1).bounds (fun _ => some true))[0] == Rect.zero
+
+-- Two coherent, opposite vectors cancel exactly in a discarded batch.
+private def plus : Chain 1 := #v[⟨.one, .one⟩]
+private def minus : Chain 1 := #v[⟨Amp.one.neg, Amp.one.neg⟩]
+#guard discardCost [plus, minus] == 0
+end Regression
