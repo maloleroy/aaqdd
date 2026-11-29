@@ -1,5 +1,6 @@
 module
-public import Aaqdd.Scalar
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Tactic.NormNum
 
 /-! Exact rational endpoints enclosing arbitrary complex numbers. -/
 @[expose] public section
