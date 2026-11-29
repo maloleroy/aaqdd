@@ -1,26 +1,49 @@
-\subsection{Definition}
+\subsection{Closed annular sectors}
 
-We have seen that cartesian complex intervals have interesting properties on sums while being harder to manipulate with products. Given the multiplicative nature of some of the structures we will define in the next chapter, is seems interesting to define a kind of complex interval that works better with products.
+For $0\le a\le b$ and $u\le v$, define the polar complex interval
+\[
+  S([a,b],[u,v])=\{r e^{it}\mid a\le r\le b,\ u\le t\le v\}.
+\]
+The angle interval is a lift to the real line. For example,
+$[7\pi/4,9\pi/4]$ crosses the positive real axis. Shifting both endpoints
+by an integer multiple of $2\pi$ preserves the sector. When $v-u\ge2\pi$,
+the sector is the entire shell $a\le |z|\le b$. When $b=0$ it is the
+singleton $\{0\}$, independently of both angles.
 
-A polar complex interval is $\rho e^{i\theta}$ for $\rho, \theta \in \mathcal{A}_0^+$ (the product between $\rho$ and $e^{i\theta}$ here is $\otimes$). The set of polar complex intervals is $\mathcal{S}_0$.
+\subsection{Arithmetic used by the graph proofs}
 
-\subsection{Operations}
-
-The most interesting property of polar complex intervals is the following.
-
-\begin{theorem}[directness of the product]
-The product is direct in $\mathcal{S}_0$.
+\begin{theorem}[Exact polar product]
+For nonnegative radial intervals $R,Q$ and real angle intervals $T,U$,
+\[
+    S(R,T)\otimes S(Q,U)=S(RQ,T+U).
+\]
 \end{theorem}
 \begin{proof}
-Let $\rho, \eta, \theta, \varphi \in \mathcal{A}_0^+$. By associativity and commutativity of $\otimes$,
-\begin{align*}
-    (\rho \otimes e^{i\theta}) \otimes (\eta \otimes e^{i\varphi})
-    &= (\rho \eta) \otimes e^{i\theta} \otimes e^{i\varphi} \\
-    &= \{r e^{it} e^{ip} ; r \in \rho \otimes \eta, t \in \theta, p \in \varphi\} \\
-    &= \{r e^{i(t+p)} ; r \in \rho \otimes \eta, t \in \theta, p \in \varphi\} \\
-    &= \{r e^{i(t+p)} ; r \in \rho \otimes \eta, x \in \theta \oplus \varphi\} \\
-    &= \{r e^{i(t+p)} ; r \in \rho \eta, x \in \theta + \varphi\} \\
-    & \quad \quad (\text{by directness of the sum and product in } \mathcal{A}_0^+) \\
-    &= \rho \eta e^{i(\theta + \varphi)} \in \mathcal{S}_0
-\end{align*}
+Multiplication sends $r e^{it}$ and $q e^{iu}$ to $rq e^{i(t+u)}$.
+Conversely, every radius in $RQ$ is a product of radii in $R$ and $Q$,
+and every angle in $T+U$ is a sum of angles in $T$ and $U$. Radius
+and angle can be chosen independently in each input sector. These choices
+give witnesses for every point of the output, including the origin.
+Wrapping the resulting start and capping the width at one turn preserve
+the same set (\texttt{Sector.normalizedProduct\_exact}).
 \end{proof}
+
+\paragraph{Sums.}
+Write $b_A$ for the outer radius of sector $A$. Adding $\{0\}$ returns
+the other operand. For two operands distinct from $\{0\}$, the graph uses
+the disk $\{z: |z|\le b_A+b_B\}$. The triangle inequality gives containment.
+The outer radius is attained in each input, so inclusion of sectors implies
+the same ordering of their outer radii. The disk sum is therefore monotone.
+It is also commutative and associative, which permits reordering edge
+occurrences during a merge. Cancellation illustrates the precision cost.
+For the point inputs $1$ and $-1$, the disk has radius $2$.
+
+\paragraph{Covers.}
+Two polar sectors can admit incomparable enclosing sectors. For example,
+the upper and lower unit semicircles both contain $1$ and $-1$.
+The graph needs an enclosure of the union. Take the hull of the radii.
+Starting at either angular lower endpoint, lift the other start into the
+following turn and extend the upper endpoint to contain both arcs. Keep the
+shorter of the two candidate arcs and cap it at a full turn. Either candidate
+contains both inputs. Joining a sector with $\{0\}$ only lowers its inner
+radius to zero. Lean checks these inclusions in \texttt{Polar.hull\_sound}.

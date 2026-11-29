@@ -8,23 +8,22 @@ Similarly to what can be done with real intervals, we can see complex numbers as
 
 \subsection{Operations}
 
-The basic operations on $\mathcal{A}_0$ (sum, product and join) are defined thanks to subsection \ref{general-operations}. Note that the product is \underline{not} associative in $\mathcal{A}_0$, and that the sum is \underline{not} distributive on the product:
+For rectangles, addition is the exact pointwise sum. Indeed, every real
+coordinate between the two summed endpoints splits into a sum of coordinates
+from the input real intervals. The same argument applies independently to the
+imaginary coordinate. Lean checks both inclusions in \texttt{Box.add\_exact}.
+The product takes the rectangular hull of the pointwise complex product.
 
 \begin{prop}[Sub-distributivity of the product]
-
-    $$\forall \alpha, \beta, \gamma \in \mathcal{A}_0, (\alpha + \beta) \gamma \subset \alpha \gamma + \beta \gamma$$
-
-    \begin{proof}
-        \begin{align*}
-            (\alpha + \beta)\gamma &= \{xc ; x \in \{a + b ; a \in \alpha, b \in \beta\}, c \in \gamma\} \quad \text{(by definition of the product)}\\
-            &= \{(a + b)c ; a \in \alpha, b \in \beta, c \in \gamma\} \\
-            &= \{ac + bc ; a \in \alpha, b \in \beta, c \in \gamma\} \\
-            &\subset \{ac + bd ; a \in \alpha, b \in \beta, c, d \in \gamma\} \\
-            &\subset \{ac; a \in \alpha, c \in \gamma\} + \{bc ; b \in \beta, c \in \gamma\} \quad \text{(by definition of the sum)} \\
-            &\subset \alpha \gamma + \beta \gamma
-        \end{align*}
-    \end{proof}
+    \[
+        (\alpha + \beta)\gamma\subseteq\alpha\gamma+\beta\gamma .
+    \]
 \end{prop}
+\begin{proof}
+For each $a\in\alpha$, $b\in\beta$, and $c\in\gamma$, the value
+$(a+b)c=ac+bc$ belongs to the rectangle on the right. This rectangle
+therefore contains the rectangular hull of all such values.
+\end{proof}
 
 \begin{prop}[Sum]
     $$\forall \alpha, \beta, \gamma, \delta \in \mathcal{A}_0
@@ -82,45 +81,24 @@ What is important keep in mind is that we cannot do things like "$\alpha + \beta
 
 \subsection{Partial order on intervals}
 
-We define the relation $\le$ on $\mathcal{A}_0$ such that $\forall \alpha, \beta \in \mathcal{A}_0, \alpha \le \beta \Rightarrow \alpha \subset \beta$.
-We easily get the following properties:
-\begin{enumerate}[i]
-    \item $\forall \alpha, \beta \in \mathcal{A}_0, \alpha \le \beta \Rightarrow \alpha^c \le \beta^c$
-    \item $\forall \alpha, \beta, \gamma \in \mathcal{A}_0, \alpha \gamma \le \beta \gamma ~\text{and}~ \gamma \not=0 \Rightarrow \alpha \le \beta$
-\end{enumerate}
+Write $\alpha\le\beta$ for inclusion of the represented sets. Addition and
+multiplication preserve inclusion. Multiplying by an interval can erase
+distinctions. For $\gamma=[-1,1]$, both $\{-1\}\gamma$ and $\{1\}\gamma$
+equal $\gamma$, although the two singletons are disjoint.
 
 \subsection{Centering}
 
-For all $\alpha \in \mathcal{A}_0$, we introduce $\mu(\alpha) \in \mathbb{C}$ the \textit{middle} of $\alpha$:
-$$\mu(\alpha) = \frac{\min(\RE~\alpha) + \max(\RE~\alpha)}{2} + i \frac{\min(\IM~\alpha) + \max(\IM~\alpha)}{2}$$
-This notion comes with the following properties:
-\begin{enumerate}[i]
-    \item $\forall x \in \mathbb{C}, \mu([x, x]) = x$
-    \item\label{musum} $\forall \alpha, \beta \in \mathcal{A}_0, \mu(\alpha + \beta) = \mu(\alpha) + \mu(\beta)$
-    \item \label{muscalarprod}$\forall \alpha \in \mathcal{A}_0, \forall \lambda \in \mathbb{C}, \mu(\lambda \alpha) = \lambda \mu(\alpha)$ and more generally,
-    \item $\forall \alpha, \beta \in \mathcal{A}_0, \mu(\alpha \beta) = \mu(\alpha) \mu(\beta)$
-\end{enumerate}
+For a Cartesian rectangle $\alpha$, its center $\mu(\alpha)$ is the point
+at the midpoints of its two coordinate intervals. In particular
+$\mu(\{z\})=z$ and $\mu(\alpha+\beta)=\mu(\alpha)+\mu(\beta)$.
+Multiplication by a complex scalar $\lambda$ sends the center to
+$\lambda\mu(\alpha)$. Indeed, the image under scalar multiplication is
+centrally symmetric about that point, and its rectangular hull has the same
+center. For two interval operands the midpoint can change differently.
+The real interval $[0,1]$ multiplied by itself has midpoint $1/2$, while
+the product of its midpoints is $1/4$.
 
-\noindent\underline{\textbf{Proofs:}}
-\begin{enumerate}[i]
-    \item $\RE([x, x]) = \RE(x)$ and $\IM([x, x]) = \IM(x)$, hence the result.
-    \item $\forall \alpha, \beta \in \mathcal{A}_0, \RE(\alpha + \beta) = \RE(\alpha) + \RE(\beta)$
-    \item The result is obvious for $\lambda \in \mathbb{R}$.
-    Moreover it is clear that $\IM(i \alpha) = \RE(\alpha)$ and similarly that $\RE(i \alpha) = - \IM(\alpha)$, thus
-    \begin{align*}
-        \mu(i\alpha) &= \frac{\min(-\IM~\alpha) + \max(-\IM~\alpha)}{2} + i \frac{\min(\RE~\alpha) + \max(\RE~\alpha)}{2} \\
-        &= \frac{(-\max(\IM~\alpha)) + (-\min(\IM~\alpha))}{2} + i \frac{\min(\RE~\alpha) + \max(\RE~\alpha)}{2} \\
-        &= - \IM(\mu(\alpha)) + i \RE(\mu(\alpha)) \\
-        &= i \mu(\alpha)
-    \end{align*}
-    Property \ref{musum} enables us to conclude.
-    \item The case when $\alpha$ is a real interval is easy. Using property \ref{muscalarprod} and the almost-ring structure of $\mathcal{A}_0$, the general case is proven.
-    \hfill{} $\boxed{}$
-\end{enumerate}
-
-\noindent From these properties, it follows that $\mu$ is an almost-ring morphism.
-
-For all $z \in \mathbb{C}$, let $\pm z = [-z, z]$ (obviously $\mu(\pm z) = 0$).
+For $z\in\mathbb C$ write $\pm z=[-z,z]$.
 \begin{theorem}[central decomposition]
     $$\forall \alpha \in \mathcal{A}_0, \exists z \in \mathbb{C}, \{y \in \mathbb{C} / \alpha = \pm y + \mu(\alpha)\} = \{z, -z, \bar{z}, -\bar z\}$$
 \end{theorem}
@@ -130,7 +108,7 @@ For all $z \in \mathbb{C}$, let $\pm z = [-z, z]$ (obviously $\mu(\pm z) = 0$).
     The reciprocal inclusion comes from the fact that, for real numbers, it is true.
 \end{proof}
 
-Now let $\alpha^c$ be this centered interval $\alpha - \mu(\alpha)$, and $\mathcal{A}_0^c = \text{Ker}(\mu)$ be the sub-almost-ring of centered intervals. Now that we defined the centered version of an interval, we can come back to computing $\alpha - \alpha$
+Now let $\alpha^c$ be this centered interval $\alpha - \mu(\alpha)$, and let $\mathcal{A}_0^c = \text{Ker}(\mu)$ denote the centered intervals. Now that we defined the centered version of an interval, we can come back to computing $\alpha - \alpha$
 $$\forall \alpha \in \mathcal{A}_0, \alpha - \alpha = 2(\alpha^c) = (2\alpha)^c$$
 
 \begin{align*}
@@ -144,10 +122,14 @@ For all $\alpha \in \mathcal{A}_0$, we introduce $|\alpha| \in \mathbb{R}$ the \
 
 $$|\alpha| = \max \{|x| ; x \in \alpha\}$$
 
-\begin{prop}[magnitude from boundaries]
-    $$\forall x, y \in \mathbb C, \left|[x, y]\right| = \max (|x|, |y|)$$
+\begin{prop}[Magnitude from the four corners]
+For $\alpha=[a,c]+i[b,d]$,
+\[
+ |\alpha|=\sqrt{\max(|a|,|c|)^2+\max(|b|,|d|)^2}.
+\]
 \end{prop}
 \begin{proof}
-    Let $x, y \in \mathbb C$. $|x| \in \{|z| ; z \in [x, y]\}$ so $|x| \le \left|[x, y]\right|$ and $|y| \le \left|[x, y]\right|$ thus $\max (|x|, |y|) \le \left|[x, y]\right|$.
-    Now let $z \in [x, y]$. $|\RE(z)| \le \max (|\RE(x)|, |\RE(y)|)$ and equally for the imaginary part, hence $|z| \le \max (|x|, |y|)$ by the triangular inequality, so $|[x, y]| \le \max (|x|, |y|)$.
+Maximize $x^2+y^2$ independently over $x\in[a,c]$ and $y\in[b,d]$.
+An endpoint of each coordinate interval attains its maximum. The two selected
+endpoints determine a corner of the rectangle.
 \end{proof}

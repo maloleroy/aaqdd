@@ -8,12 +8,12 @@ To use our diagrams in real-world cases, it is not only sufficient to be able to
 
 Let a diagram $D \in \mathcal{D}_m$ and a $k$-qubit gate $P$. We would like to apply $P$ on the qubits $q = (q_1, ..., q_k)$ with $\forall i, 0 \le q_i \le m-1$ of $D$, and note the result $P_{q}(D)$.
 
-The usual representation of $P$ is a square matrix of size $2^k$, which we can interprate as a matrix of elements of $\mathcal{A}_0$. When using this representation, applying $P$ on $D$ is equivalent to applying the matrix $P$ on the vector $\mathcal{E}(D)$.
+The usual representation of $P$ is a square matrix of size $2^k$, which we can interprate as a matrix of elements of $\mathcal{A}_0$. With concrete complex weights the graph rewrite applies the matrix $P$ to the vector $\mathcal{E}(D)$. With interval weights the corresponding guarantee is inclusion, stated below.
 
 Obviously, we would like gate application on diagrams to follow gate application on matrices.
 
 \begin{definition}[valid gate application]
-    A gate application $P_q$ is valid if and only if
+    For concrete complex weights a gate application $P_q$ is valid if and only if
     $$\mathcal{E}(P_q(D)) = P_q \mathcal{E}(D)$$
 \end{definition}
 
@@ -99,11 +99,14 @@ the local matrix must also respect the gate's operand order. These identities
 are checked in \texttt{Aaqdd/GraphRouting.lean}.
 
 \paragraph{Which interval statement follows?}
-Fix a complex value in each edge box and each matrix-entry box. All visits to
-a particular edge use the same value. The rewritten rectangle graph encloses
-the resulting exact matrix image (\texttt{applyBox\_sound}). The Cartesian
-product of the evaluated component boxes can contain additional states.
-For example, a prefix edge of weight $u\in[-1,1]$ above the suffix $(1,1)$
+Fix a complex value in each edge interval and each matrix-entry interval. All
+visits to a shared edge use the same value. In either the Cartesian or the
+polar domain the rewritten graph encloses the exact matrix image
+(\texttt{applyBox\_sound}). Composing block rewrites carries the assignments
+through the circuit and encloses its ordered matrix product
+(\texttt{intervalCircuit\_sound}). The product of the evaluated component
+intervals can contain additional states.
+For a Cartesian example, a prefix edge of weight $u\in[-1,1]$ above the suffix $(1,1)$
 represents $(u,u)$ on that prefix. Its individual component boxes admit
 $(3/5,-4/5)$. The orthogonal gate
 \[
@@ -114,8 +117,9 @@ on the suffix gives $u/5\in[-1/5,1/5]$.
 
 After a componentwise widening there are two checked alternatives.
 Rebuilding the amplitude trie gives each coordinate an independent coefficient.
-The structural gate then encloses the image of every vector in the input boxes
-(\texttt{gate\_after\_widening}); rebuilding can require exponential space.
+The structural gate then encloses the image of every vector in the input intervals
+(\texttt{gate\_after\_widening}). Rebuilding can require exponential space.
 For normalized states, the square $[-1,1]+i[-1,1]$ encloses every coordinate
 after any sequence of unitary matrices (\texttt{unitaryCircuit\_enclosed}).
-The large-register C++ fallback uses the latter bound.
+The polar unit disk gives the bound $|z|\le1$ for the same circuits
+(\texttt{polar\_unitaryCircuit\_enclosed}). The large-register C++ fallback uses the square.

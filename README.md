@@ -35,7 +35,7 @@ cx q[0],q[1];
 ## Check the graph proofs in Lean
 
 ```sh
-lake exe cache get Mathlib.Analysis.Complex.Basic Mathlib.Data.Matrix.Mul Mathlib.LinearAlgebra.Matrix.ConjTranspose Mathlib.Tactic.Linarith Mathlib.Tactic.NormNum
+lake exe cache get Mathlib.Analysis.Complex.Basic Mathlib.Analysis.SpecialFunctions.Complex.Arg Mathlib.Data.Matrix.Mul Mathlib.LinearAlgebra.Matrix.ConjTranspose Mathlib.Tactic.Linarith Mathlib.Tactic.NormNum
 lake build
 test/replay.sh
 ```
@@ -45,9 +45,10 @@ test/replay.sh
 | [Graph semantics](Aaqdd/Graph.lean) and [state-vector encoding](Aaqdd/GraphTable.lean) | Each basis word selects a side at every layer. The sum counts each weighted edge occurrence. Encoding a positive-height vector as a prefix trie recovers its coefficients exactly. |
 | [Exact gate and circuit correspondence](Aaqdd/GraphGates.lean) | The recursive quadrant rewrite at a consecutive block agrees with mathlib's matrix-vector product, with identity on untouched qubits. This includes the specialized X, phase and nonterminal global-phase rewrites and composition in circuit order. |
 | [SWAP routing](Aaqdd/GraphRouting.lean) | Applying a supplied adjacent-SWAP ladder, a local gate, and the reversed ladder gives the corresponding conjugated matrix. Reordering operands permutes both matrix indices. |
-| [Exact reductions](Aaqdd/GraphReduction.lean) and [coefficient tables](Aaqdd/CoefficientTable.lean) | Dead-edge pruning and repacking into a shared suffix basis preserve each amplitude rectangle. |
+| [Amplitude domains](Aaqdd/AmplitudeDomain.lean) and [polar arithmetic](Aaqdd/Polar.lean) | Cartesian rectangles and closed polar sectors both satisfy the graph laws. Rectangle addition gives the exact pointwise sum. Sector multiplication gives the exact pointwise product, including across a phase wrap. |
+| [Exact reductions](Aaqdd/GraphReduction.lean) and [coefficient tables](Aaqdd/CoefficientTable.lean) | Dead-edge pruning and repacking into a shared suffix basis preserve each evaluated interval in either domain. |
 | [Widening reductions](Aaqdd/GraphReduction.lean) and [non-additive chaining](Aaqdd/GraphChain.lean) | Replacing two nodes by a common enclosure widens each coordinate through arbitrary additive parents. The coefficient-wise merge aligns edge occurrences, and chaining yields one node per layer. |
-| [Interval gates](Aaqdd/GraphEnclosure.lean) and [gates after widening](Aaqdd/GraphTable.lean) | Direct rewrites enclose every compatible assignment of concrete edge amplitudes and gate entries. Re-encoding the componentwise enclosure as an amplitude trie extends the guarantee to every vector in that enclosure. |
-| [Normalized-state fallback](Aaqdd/GraphNorm.lean) | The unit square encloses every amplitude after a circuit of unitary matrices on a normalized state. |
+| [Interval gates](Aaqdd/GraphEnclosure.lean) and [gates after widening](Aaqdd/GraphTable.lean) | Successive rewrites enclose the ordered matrix product for every compatible assignment of edge amplitudes and gate entries. Re-encoding the componentwise enclosure as an amplitude trie extends the guarantee to every vector in that enclosure. |
+| [Cartesian](Aaqdd/GraphNorm.lean) and [polar](Aaqdd/GraphPolar.lean) normalized-state bounds | The unit square and unit disk each enclose every amplitude after a circuit of unitary matrices on a normalized state. |
 
-The theorems use exact complex arithmetic and Cartesian boxes with rational endpoints. C++ uses binary64, and its direct simulation reports nominal values. Native rounding, pointer operations, and the operand-to-ladder planner are covered separately from the Lean theorem statements. The earlier Lean product-chain executable remains available as an optional research artifact. [Proof map and scope](doc/FORMALIZATION.md) · [Research artifacts](paper/README.md)
+The proofs use exact complex amplitudes, rational Cartesian endpoints, and real polar radii and angles. For two nonzero polar operands the graph sum uses a disk, which can widen a cancellation. The C++ OpenQASM simulator uses Cartesian binary64 arithmetic and reports nominal values. Machine rounding, pointer operations, and the operand-to-ladder planner are outside the theorem statements. The earlier Lean product-chain executable remains available as an optional research artifact. [Proof map and scope](doc/FORMALIZATION.md) · [Research artifacts](paper/README.md)

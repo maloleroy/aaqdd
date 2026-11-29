@@ -78,7 +78,7 @@ See \texttt{forceMerge\_sound} and \texttt{DAG.radiusBox\_sound} in
 
 \paragraph{Exact reductions.}
 An empty internal node contributes zero on either side. Deleting its incoming
-edges bottom-up preserves every evaluated rectangle (\texttt{DAG.prune\_exact}).
+edges bottom-up preserves every evaluated interval (\texttt{DAG.prune\_exact}).
 The small-register reducer can also re-encode a table of evaluated coefficients.
 Its prefix trie selects the row; its middle edges carry the coefficients and
 point into a shared dictionary of suffix basis vectors. Exactly one basis

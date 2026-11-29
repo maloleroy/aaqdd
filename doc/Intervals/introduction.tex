@@ -33,6 +33,9 @@ Let $E \subset \mathcal{P}(\mathbb{C})$ a set containing sets of $\mathbb{C}$ (l
     Note that none of these sets are in $E$ in the general case, despite it being the case for $E = \mathcal{A}_0(\mathbb{R})$. We define the \textbf{sum} in $\mathcal{A}_0$ to be $+ = \mathscr{C}(\oplus)$ and the \textbf{product} in $\mathcal{A}_0$ to be $\cdot = \mathscr{C}(\otimes)$. Additionally, we define the \textbf{join} $\sqcup = \mathscr{C}(\cup)$.
 \end{definition}
 
+The closure formula supplies an interval when the family admits a least
+enclosing interval. Section \ref{polar} specifies the enclosing operations
+for sectors, where an angular cover may have several incomparable choices.
 On real intervals the pointwise sum and product are themselves intervals. On Cartesian complex intervals the product may require taking its rectangular hull.
 
 \begin{definition}[modulus]
@@ -48,7 +51,7 @@ This general case on a contextual set $E$ leads to defining a \textbf{partial or
 
 Note that in the case of $\mathcal{A}_0(\mathbb{R})$, the sum and product are \textbf{direct}, meaning that for all $\alpha, \beta \in \mathcal{A}_0^+, \alpha + \beta = \alpha \oplus \beta$ and $\alpha \beta = \alpha \otimes \beta$. To prove that the sum (respectively, the product) is direct, it is enough to prove that summing (respectively multiplying) two elements of $E$ yields another element of $E$.
 
-The operations $\oplus, \otimes, \sqcup, +$ and $\cdot$ are obviously commutative, but only $\oplus$ and $\otimes$ are always associative no matter the set $E$. Proving the directness of the sum or the product in $E$ is hence a way to prove their associativity in $E$.
+Pointwise sum and product are commutative and associative. Applying a least enclosing interval to a commutative operation preserves commutativity. If an operation is direct, it also inherits associativity. The graph proofs check the laws of each enclosing operation explicitly.
 
 \subsection{Remarkable subsets}
 

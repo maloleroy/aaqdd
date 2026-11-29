@@ -38,8 +38,8 @@ $$
 Fix $(A,B)=w(D)$ and $C=f(A,B)$. Redirect each occurrence of an edge to either
 selected node to the same new node $C$, preserving its weight and multiplicity.
 At the replacement level both original vectors are contained in $\mathcal E(C)$.
-All other rows are identical. At each parent, multiplication by an edge box and
-addition of the resulting boxes are monotone for inclusion. Induction over the
+All other rows are identical. At each parent, multiplication by an edge interval and
+addition of the resulting intervals are monotone for inclusion. Induction over the
 ancestors gives $D\le (f|w)(D)$. This also proves soundness of any finite sequence
 of such replacements by transitivity. The choice function is evaluated once per
 merge. See \texttt{redirect\_sound} in \texttt{Aaqdd/GraphReduction.lean}.
