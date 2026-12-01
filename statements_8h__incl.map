@@ -1,60 +1,60 @@
 <map id="include/qasm/statements.h" name="include/qasm/statements.h">
-<area shape="rect" id="Node000001" title="Parsing statements from QASM strings." alt="" coords="221,5,420,31"/>
-<area shape="rect" id="Node000002" title=" " alt="" coords="183,225,242,251"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="311,33,267,82,243,116,224,153,217,183,215,212,209,212,212,182,220,151,239,113,263,79,307,29"/>
-<area shape="rect" id="Node000003" title=" " alt="" coords="307,445,369,471"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="286,33,243,52,198,79,178,97,163,117,152,139,149,164,149,312,153,338,163,360,180,380,200,397,248,424,294,442,292,447,245,429,197,402,176,384,159,363,147,339,143,313,143,163,147,137,158,114,175,93,195,75,240,47,284,28"/>
-<area shape="rect" id="Node000004" title=" " alt="" coords="898,519,975,544"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="420,17,591,25,688,33,782,46,868,65,939,89,966,105,987,122,1000,141,1005,163,1005,386,1000,421,988,455,956,509,952,506,983,453,995,420,999,386,999,164,995,143,983,125,963,109,937,94,867,70,782,52,687,39,591,30,420,23"/>
-<area shape="rect" id="Node000005" href="$read_8h.html" title="Read a QASM file and extract the statements." alt="" coords="5,152,108,177"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="251,33,189,51,158,64,129,81,97,110,73,142,68,139,93,107,126,77,155,60,187,46,249,28"/>
-<area shape="rect" id="Node000007" href="$error_8h.html" title="Internal errors of the QASM parser." alt="" coords="597,79,701,104"/>
-<area shape="poly" id="edge8_Node000001_Node000007" title=" " alt="" coords="374,28,584,73,583,79,373,33"/>
-<area shape="rect" id="Node000009" href="$context_8h.html" title="Interface between the QASM interpreter and diagrams." alt="" coords="383,79,506,104"/>
-<area shape="poly" id="edge10_Node000001_Node000009" title=" " alt="" coords="342,28,414,69,411,74,339,33"/>
-<area shape="poly" id="edge5_Node000005_Node000002" title=" " alt="" coords="83,175,176,217,174,222,81,180"/>
-<area shape="poly" id="edge6_Node000005_Node000003" title=" " alt="" coords="48,179,28,211,23,231,25,250,42,298,61,334,88,364,129,395,169,417,212,433,293,450,292,455,211,438,167,422,126,400,85,368,57,337,37,300,19,251,18,230,23,209,44,176"/>
-<area shape="rect" id="Node000006" title=" " alt="" coords="35,225,108,251"/>
-<area shape="poly" id="edge7_Node000005_Node000006" title=" " alt="" coords="62,177,69,211,64,212,56,178"/>
-<area shape="rect" id="Node000008" title=" " alt="" coords="803,225,889,251"/>
-<area shape="poly" id="edge9_Node000007_Node000008" title=" " alt="" coords="666,102,820,215,817,219,663,106"/>
-<area shape="rect" id="Node000010" href="$gate_8h.html" title="Handling QASM gates." alt="" coords="393,152,496,177"/>
-<area shape="poly" id="edge11_Node000009_Node000010" title=" " alt="" coords="447,104,447,138,442,138,442,104"/>
-<area shape="rect" id="Node000011" title=" " alt="" coords="434,225,509,251"/>
-<area shape="poly" id="edge35_Node000009_Node000011" title=" " alt="" coords="465,102,490,122,510,151,513,168,510,186,493,216,489,213,505,184,508,168,505,153,486,126,462,106"/>
-<area shape="rect" id="Node000012" href="$variables_8h.html" title="Handling QASM variables." alt="" coords="235,152,369,177"/>
-<area shape="poly" id="edge15_Node000009_Node000012" title=" " alt="" coords="423,106,339,148,336,143,421,102"/>
-<area shape="rect" id="Node000014" href="$diagram_8h.html" title="Abstract&#45;interpreted additive diagrams." alt="" coords="610,152,698,177"/>
-<area shape="poly" id="edge19_Node000009_Node000014" title=" " alt="" coords="479,101,608,145,606,150,477,107"/>
-<area shape="poly" id="edge12_Node000010_Node000002" title=" " alt="" coords="408,180,256,226,255,221,407,175"/>
-<area shape="poly" id="edge14_Node000010_Node000003" title=" " alt="" coords="443,178,424,226,349,433,344,431,420,224,438,176"/>
-<area shape="poly" id="edge13_Node000010_Node000011" title=" " alt="" coords="452,177,465,212,460,214,447,179"/>
-<area shape="poly" id="edge16_Node000012_Node000002" title=" " alt="" coords="289,179,240,219,236,214,286,175"/>
-<area shape="poly" id="edge18_Node000012_Node000003" title=" " alt="" coords="305,177,307,250,321,351,336,431,330,432,316,352,302,251,299,178"/>
-<area shape="rect" id="Node000013" title=" " alt="" coords="317,225,359,251"/>
-<area shape="poly" id="edge17_Node000012_Node000013" title=" " alt="" coords="310,176,328,212,324,214,306,179"/>
-<area shape="poly" id="edge20_Node000014_Node000003" title=" " alt="" coords="651,179,633,213,605,252,545,312,480,365,370,440,367,436,477,361,542,308,601,249,628,211,646,177"/>
-<area shape="poly" id="edge22_Node000014_Node000008" title=" " alt="" coords="686,175,803,218,801,223,684,180"/>
-<area shape="rect" id="Node000015" title=" " alt="" coords="533,225,591,251"/>
-<area shape="poly" id="edge21_Node000014_Node000015" title=" " alt="" coords="641,179,589,219,586,215,638,175"/>
-<area shape="rect" id="Node000016" href="$absi_8h.html" title="This file includes the necessary headers for working with ABStract Interpretation." alt="" coords="717,225,778,251"/>
-<area shape="poly" id="edge23_Node000014_Node000016" title=" " alt="" coords="671,175,723,215,720,219,667,179"/>
-<area shape="rect" id="Node000019" href="$amplitude_8h_source.html" title=" " alt="" coords="667,372,767,397"/>
-<area shape="poly" id="edge34_Node000014_Node000019" title=" " alt="" coords="660,177,712,358,707,359,655,178"/>
-<area shape="rect" id="Node000017" href="$polar_8h_source.html" title=" " alt="" coords="717,299,815,324"/>
-<area shape="poly" id="edge24_Node000016_Node000017" title=" " alt="" coords="753,250,762,285,757,286,748,252"/>
-<area shape="rect" id="Node000022" href="$cartesian_8h_source.html" title=" " alt="" coords="839,299,965,324"/>
-<area shape="poly" id="edge31_Node000016_Node000022" title=" " alt="" coords="773,248,865,290,863,295,771,253"/>
-<area shape="rect" id="Node000018" title=" " alt="" coords="791,372,859,397"/>
-<area shape="poly" id="edge25_Node000017_Node000018" title=" " alt="" coords="778,323,809,360,805,363,774,326"/>
-<area shape="poly" id="edge26_Node000017_Node000019" title=" " alt="" coords="760,326,735,362,730,359,756,323"/>
-<area shape="poly" id="edge27_Node000019_Node000003" title=" " alt="" coords="667,398,383,451,382,446,666,393"/>
-<area shape="rect" id="Node000020" title=" " alt="" coords="677,445,756,471"/>
-<area shape="poly" id="edge28_Node000019_Node000020" title=" " alt="" coords="719,398,719,432,714,432,714,398"/>
-<area shape="rect" id="Node000021" href="$powarray_8h_source.html" title=" " alt="" coords="826,445,919,471"/>
-<area shape="poly" id="edge29_Node000019_Node000021" title=" " alt="" coords="743,395,836,437,834,442,741,400"/>
-<area shape="poly" id="edge30_Node000021_Node000004" title=" " alt="" coords="885,469,919,507,915,510,881,473"/>
-<area shape="poly" id="edge32_Node000022_Node000019" title=" " alt="" coords="873,327,760,369,759,365,871,322"/>
-<area shape="rect" id="Node000023" title=" " alt="" coords="883,372,937,397"/>
-<area shape="poly" id="edge33_Node000022_Node000023" title=" " alt="" coords="906,324,910,358,905,359,901,325"/>
+<area shape="rect" id="Node000001" title="Parsing statements from QASM strings." alt="" coords="219,5,417,33"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="182,232,240,260"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="304,36,264,86,241,120,223,158,216,188,213,217,208,216,210,187,218,156,237,118,260,83,306,31"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="305,459,368,487"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="278,35,239,56,195,84,176,102,161,122,151,145,147,169,147,323,151,349,162,371,178,391,198,409,245,437,293,458,288,459,242,442,195,413,174,395,157,374,146,350,142,323,142,169,146,143,156,120,172,99,192,80,236,51,282,32"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="894,535,971,563"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="417,19,588,28,684,37,779,51,865,70,935,95,962,110,983,128,996,147,1000,169,1000,399,996,434,984,468,953,524,950,520,979,466,991,433,995,399,995,169,991,149,979,131,959,115,933,100,863,75,778,56,684,42,588,33,418,24"/>
+<area shape="rect" id="Node000005" href="$read_8h.html" title="Read a QASM file and extract the statements." alt="" coords="5,157,108,184"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="239,36,183,54,127,83,96,113,73,145,68,142,92,109,124,79,181,49,243,32"/>
+<area shape="rect" id="Node000007" href="$error_8h.html" title="Internal errors of the QASM parser." alt="" coords="593,81,696,109"/>
+<area shape="poly" id="edge8_Node000001_Node000007" title=" " alt="" coords="376,31,580,77,576,80,377,36"/>
+<area shape="rect" id="Node000009" href="$context_8h.html" title="Interface between the QASM interpreter and diagrams." alt="" coords="379,81,502,109"/>
+<area shape="poly" id="edge10_Node000001_Node000009" title=" " alt="" coords="339,31,408,72,403,74,340,36"/>
+<area shape="poly" id="edge5_Node000005_Node000002" title=" " alt="" coords="84,182,172,224,168,227,85,187"/>
+<area shape="poly" id="edge6_Node000005_Node000003" title=" " alt="" coords="45,187,29,220,24,239,26,259,42,309,61,345,87,377,127,409,167,432,210,448,293,467,287,468,208,453,165,437,124,414,84,380,57,348,38,311,21,261,19,239,24,218,47,182"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="35,232,107,260"/>
+<area shape="poly" id="edge7_Node000005_Node000006" title=" " alt="" coords="59,182,68,217,63,217,59,188"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="800,232,886,260"/>
+<area shape="poly" id="edge9_Node000007_Node000008" title=" " alt="" coords="662,106,817,223,811,223,661,112"/>
+<area shape="rect" id="Node000010" href="$gate_8h.html" title="Handling QASM gates." alt="" coords="389,157,492,184"/>
+<area shape="poly" id="edge11_Node000009_Node000010" title=" " alt="" coords="442,107,443,142,438,140,439,112"/>
+<area shape="rect" id="Node000011" title=" " alt="" coords="433,232,507,260"/>
+<area shape="poly" id="edge35_Node000009_Node000011" title=" " alt="" coords="461,107,486,128,506,156,509,173,507,190,492,222,488,218,502,189,504,173,501,158,483,131,461,112"/>
+<area shape="rect" id="Node000012" href="$variables_8h.html" title="Handling QASM variables." alt="" coords="232,157,366,184"/>
+<area shape="poly" id="edge15_Node000009_Node000012" title=" " alt="" coords="413,111,339,151,336,147,417,107"/>
+<area shape="rect" id="Node000014" href="$diagram_8h.html" title="Abstract&#45;interpreted additive diagrams." alt="" coords="609,157,696,184"/>
+<area shape="poly" id="edge19_Node000009_Node000014" title=" " alt="" coords="478,107,603,150,598,152,479,112"/>
+<area shape="poly" id="edge12_Node000010_Node000002" title=" " alt="" coords="398,187,256,233,254,228,401,183"/>
+<area shape="poly" id="edge14_Node000010_Node000003" title=" " alt="" coords="439,184,348,446,344,444,434,186"/>
+<area shape="poly" id="edge13_Node000010_Node000011" title=" " alt="" coords="447,182,462,218,456,217,445,187"/>
+<area shape="poly" id="edge16_Node000012_Node000002" title=" " alt="" coords="282,187,240,224,236,220,285,183"/>
+<area shape="poly" id="edge18_Node000012_Node000003" title=" " alt="" coords="301,182,307,260,321,361,334,445,329,443,315,362,302,260,298,187"/>
+<area shape="rect" id="Node000013" title=" " alt="" coords="316,232,357,260"/>
+<area shape="poly" id="edge17_Node000012_Node000013" title=" " alt="" coords="306,182,326,219,320,218,305,188"/>
+<area shape="poly" id="edge20_Node000014_Node000003" title=" " alt="" coords="649,183,631,222,604,262,545,322,482,375,372,453,370,448,479,371,542,318,600,258,627,219,645,187"/>
+<area shape="poly" id="edge22_Node000014_Node000008" title=" " alt="" coords="687,182,798,226,792,227,687,188"/>
+<area shape="rect" id="Node000015" title=" " alt="" coords="531,232,590,260"/>
+<area shape="poly" id="edge21_Node000014_Node000015" title=" " alt="" coords="638,183,590,225,587,220,634,186"/>
+<area shape="rect" id="Node000016" href="$absi_8h.html" title="This file includes the necessary headers for working with ABStract Interpretation." alt="" coords="716,232,776,260"/>
+<area shape="poly" id="edge23_Node000014_Node000016" title=" " alt="" coords="670,182,720,223,715,223,669,188"/>
+<area shape="rect" id="Node000019" href="$amplitude_8h_source.html" title=" " alt="" coords="664,384,764,411"/>
+<area shape="poly" id="edge34_Node000014_Node000019" title=" " alt="" coords="658,182,709,369,704,368,654,187"/>
+<area shape="rect" id="Node000017" href="$polar_8h_source.html" title=" " alt="" coords="715,308,811,336"/>
+<area shape="poly" id="edge24_Node000016_Node000017" title=" " alt="" coords="750,258,759,294,754,292,748,263"/>
+<area shape="rect" id="Node000022" href="$cartesian_8h_source.html" title=" " alt="" coords="836,308,960,336"/>
+<area shape="poly" id="edge31_Node000016_Node000022" title=" " alt="" coords="773,258,860,301,855,301,773,263"/>
+<area shape="rect" id="Node000018" title=" " alt="" coords="788,384,856,411"/>
+<area shape="poly" id="edge25_Node000017_Node000018" title=" " alt="" coords="775,334,805,372,799,371,773,339"/>
+<area shape="poly" id="edge26_Node000017_Node000019" title=" " alt="" coords="757,335,733,373,729,369,752,338"/>
+<area shape="poly" id="edge27_Node000019_Node000003" title=" " alt="" coords="661,409,384,465,383,460,666,408"/>
+<area shape="rect" id="Node000020" title=" " alt="" coords="675,459,752,487"/>
+<area shape="poly" id="edge28_Node000019_Node000020" title=" " alt="" coords="716,410,716,445,712,442,712,414"/>
+<area shape="rect" id="Node000021" href="$powarray_8h_source.html" title=" " alt="" coords="822,459,915,487"/>
+<area shape="poly" id="edge29_Node000019_Node000021" title=" " alt="" coords="742,409,830,453,825,452,741,415"/>
+<area shape="poly" id="edge30_Node000021_Node000004" title=" " alt="" coords="881,485,914,524,909,522,879,490"/>
+<area shape="poly" id="edge32_Node000022_Node000019" title=" " alt="" coords="867,335,761,380,760,375,862,337"/>
+<area shape="rect" id="Node000023" title=" " alt="" coords="880,384,934,411"/>
+<area shape="poly" id="edge33_Node000022_Node000023" title=" " alt="" coords="901,334,906,370,901,367,898,338"/>
 </map>

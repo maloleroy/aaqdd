@@ -24,8 +24,8 @@
 */
 var NAVTREE =
 [
-  [ "Coto", "index.html", [
-    [ "Coto - Abstract Additive Quantum Decision Diagrams", "index.html", "index" ],
+  [ "aaqdd", "index.html", [
+    [ "aaqdd · Abstract additive quantum decision diagrams", "index.html", "index" ],
     [ "Namespaces", "namespaces.html", [
       [ "Namespace List", "namespaces.html", "namespaces_dup" ],
       [ "Namespace Members", "namespacemembers.html", [
@@ -54,8 +54,10 @@ var NAVTREE =
 
 var NAVTREEINDEX =
 [
-"absi_8h.html"
+"absi_8h.html",
+"context_8h.html"
 ];
 
-var SYNCONMSG = 'click to disable panel synchronisation';
-var SYNCOFFMSG = 'click to enable panel synchronisation';
+var SYNCONMSG = 'click to disable panel synchronization';
+var SYNCOFFMSG = 'click to enable panel synchronization';
+var LISTOFALLMEMBERS = 'List of all members';

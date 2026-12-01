@@ -10,19 +10,27 @@ var annotated_dup =
       [ "Branch", "structdiagram_1_1Branch.html", "structdiagram_1_1Branch" ],
       [ "Diagram", "classdiagram_1_1Diagram.html", "classdiagram_1_1Diagram" ]
     ] ],
+    [ "gateappliers", null, [
+      [ "Diagram", "classgateappliers_1_1Diagram.html", "classgateappliers_1_1Diagram" ]
+    ] ],
     [ "polar", null, [
+      [ "PositiveInterval", "classpolar_1_1PositiveInterval.html", null ],
       [ "AngleInterval", "classpolar_1_1AngleInterval.html", "classpolar_1_1AngleInterval" ],
-      [ "Interval", "classpolar_1_1Interval.html", "classpolar_1_1Interval" ],
-      [ "PositiveInterval", "classpolar_1_1PositiveInterval.html", null ]
+      [ "Interval", "classpolar_1_1Interval.html", "classpolar_1_1Interval" ]
     ] ],
     [ "qasm", "namespaceqasm.html", [
       [ "Runtime", "classqasm_1_1Runtime.html", null ]
     ] ],
+    [ "reduction", "namespacereduction.html", [
+      [ "Diagram", "classreduction_1_1Diagram.html", "classreduction_1_1Diagram" ]
+    ] ],
     [ "selection", null, [
-      [ "Mergees", "structselection_1_1Mergees.html", null ]
+      [ "Mergees", "structselection_1_1Mergees.html", null ],
+      [ "Diagram", "classselection_1_1Diagram.html", "classselection_1_1Diagram" ]
     ] ],
     [ "FileError", "classFileError.html", null ],
     [ "Gate", "classGate.html", "classGate" ],
+    [ "Interval", "classInterval.html", "classInterval" ],
     [ "ParsingError", "classParsingError.html", null ],
     [ "PowMatrix", "classPowMatrix.html", "classPowMatrix" ],
     [ "QasmContext", "classQasmContext.html", null ],

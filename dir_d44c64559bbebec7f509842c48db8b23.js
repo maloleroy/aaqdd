@@ -5,7 +5,7 @@ var dir_d44c64559bbebec7f509842c48db8b23 =
     [ "absi.h", "absi_8h.html", null ],
     [ "amplitude.h", "amplitude_8h_source.html", null ],
     [ "diagram.h", "diagram_8h.html", "diagram_8h" ],
-    [ "gateappliers.h", "gateappliers_8h.html", null ],
+    [ "gateappliers.h", "gateappliers_8h.html", "gateappliers_8h" ],
     [ "powarray.h", "powarray_8h_source.html", null ],
     [ "powmatrix.h", "powmatrix_8h_source.html", null ],
     [ "qasm.h", "qasm_8h.html", "qasm_8h" ],

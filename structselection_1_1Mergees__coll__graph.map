@@ -1,9 +1,7 @@
 <map id="selection::Mergees" name="selection::Mergees">
-<area shape="rect" id="Node000001" title="Struct containing two Diagram pointers." alt="" coords="24,196,169,221"/>
-<area shape="rect" id="Node000002" href="$classdiagram_1_1Diagram.html" title="A general&#45;purpose abstract&#45;interpreted additive diagram." alt="" coords="27,93,167,119"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="99,133,99,196,94,196,94,133"/>
-<area shape="rect" id="Node000003" title=" " alt="" coords="5,5,65,31"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="54,41,90,91,86,94,50,44"/>
-<area shape="rect" id="Node000004" href="$classcartesian_1_1Interval.html" title="Represents an interval in the Cartesian coordinate system." alt="" coords="89,5,229,31"/>
-<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="145,43,108,94,103,91,141,40"/>
+<area shape="rect" id="Node000001" title="Struct containing two Diagram pointers." alt="" coords="5,229,150,257"/>
+<area shape="rect" id="Node000002" href="$classdiagram_1_1Diagram.html" title="A general&#45;purpose abstract&#45;interpreted additive diagram." alt="" coords="8,106,147,134"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="80,148,80,229,75,228,75,151"/>
+<area shape="rect" id="Node000003" href="$classcartesian_1_1Interval.html" title="Represents an interval in the Cartesian coordinate system." alt="" coords="8,5,147,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="78,46,80,106,75,105,77,51"/>
 </map>

@@ -1,9 +1,9 @@
 <map id="include/qasm/gate.h" name="include/qasm/gate.h">
-<area shape="rect" id="Node000001" title="Handling QASM gates." alt="" coords="48,5,203,31"/>
-<area shape="rect" id="Node000002" title=" " alt="" coords="5,79,64,104"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="112,33,62,72,59,68,109,29"/>
-<area shape="rect" id="Node000003" title=" " alt="" coords="88,79,163,104"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="128,31,128,65,123,65,123,31"/>
-<area shape="rect" id="Node000004" title=" " alt="" coords="187,79,250,104"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="142,29,194,68,191,72,139,33"/>
+<area shape="rect" id="Node000001" title="Handling QASM gates." alt="" coords="48,5,202,33"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,81,64,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="111,33,64,73,61,69,106,34"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="88,81,162,109"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="127,32,128,66,123,64,123,36"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="186,81,248,109"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="142,31,192,71,187,72,141,36"/>
 </map>

@@ -1,7 +1,5 @@
 <map id="diagram::Diagram" name="diagram::Diagram">
-<area shape="rect" id="Node000001" title="A general&#45;purpose abstract&#45;interpreted additive diagram." alt="" coords="27,93,167,119"/>
-<area shape="rect" id="Node000002" title=" " alt="" coords="5,5,65,31"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="54,41,90,91,86,94,50,44"/>
-<area shape="rect" id="Node000003" href="$classcartesian_1_1Interval.html" title="Represents an interval in the Cartesian coordinate system." alt="" coords="89,5,229,31"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="145,43,108,94,103,91,141,40"/>
+<area shape="rect" id="Node000001" title="A general&#45;purpose abstract&#45;interpreted additive diagram." alt="" coords="5,106,145,134"/>
+<area shape="rect" id="Node000002" href="$classcartesian_1_1Interval.html" title="Represents an interval in the Cartesian coordinate system." alt="" coords="5,5,145,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="77,47,78,106,72,105,73,50"/>
 </map>

@@ -1,19 +1,19 @@
 <map id="include/absi.h" name="include/absi.h">
-<area shape="rect" id="Node000001" title="This file includes the necessary headers for working with ABStract Interpretation." alt="" coords="239,5,351,31"/>
-<area shape="rect" id="Node000002" href="$diagram_8h.html" title="Abstract&#45;interpreted additive diagrams." alt="" coords="226,79,365,104"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="298,44,298,79,293,79,293,44"/>
-<area shape="rect" id="Node000003" href="$gateappliers_8h.html" title="Contains functions to apply quantum gates to a diagram." alt="" coords="17,152,184,177"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="252,111,133,154,132,149,251,106"/>
-<area shape="rect" id="Node000004" href="$context_8h.html" title="Interface between the QASM interpreter and diagrams." alt="" coords="208,152,383,177"/>
-<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="298,118,298,152,293,152,293,118"/>
-<area shape="rect" id="Node000008" href="$selection_8h.html" title="Contains functions and classes related to selection operations on mergees in diagrams." alt="" coords="519,152,663,177"/>
-<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="357,105,544,149,543,154,355,110"/>
-<area shape="rect" id="Node000005" href="$qasm_8h.html" title="General header for the QASM library." alt="" coords="5,225,127,251"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="246,184,104,228,102,223,244,179"/>
-<area shape="rect" id="Node000006" href="$execute_8h.html" title="Execution of QASM statements as strings." alt="" coords="151,225,327,251"/>
-<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="280,190,250,227,246,224,275,187"/>
-<area shape="rect" id="Node000007" href="$statements_8h.html" title="Parsing statements from QASM strings." alt="" coords="352,225,551,251"/>
-<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="334,181,427,223,425,228,332,185"/>
-<area shape="rect" id="Node000009" href="$reduction_8h.html" title="Reducing abstract&#45;interpreted additive diagrams." alt="" coords="575,225,722,251"/>
-<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="611,186,641,224,637,227,607,190"/>
+<area shape="rect" id="Node000001" title="This file includes the necessary headers for working with ABStract Interpretation." alt="" coords="238,5,349,33"/>
+<area shape="rect" id="Node000002" href="$diagram_8h.html" title="Abstract&#45;interpreted additive diagrams." alt="" coords="224,81,363,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="295,47,296,82,291,79,292,51"/>
+<area shape="rect" id="Node000003" href="$gateappliers_8h.html" title="Contains functions to apply quantum gates to a diagram." alt="" coords="18,157,183,184"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="243,116,136,159,133,154,247,113"/>
+<area shape="rect" id="Node000004" href="$context_8h.html" title="Interface between the QASM interpreter and diagrams." alt="" coords="207,157,380,184"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="295,122,296,158,291,155,292,127"/>
+<area shape="rect" id="Node000008" href="$selection_8h.html" title="Contains functions and classes related to selection operations on mergees in diagrams." alt="" coords="516,157,660,184"/>
+<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="361,110,538,155,533,157,361,116"/>
+<area shape="rect" id="Node000005" href="$qasm_8h.html" title="General header for the QASM library." alt="" coords="5,232,126,260"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="239,192,107,234,105,229,237,187"/>
+<area shape="rect" id="Node000006" href="$execute_8h.html" title="Execution of QASM statements as strings." alt="" coords="150,232,325,260"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="277,196,249,234,246,230,272,198"/>
+<area shape="rect" id="Node000007" href="$statements_8h.html" title="Parsing statements from QASM strings." alt="" coords="349,232,547,260"/>
+<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="336,189,423,232,418,232,334,194"/>
+<area shape="rect" id="Node000009" href="$reduction_8h.html" title="Reducing abstract&#45;interpreted additive diagrams." alt="" coords="572,232,717,260"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="608,194,637,233,632,231,606,199"/>
 </map>

@@ -1,5 +1,5 @@
 <map id="include/qasm/read.h" name="include/qasm/read.h">
-<area shape="rect" id="Node000001" title="Read a QASM file and extract the statements." alt="" coords="27,5,182,31"/>
-<area shape="rect" id="Node000002" href="$statements_8h.html" title="Parsing statements from QASM strings." alt="" coords="5,79,204,104"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="107,44,107,79,102,79,102,44"/>
+<area shape="rect" id="Node000001" title="Read a QASM file and extract the statements." alt="" coords="28,5,181,33"/>
+<area shape="rect" id="Node000002" href="$statements_8h.html" title="Parsing statements from QASM strings." alt="" coords="5,81,204,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="106,47,107,82,102,79,103,51"/>
 </map>

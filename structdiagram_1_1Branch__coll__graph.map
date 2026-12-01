@@ -1,10 +1,8 @@
 <map id="diagram::Branch" name="diagram::Branch">
-<area shape="rect" id="Node000001" title="A incoming branch (in diagrams, an arrow)" alt="" coords="9,181,139,207"/>
-<area shape="rect" id="Node000002" href="$classcartesian_1_1Interval.html" title="Represents an interval in the Cartesian coordinate system." alt="" coords="5,5,145,31"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="74,44,67,93,69,142,74,181,69,181,63,142,62,93,68,44"/>
-<area shape="rect" id="Node000003" href="$classdiagram_1_1Diagram.html" title="A general&#45;purpose abstract&#45;interpreted additive diagram." alt="" coords="91,93,231,119"/>
-<area shape="poly" id="edge4_Node000003_Node000002" title=" " alt="" coords="85,42,100,68,116,81,133,91,130,95,112,85,96,71,80,45"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="141,130,88,183,84,179,138,126"/>
-<area shape="rect" id="Node000004" title=" " alt="" coords="219,5,279,31"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="240,44,221,71,187,96,184,91,217,67,236,41"/>
+<area shape="rect" id="Node000001" title="A incoming branch (in diagrams, an arrow)." alt="" coords="11,207,139,234"/>
+<area shape="rect" id="Node000002" href="$classcartesian_1_1Interval.html" title="Represents an interval in the Cartesian coordinate system." alt="" coords="5,5,145,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="72,45,68,106,70,162,75,207,70,206,65,162,63,106,70,50"/>
+<area shape="rect" id="Node000003" href="$classdiagram_1_1Diagram.html" title="A general&#45;purpose abstract&#45;interpreted additive diagram." alt="" coords="93,106,233,134"/>
+<area shape="poly" id="edge3_Node000003_Node000002" title=" " alt="" coords="97,42,154,105,149,106,96,47"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="144,145,89,208,85,204,139,145"/>
 </map>

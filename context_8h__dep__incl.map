@@ -1,9 +1,9 @@
 <map id="include/qasm/context.h" name="include/qasm/context.h">
-<area shape="rect" id="Node000001" title="Interface between the QASM interpreter and diagrams." alt="" coords="152,5,327,31"/>
-<area shape="rect" id="Node000002" href="$qasm_8h.html" title="General header for the QASM library." alt="" coords="5,79,127,104"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="200,38,95,81,93,76,198,33"/>
-<area shape="rect" id="Node000003" href="$execute_8h.html" title="Execution of QASM statements as strings." alt="" coords="151,79,327,104"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="242,44,242,79,237,79,237,44"/>
-<area shape="rect" id="Node000004" href="$statements_8h.html" title="Parsing statements from QASM strings." alt="" coords="352,79,551,104"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="287,32,418,76,416,81,285,37"/>
+<area shape="rect" id="Node000001" title="Interface between the QASM interpreter and diagrams." alt="" coords="151,5,324,33"/>
+<area shape="rect" id="Node000002" href="$qasm_8h.html" title="General header for the QASM library." alt="" coords="5,81,126,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="194,41,97,83,95,78,191,38"/>
+<area shape="rect" id="Node000003" href="$execute_8h.html" title="Execution of QASM statements as strings." alt="" coords="150,81,325,109"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="239,47,240,82,235,79,236,51"/>
+<area shape="rect" id="Node000004" href="$statements_8h.html" title="Parsing statements from QASM strings." alt="" coords="349,81,547,109"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="290,36,413,80,408,81,289,41"/>
 </map>
