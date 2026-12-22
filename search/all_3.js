@@ -1,9 +1,9 @@
 var searchData=
 [
-  ['c_0',['Run a circuit in C++',['../index.html#autotoc_md1',1,'']]],
+  ['c_0',['C',['../index.html#autotoc_md2',1,'Measure a graph in C++'],['../index.html#autotoc_md1',1,'Run a circuit in C++']]],
   ['cached_5fenclosure_1',['cached_enclosure',['../classdiagram_1_1Diagram.html#a7ea8e5d8f552c12ec971ee16565ad4aa',1,'diagram::Diagram::cached_enclosure'],['../classgateappliers_1_1Diagram.html#a7ea8e5d8f552c12ec971ee16565ad4aa',1,'gateappliers::Diagram::cached_enclosure'],['../classreduction_1_1Diagram.html#a7ea8e5d8f552c12ec971ee16565ad4aa',1,'reduction::Diagram::cached_enclosure'],['../classselection_1_1Diagram.html#a7ea8e5d8f552c12ec971ee16565ad4aa',1,'selection::Diagram::cached_enclosure']]],
   ['cartesian_2',['cartesian',['../namespacecartesian.html',1,'']]],
-  ['check_20the_20graph_20proofs_20in_20lean_3',['Check the graph proofs in Lean',['../index.html#autotoc_md2',1,'']]],
+  ['check_20the_20graph_20proofs_20in_20lean_3',['Check the graph proofs in Lean',['../index.html#autotoc_md3',1,'']]],
   ['children_5fof_5fside_4',['children_of_side',['../classdiagram_1_1Diagram.html#a1bcdc2d23b7778b92eb7f0c32c3b06ca',1,'diagram::Diagram::children_of_side()'],['../classgateappliers_1_1Diagram.html#a1bcdc2d23b7778b92eb7f0c32c3b06ca',1,'gateappliers::Diagram::children_of_side()'],['../classreduction_1_1Diagram.html#a1bcdc2d23b7778b92eb7f0c32c3b06ca',1,'reduction::Diagram::children_of_side()'],['../classselection_1_1Diagram.html#a1bcdc2d23b7778b92eb7f0c32c3b06ca',1,'selection::Diagram::children_of_side()']]],
   ['circuit_20in_20c_5',['Run a circuit in C++',['../index.html#autotoc_md1',1,'']]],
   ['clone_6',['clone',['../classdiagram_1_1Diagram.html#a90581448813b65051d32222e10e5a5f7',1,'diagram::Diagram::clone()'],['../classgateappliers_1_1Diagram.html#a90581448813b65051d32222e10e5a5f7',1,'gateappliers::Diagram::clone()'],['../classreduction_1_1Diagram.html#a90581448813b65051d32222e10e5a5f7',1,'reduction::Diagram::clone()'],['../classselection_1_1Diagram.html#a90581448813b65051d32222e10e5a5f7',1,'selection::Diagram::clone()']]],

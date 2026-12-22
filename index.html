@@ -126,6 +126,9 @@ Run a circuit in C++</h1>
 <td class="markdownTableBodyNone"><span class="tt">@build</span>, <span class="tt">@list</span>, <span class="tt">@eval</span>, <span class="tt">@help</span>  </td><td class="markdownTableBodyNone">Build the initial diagram, list queued actions, evaluate, or show command help.  </td></tr>
 </table>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
+Measure a graph in C++</h1>
+<p>The measurement library accepts patterns such as <span class="tt">1?0</span> for a partial computational-basis outcome. It computes mass and probability bounds, projects or conditions the state, and bounds the Euclidean error between two graphs without expanding the state vector. Link the <span class="tt"><a class="el" href="namespacemeasurement.html">measurement</a></span> target and include <a href="include/measurement.h">measurement.h</a>.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
 Check the graph proofs in Lean</h1>
 <div class="fragment"><div class="line">lake build</div>
 <div class="line">test/replay.sh</div>
@@ -135,18 +138,20 @@ Check the graph proofs in Lean</h1>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><a href="Aaqdd/Graph.lean">Graph semantics</a> and <a href="Aaqdd/GraphTable.lean">state-vector encoding</a>  </td><td class="markdownTableBodyNone">Each basis word selects a side at every layer. The sum counts each weighted edge occurrence. Encoding a positive-height vector as a prefix trie recovers its coefficients exactly.  </td></tr>
 <tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a href="Aaqdd/GraphMeasurement.lean">Measurement</a>  </td><td class="markdownTableBodyNone">Pairwise contraction computes exact marginal masses including interference. A positive-mass projection can be normalized at the root. A Euclidean error bound yields probability bounds.  </td></tr>
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><a href="Aaqdd/GraphGates.lean">Exact gate and circuit correspondence</a>  </td><td class="markdownTableBodyNone">The recursive quadrant rewrite at a consecutive block agrees with mathlib's matrix-vector product, with identity on untouched qubits. This includes the specialized X, phase and nonterminal global-phase rewrites and composition in circuit order.  </td></tr>
-<tr class="markdownTableRowOdd">
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><a href="Aaqdd/GraphRouting.lean">SWAP routing</a>  </td><td class="markdownTableBodyNone">Applying a supplied adjacent-SWAP ladder, a local gate, and the reversed ladder gives the corresponding conjugated matrix. Reordering operands permutes both matrix indices.  </td></tr>
-<tr class="markdownTableRowEven">
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><a href="Aaqdd/AmplitudeDomain.lean">Amplitude domains</a> and <a href="Aaqdd/Polar.lean">polar arithmetic</a>  </td><td class="markdownTableBodyNone">Cartesian rectangles and closed polar sectors both satisfy the graph laws. Rectangle addition gives the exact pointwise sum. Sector multiplication gives the exact pointwise product, including across a phase wrap.  </td></tr>
-<tr class="markdownTableRowOdd">
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><a href="Aaqdd/GraphReduction.lean">Exact reductions</a> and <a href="Aaqdd/CoefficientTable.lean">coefficient tables</a>  </td><td class="markdownTableBodyNone">Dead-edge pruning and repacking into a shared suffix basis preserve each evaluated interval in either domain.  </td></tr>
-<tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><a href="Aaqdd/GraphReduction.lean">Widening reductions</a> and <a href="Aaqdd/GraphChain.lean">non-additive chaining</a>  </td><td class="markdownTableBodyNone">Replacing two nodes by a common enclosure widens each coordinate through arbitrary additive parents. The coefficient-wise merge aligns edge occurrences, and chaining yields one node per layer.  </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><a href="Aaqdd/GraphEnclosure.lean">Interval gates</a> and <a href="Aaqdd/GraphTable.lean">gates after widening</a>  </td><td class="markdownTableBodyNone">Successive rewrites enclose the ordered matrix product for every compatible assignment of edge amplitudes and gate entries. Re-encoding the componentwise enclosure as an amplitude trie extends the guarantee to every vector in that enclosure.  </td></tr>
+<td class="markdownTableBodyNone"><a href="Aaqdd/GraphReduction.lean">Widening reductions</a> and <a href="Aaqdd/GraphChain.lean">non-additive chaining</a>  </td><td class="markdownTableBodyNone">Replacing two nodes by a common enclosure widens each coordinate through arbitrary additive parents. The coefficient-wise merge aligns edge occurrences, and chaining yields one node per layer.  </td></tr>
 <tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a href="Aaqdd/GraphEnclosure.lean">Interval gates</a> and <a href="Aaqdd/GraphTable.lean">gates after widening</a>  </td><td class="markdownTableBodyNone">Successive rewrites enclose the ordered matrix product for every compatible assignment of edge amplitudes and gate entries. Re-encoding the componentwise enclosure as an amplitude trie extends the guarantee to every vector in that enclosure.  </td></tr>
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><a href="Aaqdd/GraphNorm.lean">Cartesian</a> and <a href="Aaqdd/GraphPolar.lean">polar</a> normalized-state bounds  </td><td class="markdownTableBodyNone">The unit square and unit disk each enclose every amplitude after a circuit of unitary matrices on a normalized state.  </td></tr>
 </table>
 <p>See the proof map and scope for the exact-arithmetic vs. C++ binary64 boundary, and research artifacts for the optional Lean product-chain executable and benchmarks. </p>

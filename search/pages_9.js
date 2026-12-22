@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['the_20graph_20proofs_20in_20lean_0',['Check the graph proofs in Lean',['../index.html#autotoc_md2',1,'']]]
+  ['run_20a_20circuit_20in_20c_0',['Run a circuit in C++',['../index.html#autotoc_md1',1,'']]]
 ];

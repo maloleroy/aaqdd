@@ -1,11 +1,12 @@
 var searchData=
 [
   ['a_20circuit_20in_20c_0',['Run a circuit in C++',['../index.html#autotoc_md1',1,'']]],
-  ['aaqdd_20·_20abstract_20additive_20quantum_20decision_20diagrams_1',['aaqdd · Abstract additive quantum decision diagrams',['../index.html',1,'']]],
-  ['absi_2eh_2',['absi.h',['../absi_8h.html',1,'']]],
-  ['abstract_20additive_20quantum_20decision_20diagrams_3',['aaqdd · Abstract additive quantum decision diagrams',['../index.html',1,'']]],
-  ['additive_20quantum_20decision_20diagrams_4',['aaqdd · Abstract additive quantum decision diagrams',['../index.html',1,'']]],
-  ['ampl_5',['ampl',['../namespaceampl.html',1,'']]],
-  ['amplitude_6',['Amplitude',['../namespaceampl.html#ad48e9b6b4577c5936f3459f599550b01',1,'ampl']]],
-  ['angleinterval_7',['AngleInterval',['../classpolar_1_1AngleInterval.html',1,'polar']]]
+  ['a_20graph_20in_20c_1',['Measure a graph in C++',['../index.html#autotoc_md2',1,'']]],
+  ['aaqdd_20·_20abstract_20additive_20quantum_20decision_20diagrams_2',['aaqdd · Abstract additive quantum decision diagrams',['../index.html',1,'']]],
+  ['absi_2eh_3',['absi.h',['../absi_8h.html',1,'']]],
+  ['abstract_20additive_20quantum_20decision_20diagrams_4',['aaqdd · Abstract additive quantum decision diagrams',['../index.html',1,'']]],
+  ['additive_20quantum_20decision_20diagrams_5',['aaqdd · Abstract additive quantum decision diagrams',['../index.html',1,'']]],
+  ['ampl_6',['ampl',['../namespaceampl.html',1,'']]],
+  ['amplitude_7',['Amplitude',['../namespaceampl.html#ad48e9b6b4577c5936f3459f599550b01',1,'ampl']]],
+  ['angleinterval_8',['AngleInterval',['../classpolar_1_1AngleInterval.html',1,'polar']]]
 ];

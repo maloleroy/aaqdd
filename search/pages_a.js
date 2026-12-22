@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['·_20abstract_20additive_20quantum_20decision_20diagrams_0',['aaqdd · Abstract additive quantum decision diagrams',['../index.html',1,'']]]
+  ['the_20graph_20proofs_20in_20lean_0',['Check the graph proofs in Lean',['../index.html#autotoc_md3',1,'']]]
 ];

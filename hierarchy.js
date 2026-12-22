@@ -1,6 +1,7 @@
 var hierarchy =
 [
     [ "polar::AngleInterval", "classpolar_1_1AngleInterval.html", null ],
+    [ "measurement::Bounds", "structmeasurement_1_1Bounds.html", null ],
     [ "diagram::Branch", "structdiagram_1_1Branch.html", null ],
     [ "diagram::Diagram", "classdiagram_1_1Diagram.html", null ],
     [ "gateappliers::Diagram", "classgateappliers_1_1Diagram.html", null ],
@@ -25,6 +26,7 @@ var hierarchy =
         [ "VersionError", "classVersionError.html", null ]
       ] ]
     ] ],
+    [ "measurement::Selection", "structmeasurement_1_1Selection.html", null ],
     [ "Statement", "classStatement.html", null ],
     [ "StatementString", "structStatementString.html", null ],
     [ "Var&lt; T &gt;", "structVar.html", null ],
