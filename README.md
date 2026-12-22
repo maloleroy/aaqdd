@@ -2,6 +2,8 @@
 
 AAQDDs represent quantum state vectors as layered graphs with complex amplitudes on their edges. Outgoing edges on the same side add, and multiple parents can share a child. The C++ OpenQASM interpreter runs circuits on these graphs. Lean checks the mathematical correspondence between the graph algorithms and matrix evolution. [Theory notes](doc/main.pdf)
 
+[Global compression](doc/COMPRESSION.md) studies minimum size under an amplitude error bound and minimum error under per-layer node caps. It includes a small-instance solver for finite coefficient palettes and width bounds for unrestricted additive graphs.
+
 ## Run a circuit in C++
 
 ```sh
