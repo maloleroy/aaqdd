@@ -229,5 +229,67 @@ theorem forceMerge_distance [DecidableEq J] (ctx : Prefix Box p R I) (row : Rows
       ‖z-y‖^2 ≤ ((ctx.budget (rowBudget row (pairBudget d a b)) r).radiusSq : ℝ) :=
   Box.distance_of_le_add ((Box.movement_le _).mp (forceMerge_error ctx row d a b w r)) hz
 
+/-- Use the same all-ones tail as the uniform merge but choose the box on
+each side independently. -/
+def sideMerge (row : Rows Box J K) (d : DAG Box n K) (a b : J) : DAG Box (n+1) Unit :=
+  .layer (fun _ q => [((total d.radiusBox (row a q)).hull (total d.radiusBox (row b q)), ())])
+    (ones n)
+
+/-- After redirection and at every root word, the per-side merge is sound
+and at least as precise as the uniform merge. -/
+theorem sideMerge_bounds [DecidableEq J] (ctx : Prefix Box p R I) (parents : Rows Box I J)
+    (row : Rows Box J K) (d : DAG Box n K) (a b : J) (w : Word ((n+2)+p)) (r : R) :
+    let old := DAG.layer row d
+    let mid := parallel old (sideMerge row d a b)
+    let large := parallel old (uniform n ((old.radiusBox a).hull (old.radiusBox b)))
+    let lift e := (ctx.plug (redirect parents (mergeIndex a b) e)).box w r
+    (ctx.plug (.layer parents old)).box w r ≤ lift mid ∧ lift mid ≤ lift large := by
+  intro old mid large lift
+  have localBox (q : Bool) (x : Word n) :
+      (sideMerge row d a b).box (q,x) () =
+        (total d.radiusBox (row a q)).hull (total d.radiusBox (row b q)) := by
+    change Box.add (Box.mul _ ((ones n).box x ())) Box.zero = _
+    rw [ones_box, Box.add_zero]
+    exact Box.mul_one _
+  have small (q : Bool) (x : Word n) (j : J) :
+      old.box (q,x) j ≤ total d.radiusBox (row j q) := by
+    let same := DAG.layer (fun i (_ : Bool) => row i q) d
+    have h := same.radiusBox_sound (q,x) j
+    change old.box (q,x) j ≤ AmplitudeDomain.hull (total d.radiusBox (row j q))
+      (total d.radiusBox (row j q)) at h
+    rw [AmplitudeDomain.hull_self] at h
+    exact h
+  have big (q : Bool) (j : J) : total d.radiusBox (row j q) ≤ old.radiusBox j := by
+    cases q
+    · exact Box.le_hull_left ..
+    · exact Box.le_hull_right ..
+  constructor
+  · apply redirect_sound
+    intro ⟨q,x⟩ j
+    unfold mid
+    rw [parallel_box]
+    unfold mergeIndex
+    split
+    next h =>
+      simp only [Sum.elim_inr, localBox]
+      apply Box.trans (small q x j)
+      rcases h with rfl | rfl
+      · exact Box.le_hull_left ..
+      · exact Box.le_hull_right ..
+    next => exact Box.refl _
+  · apply ctx.monotone
+    let above := Prefix.layer
+      (fun i q => (parents i q).map fun (w,j) => (w,mergeIndex a b j)) .hole
+    apply above.monotone mid large
+    intro ⟨q,x⟩ j
+    unfold mid large
+    rw [parallel_box, parallel_box]
+    rcases j with j | u
+    · exact Box.refl _
+    · cases u
+      simp only [Sum.elim_inr, localBox, uniform_box]
+      exact Box.hull_le (Box.trans (big q a) (Box.le_hull_left _ (old.radiusBox b)))
+        (Box.trans (big q b) (Box.le_hull_right (old.radiusBox a) _))
+
 end Graph
 end Aaqdd

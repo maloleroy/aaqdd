@@ -65,6 +65,10 @@ import Aaqdd
 #guard_msgs in
 #print axioms Aaqdd.Graph.forceMerge_distance
 
+/-- info: 'Aaqdd.Graph.sideMerge_bounds' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Aaqdd.Graph.sideMerge_bounds
+
 /-- info: 'Aaqdd.Box.movement_criterion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms Aaqdd.Box.movement_criterion
