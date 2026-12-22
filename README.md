@@ -35,7 +35,6 @@ cx q[0],q[1];
 ## Check the graph proofs in Lean
 
 ```sh
-lake exe cache get Mathlib.Analysis.Complex.Basic Mathlib.Analysis.SpecialFunctions.Complex.Arg Mathlib.Data.Matrix.Mul Mathlib.LinearAlgebra.Matrix.ConjTranspose Mathlib.Tactic.Linarith Mathlib.Tactic.NormNum
 lake build
 test/replay.sh
 ```
@@ -51,4 +50,4 @@ test/replay.sh
 | [Interval gates](Aaqdd/GraphEnclosure.lean) and [gates after widening](Aaqdd/GraphTable.lean) | Successive rewrites enclose the ordered matrix product for every compatible assignment of edge amplitudes and gate entries. Re-encoding the componentwise enclosure as an amplitude trie extends the guarantee to every vector in that enclosure. |
 | [Cartesian](Aaqdd/GraphNorm.lean) and [polar](Aaqdd/GraphPolar.lean) normalized-state bounds | The unit square and unit disk each enclose every amplitude after a circuit of unitary matrices on a normalized state. |
 
-The proofs use exact complex amplitudes, rational Cartesian endpoints, and real polar radii and angles. For two nonzero polar operands the graph sum uses a disk, which can widen a cancellation. The C++ OpenQASM simulator uses Cartesian binary64 arithmetic and reports nominal values. Machine rounding, pointer operations, and the operand-to-ladder planner are outside the theorem statements. The earlier Lean product-chain executable remains available as an optional research artifact. [Proof map and scope](doc/FORMALIZATION.md) · [Research artifacts](paper/README.md)
+See the [proof map and scope](doc/FORMALIZATION.md) for the exact-arithmetic vs. C++ binary64 boundary, and [research artifacts](paper/README.md) for the optional Lean product-chain executable and benchmarks.
