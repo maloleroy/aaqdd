@@ -264,6 +264,19 @@ def residual_enclosure(target: Table, nominal: Table) -> Solution:
     return Solution(graph, error)
 
 
+def _minor_bound(rows: Dictionary, cols: tuple[int, ...]) -> Fraction:
+    """Lower bound on distance to column dependence in the max-entry norm."""
+    size = len(cols)
+    _, indices = _rref(tuple(tuple(row[j] for row in rows) for j in cols))
+    augmented = tuple(
+        tuple(rows[i][j] for j in cols) + tuple(ONE if k == j else ZERO for j in range(size))
+        for k, i in enumerate(indices)
+    )
+    reduced, _ = _rref(augmented)
+    norm = max(sum(abs(z.lo) + abs(z.imag_lo) for z in row[size:]) for row in reduced)
+    return Fraction(1, size * norm)
+
+
 def cut_lower_bound(target: Table, caps: Shape) -> Fraction:
     """A rational lower bound on E via one nonsingular minor at each violated cut."""
     n = _qubits(target)
@@ -279,17 +292,44 @@ def cut_lower_bound(target: Table, caps: Shape) -> Fraction:
         _, cols = _rref(rows)
         if size > len(cols):
             continue
-        cols = cols[:size]
-        _, indices = _rref(tuple(tuple(row[j] for row in rows) for j in cols))
-        augmented = tuple(
-            tuple(rows[i][j] for j in cols) + tuple(ONE if k == j else ZERO for j in range(size))
-            for k, i in enumerate(indices)
-        )
-        reduced, _ = _rref(augmented)
-        norm = max(sum(abs(z.lo) + abs(z.imag_lo) for z in row[size:]) for row in reduced)
-        bound = max(bound, Fraction(1, size * norm))
+        bound = max(bound, _minor_bound(rows, cols[:size]))
     # Edge midpoints stay 2^-n of each output span away from either endpoint.
     return bound * Fraction(1 << n, (1 << n) - 1)
+
+
+def _check_epsilon(epsilon: Rational) -> None:
+    if not isinstance(epsilon, int | Fraction) or epsilon < 0:
+        raise ValueError("epsilon must be a nonnegative integer or Fraction")
+
+
+def resource_lower_bounds(target: Table, epsilon: Rational) -> tuple[Shape, int]:
+    """Necessary widths and total edges for any sound graph with E <= epsilon."""
+    n = _qubits(target)
+    _require_points(target)
+    _check_epsilon(epsilon)
+    distance = epsilon * Fraction((1 << n) - 1, 1 << n)
+
+    def required(rows: Dictionary) -> int:
+        _, cols = _rref(rows)
+        if distance == 0:
+            return len(cols)
+        for k in range(len(cols), 1, -1):
+            if distance < _minor_bound(rows, cols[:k]):
+                return k
+        # A nonzero amplitude needs a path even at arbitrarily high tolerance.
+        return int(bool(cols))
+
+    shape = [1]
+    edges = 0
+    for depth in range(n):
+        length = 1 << (n - depth)
+        rows = tuple(target[i : i + length] for i in range(0, len(target), length))
+        if depth:
+            shape.append(required(rows))
+        half = length // 2
+        edges += required(tuple(row[:half] for row in rows))
+        edges += required(tuple(row[half:] for row in rows))
+    return tuple(shape), edges
 
 
 def _fits(shape: Shape, caps: Shape) -> bool:
@@ -447,8 +487,7 @@ def minimum_size(
 ) -> Solution | None:
     """Minimize a structural cost at bounded E. Default cost counts edges."""
     _check_cost(node_cost, edge_cost)
-    if not isinstance(epsilon, int | Fraction) or epsilon < 0:
-        raise ValueError("epsilon must be a nonnegative integer or Fraction")
+    _check_epsilon(epsilon)
     return min(
         (s for s in front if s.error_squared <= epsilon**2),
         key=lambda s: (_cost(s, node_cost, edge_cost), s.error_squared, s.shape),

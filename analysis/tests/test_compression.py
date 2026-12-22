@@ -22,6 +22,7 @@ from compression import (
     minimum_size,
     point,
     residual_enclosure,
+    resource_lower_bounds,
     sparsify,
 )
 
@@ -103,6 +104,9 @@ class GlobalCompressionTest(unittest.TestCase):
     def test_unrestricted_bounds(self):
         target = (ONE, ZERO, ZERO, ONE)
         self.assertEqual(cut_lower_bound(target, (1, 1)), Fraction(2, 3))
+        self.assertEqual(resource_lower_bounds(target, Fraction(3, 5)), ((1, 2), 4))
+        self.assertEqual(resource_lower_bounds(target, Fraction(2, 3)), ((1, 1), 4))
+        self.assertEqual(resource_lower_bounds((ZERO,) * 8, 1), ((1, 0, 0), 0))
         baseline = residual_enclosure(target, (ZERO,) * 4)
         self.assertEqual(metrics(baseline), ((1, 1), 4, 1))
         self.assert_replay(target, baseline)
@@ -159,6 +163,9 @@ class GlobalCompressionTest(unittest.TestCase):
     def test_additive_fanout(self):
         target = tuple(map(point, (0, 0, 1, 1, 0, 1, 1, 0)))
         self.assertEqual(metrics(exact_widths(target)), ((1, 2, 2), 9, 0))
+        self.assertEqual(resource_lower_bounds(target, 0), ((1, 2, 2), 7))
+        self.assertEqual(resource_lower_bounds(target, Fraction(1, 4)), ((1, 2, 2), 7))
+        self.assertEqual(resource_lower_bounds(target, 1), ((1, 1, 1), 6))
         self.assertEqual(frontier(target, (ONE,), 1, (1, 2, 2)), [])
         (s,) = frontier(target, (ONE,), 2, (1, 2, 2))
         self.assertEqual(metrics(s), ((1, 2, 2), 8, 0))
