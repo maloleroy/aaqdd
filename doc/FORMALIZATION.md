@@ -24,6 +24,12 @@ The gate proof splits the matrix sum by input side. The graph rewrite independen
 
 The widening proof orders the represented sets of complex amplitudes by inclusion at each coordinate. It replaces each incoming edge individually, so redirection can preserve two contributions even when both edges now point to the same node. A finite sequence of such steps preserves inclusion by transitivity. The alternative coefficient-wise merge in the notes uses an explicit matching of edge occurrences. Two weights of opposite sign pointing to a child enclosed by `[-1,1]` demonstrate why summing the weights first can collapse a rectangle incorrectly.
 
+## Global width bounds
+
+For a fixed bit order, [GraphCompression.lean](../Aaqdd/GraphCompression.lean) counts internal table sizes from root to terminal, excluding both endpoints. Each cut puts the read bits in a row index and the remaining bits in a column index. `Compression.ranks_le_widths` bounds all these row ranks by the corresponding table sizes. `Compression.realize_ranks` realizes them simultaneously with complex weights. Both apply to additive rows with sharing. Zero ranks permit empty tables.
+
+For Cartesian boxes, `Compression.approximate_ranks` selects one point on every edge. If all output points lie within a given distance of the requested amplitudes, the resulting vector obeys that same distance bound and every cut constraint simultaneously. At zero error, `Compression.zero_error_ranks` gives the rank bound on the requested vector itself. The construction of optimal widths uses exact complex weights. It leaves edge count and positive-error optimization open.
+
 ## Interval semantics and scope
 
 The graph lemmas quantify over an amplitude domain. Its membership predicate interprets each interval as a set of complex values. Addition and multiplication enclose pointwise arithmetic and preserve inclusion. The hull encloses both operands. Both instances prove these laws, including the identities used in pruning and repacking and the associative, commutative sum used to align edge occurrences. [Domain laws and Cartesian instance](../Aaqdd/AmplitudeDomain.lean) · [Polar instance](../Aaqdd/Polar.lean)

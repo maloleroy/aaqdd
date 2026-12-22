@@ -169,3 +169,19 @@ example := @DAG.prune_exact Polar inferInstance
 example := @repack_exact Polar inferInstance
 
 end DomainChecks
+
+/-- info: 'Aaqdd.Graph.Compression.ranks_le_widths' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Aaqdd.Graph.Compression.ranks_le_widths
+
+/-- info: 'Aaqdd.Graph.Compression.realize_ranks' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Aaqdd.Graph.Compression.realize_ranks
+
+/-- info: 'Aaqdd.Graph.Compression.approximate_ranks' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Aaqdd.Graph.Compression.approximate_ranks
+
+/-- info: 'Aaqdd.Graph.Compression.zero_error_ranks' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Aaqdd.Graph.Compression.zero_error_ranks
