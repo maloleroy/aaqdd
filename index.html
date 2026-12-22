@@ -127,8 +127,7 @@ Run a circuit in C++</h1>
 </table>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
 Check the graph proofs in Lean</h1>
-<div class="fragment"><div class="line">lake exe cache get Mathlib.Analysis.Complex.Basic Mathlib.Analysis.SpecialFunctions.Complex.Arg Mathlib.Data.Matrix.Mul Mathlib.LinearAlgebra.Matrix.ConjTranspose Mathlib.Tactic.Linarith Mathlib.Tactic.NormNum</div>
-<div class="line">lake build</div>
+<div class="fragment"><div class="line">lake build</div>
 <div class="line">test/replay.sh</div>
 </div><!-- fragment --><table class="markdownTable">
 <tr class="markdownTableHead">
@@ -150,7 +149,7 @@ Check the graph proofs in Lean</h1>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><a href="Aaqdd/GraphNorm.lean">Cartesian</a> and <a href="Aaqdd/GraphPolar.lean">polar</a> normalized-state bounds  </td><td class="markdownTableBodyNone">The unit square and unit disk each enclose every amplitude after a circuit of unitary matrices on a normalized state.  </td></tr>
 </table>
-<p>The proofs use exact complex amplitudes, rational Cartesian endpoints, and real polar radii and angles. For two nonzero polar operands the graph sum uses a disk, which can widen a cancellation. The C++ OpenQASM simulator uses Cartesian binary64 arithmetic and reports nominal values. Machine rounding, pointer operations, and the operand-to-ladder planner are outside the theorem statements. The earlier Lean product-chain executable remains available as an optional research artifact. Proof map and scope · Research artifacts </p>
+<p>See the proof map and scope for the exact-arithmetic vs. C++ binary64 boundary, and research artifacts for the optional Lean product-chain executable and benchmarks. </p>
 </div></div><!-- PageDoc -->
 <a href="doxygen_crawl.html"></a>
 </div><!-- contents -->
