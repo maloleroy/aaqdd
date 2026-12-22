@@ -185,3 +185,7 @@ end DomainChecks
 /-- info: 'Aaqdd.Graph.Compression.zero_error_ranks' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms Aaqdd.Graph.Compression.zero_error_ranks
+
+/-- info: 'Aaqdd.Graph.Compression.midpoint_ranks' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Aaqdd.Graph.Compression.midpoint_ranks

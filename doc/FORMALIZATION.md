@@ -28,7 +28,9 @@ The widening proof orders the represented sets of complex amplitudes by inclusio
 
 For a fixed bit order, [GraphCompression.lean](../Aaqdd/GraphCompression.lean) counts internal table sizes from root to terminal, excluding both endpoints. Each cut puts the read bits in a row index and the remaining bits in a column index. `Compression.ranks_le_widths` bounds all these row ranks by the corresponding table sizes. `Compression.realize_ranks` realizes them simultaneously with complex weights. Both apply to additive rows with sharing. Zero ranks permit empty tables.
 
-For Cartesian boxes, `Compression.approximate_ranks` selects one point on every edge. If all output points lie within a given distance of the requested amplitudes, the resulting vector obeys that same distance bound and every cut constraint simultaneously. At zero error, `Compression.zero_error_ranks` gives the rank bound on the requested vector itself. The construction of optimal widths uses exact complex weights. It leaves edge count and positive-error optimization open.
+For Cartesian boxes, `Compression.approximate_ranks` selects one point on every edge. If all output points lie within a given distance of the requested amplitudes, the resulting vector obeys that same distance bound and every cut constraint simultaneously. At zero error, `Compression.zero_error_ranks` gives the rank bound on the requested vector itself.
+
+When the boxes also contain the target, [`Compression.midpoint_ranks`](../Aaqdd/GraphMidpoint.lean) improves the distance bound by a factor $1-2^{-n}$ at height $n$. After evaluating the edge midpoints, each coordinate lies at least a fraction $2^{-n}$ of the corresponding output interval's length from either endpoint. The rank statements concern exact complex weights. They leave edge minimization and the search over positive-error enclosures outside Lean.
 
 ## Interval semantics and scope
 
