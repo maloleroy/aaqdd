@@ -69,6 +69,34 @@ import Aaqdd
 #guard_msgs in
 #print axioms Aaqdd.Graph.unitaryCircuit_enclosed
 
+/-- info: 'Aaqdd.Graph.DAG.project_box' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Aaqdd.Graph.DAG.project_box
+
+/-- info: 'Aaqdd.Graph.DAG.gram_correct' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Aaqdd.Graph.DAG.gram_correct
+
+/-- info: 'Aaqdd.Graph.DAG.gram_distance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Aaqdd.Graph.DAG.gram_distance
+
+/-- info: 'Aaqdd.Graph.DAG.marginal_correct' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Aaqdd.Graph.DAG.marginal_correct
+
+/-- info: 'Aaqdd.Graph.DAG.marginal_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Aaqdd.Graph.DAG.marginal_zero_iff
+
+/-- info: 'Aaqdd.Graph.DAG.postselect_normalized' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Aaqdd.Graph.DAG.postselect_normalized
+
+/-- info: 'Aaqdd.Graph.probability_bounds' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Aaqdd.Graph.probability_bounds
+
 /-- info: 'Aaqdd.Box.add_exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms Aaqdd.Box.add_exact

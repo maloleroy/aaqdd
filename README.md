@@ -32,6 +32,10 @@ cx q[0],q[1];
 | `@memory`, `@describe` | Simulate queued gates and report structural bytes or graph statistics. |
 | `@build`, `@list`, `@eval`, `@help` | Build the initial diagram, list queued actions, evaluate, or show command help. |
 
+## Measure a graph in C++
+
+The [measurement library](doc/MEASUREMENT.md) accepts patterns such as `1?0` for a partial computational-basis outcome. It computes mass and probability bounds, projects or conditions the state, and bounds the Euclidean error between two graphs without expanding the state vector. Link the `measurement` target and include [measurement.h](include/measurement.h).
+
 ## Check the graph proofs in Lean
 
 ```sh
@@ -42,6 +46,7 @@ test/replay.sh
 | Result | Lean guarantee |
 | --- | --- |
 | [Graph semantics](Aaqdd/Graph.lean) and [state-vector encoding](Aaqdd/GraphTable.lean) | Each basis word selects a side at every layer. The sum counts each weighted edge occurrence. Encoding a positive-height vector as a prefix trie recovers its coefficients exactly. |
+| [Measurement](Aaqdd/GraphMeasurement.lean) | Pairwise contraction computes exact marginal masses including interference. A positive-mass projection can be normalized at the root. A Euclidean error bound yields probability bounds. |
 | [Exact gate and circuit correspondence](Aaqdd/GraphGates.lean) | The recursive quadrant rewrite at a consecutive block agrees with mathlib's matrix-vector product, with identity on untouched qubits. This includes the specialized X, phase and nonterminal global-phase rewrites and composition in circuit order. |
 | [SWAP routing](Aaqdd/GraphRouting.lean) | Applying a supplied adjacent-SWAP ladder, a local gate, and the reversed ladder gives the corresponding conjugated matrix. Reordering operands permutes both matrix indices. |
 | [Amplitude domains](Aaqdd/AmplitudeDomain.lean) and [polar arithmetic](Aaqdd/Polar.lean) | Cartesian rectangles and closed polar sectors both satisfy the graph laws. Rectangle addition gives the exact pointwise sum. Sector multiplication gives the exact pointwise product, including across a phase wrap. |
