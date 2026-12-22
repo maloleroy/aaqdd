@@ -73,6 +73,10 @@ import Aaqdd
 #guard_msgs in
 #print axioms Aaqdd.Box.movement_criterion
 
+/-- info: 'Aaqdd.Graph.total_movement' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Aaqdd.Graph.total_movement
+
 /-- info: 'Aaqdd.Graph.DAG.chain_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms Aaqdd.Graph.DAG.chain_sound

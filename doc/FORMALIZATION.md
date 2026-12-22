@@ -15,6 +15,7 @@ The proofs use the layered graph in [Graph.lean](../Aaqdd/Graph.lean). Each laye
 | Routed gate | `routed_gate_correct`, `permuted_mulVec` | [apply_gate_to_qubits and reorder_basis_index](../src/gateappliers.cpp) |
 | Componentwise enclosure and shared-node replacement | `DAG.radiusBox_sound`, `redirect_sound`, `forceMerge_sound` | [Diagram::enclosure and replace_nodes_at_height](../src/diagram.cpp), [force_merge](../src/reduction.cpp) |
 | Bound the increase at the root of a Cartesian merge | `Box.movement_criterion`, `redirect_error`, `forceMerge_error`, `forceMerge_distance` | [Quantitative graph proofs](../Aaqdd/GraphMerge.lean) for the uniform merge |
+| Tighten a merge or transport its error | `sideMerge_bounds`, `total_movement` | [GraphMerge](../Aaqdd/GraphMerge.lean) proves containment for separate left and right boxes and exact propagation of endpoint movements through rows with point weights. |
 | Preserve evaluated coefficients | `DAG.prune_exact`, `repack_exact` | [cut_dead_branches and CoefficientTable](../src/reduction.cpp) |
 | Enclose a circuit after large-state widening | `unitaryCircuit_enclosed` | [enclose_normalized_state](../src/reduction.cpp), [QasmContext::simulate](../src/qasm/context.cpp) |
 

@@ -65,7 +65,7 @@ theorem holds_of_le {a b : Box} (h : a ≤ b) (ha : a.Holds z) : b.Holds z := by
   exact ⟨⟨(Rat.cast_le.mpr rl).trans hr, hr'.trans (Rat.cast_le.mpr ru)⟩,
     (Rat.cast_le.mpr il).trans hi, hi'.trans (Rat.cast_le.mpr iu)⟩
 
-private theorem valid (a : Box) :
+theorem valid (a : Box) :
     a.val.re.lo ≤ a.val.re.hi ∧ a.val.im.lo ≤ a.val.im.hi := by
   obtain ⟨z, ⟨hr,hr'⟩,hi,hi'⟩ := a.property
   exact ⟨Rat.cast_le.mp (hr.trans hr'), Rat.cast_le.mp (hi.trans hi')⟩

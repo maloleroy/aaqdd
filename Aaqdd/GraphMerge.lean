@@ -26,29 +26,61 @@ private theorem Span.mul_add_inside (a x y : Span)
     | exact ⟨le_rfl, hx⟩ | exact ⟨hx, le_rfl⟩
     | exact ⟨le_rfl, hy⟩ | exact ⟨hy, le_rfl⟩
 
+private theorem Span.point_mul_add {a x y : Span} (ha : a.lo = a.hi)
+    (hx : x.lo ≤ x.hi) (hy : y.lo ≤ y.hi) :
+    a.mul (x.add y) = (a.mul x).add (a.mul y) := by
+  have pair := add_le_add hx hy
+  simp only [Span.mul, Span.hull, Span.point, Span.add, ha, min_self, max_self]
+  rcases le_total 0 a.hi with h | h
+  · simp only [min_eq_left (mul_le_mul_of_nonneg_left hx h),
+      min_eq_left (mul_le_mul_of_nonneg_left hy h),
+      min_eq_left (mul_le_mul_of_nonneg_left pair h),
+      max_eq_right (mul_le_mul_of_nonneg_left hx h),
+      max_eq_right (mul_le_mul_of_nonneg_left hy h),
+      max_eq_right (mul_le_mul_of_nonneg_left pair h)]
+    simp only [mul_add]
+  · simp only [min_eq_right (mul_le_mul_of_nonpos_left hx h),
+      min_eq_right (mul_le_mul_of_nonpos_left hy h),
+      min_eq_right (mul_le_mul_of_nonpos_left pair h),
+      max_eq_left (mul_le_mul_of_nonpos_left hx h),
+      max_eq_left (mul_le_mul_of_nonpos_left hy h),
+      max_eq_left (mul_le_mul_of_nonpos_left pair h)]
+    simp only [mul_add]
+
 namespace Box
+
+private theorem span_mix (r s t u : Span) : (r.add s).add (t.add u) = (r.add t).add (s.add u) := by
+  simp [Span.add, add_add_add_comm]
+
+private theorem span_neg_add (r s : Span) : (r.add s).neg = r.neg.add s.neg := by
+  simp [Span.neg, Span.add, _root_.add_comm]
 
 /-- Using the same interval multiplier twice can only enlarge the product. -/
 theorem mul_add_le (a x y : Box) : a.mul (x.add y) ≤ (a.mul x).add (a.mul y) := by
-  have valid (b : Box) :
-      b.val.re.lo ≤ b.val.re.hi ∧ b.val.im.lo ≤ b.val.im.hi := by
-    obtain ⟨_,⟨h,h'⟩,k,k'⟩ := b.property
-    exact ⟨Rat.cast_le.mp (h.trans h'), Rat.cast_le.mp (k.trans k')⟩
-  have mix (r s t u : Span) : (r.add s).add (t.add u) = (r.add t).add (s.add u) := by
-    simp [Span.add, add_add_add_comm]
-  have neg (r s : Span) : (r.add s).neg = r.neg.add s.neg := by
-    simp [Span.neg, Span.add, _root_.add_comm]
   change Inside _ _
   simp only [Inside, mul, add, Rect.mul, Rect.add]
   constructor
-  · rw [mix, ← neg]
+  · rw [span_mix, ← span_neg_add]
     exact Span.add_inside
       (Span.mul_add_inside _ _ _ (valid a).1 (valid x).1 (valid y).1)
       (Span.neg_inside (Span.mul_add_inside _ _ _ (valid a).2 (valid x).2 (valid y).2))
-  · rw [mix]
+  · rw [span_mix]
     exact Span.add_inside
       (Span.mul_add_inside _ _ _ (valid a).1 (valid x).2 (valid y).2)
       (Span.mul_add_inside _ _ _ (valid a).2 (valid x).1 (valid y).1)
+
+def IsPoint (a : Box) : Prop := a.val.re.lo = a.val.re.hi ∧ a.val.im.lo = a.val.im.hi
+
+/-- Singleton complex coefficients distribute over box addition, including
+non-axis-aligned rotations. -/
+theorem point_mul_add {a : Box} (h : a.IsPoint) (x y : Box) :
+    a.mul (x.add y) = (a.mul x).add (a.mul y) := by
+  apply Subtype.ext
+  simp only [mul, add, Rect.mul, Rect.add,
+    Span.point_mul_add h.1 x.valid.1 y.valid.1, Span.point_mul_add h.2 x.valid.2 y.valid.2,
+    Span.point_mul_add h.1 x.valid.2 y.valid.2, Span.point_mul_add h.2 x.valid.1 y.valid.1,
+    span_neg_add]
+  exact congrArg₂ Rect.mk (span_mix ..) (span_mix ..)
 
 /-- Exact outward endpoint movements for a nested pair, expressed as a box
 containing zero. Unlike ordinary interval subtraction this vanishes for a=b. -/
@@ -66,6 +98,17 @@ theorem movement_le {a b d : Box} (h : a ≤ b) :
   change Inside _ _ ↔ Inside _ _
   simp only [Inside, movement, add, Rect.add, Span.Inside, Span.add,
     le_sub_iff_add_le, sub_le_iff_le_add, _root_.add_comm]
+
+theorem movement_eq {a b d : Box} (h : a ≤ b) :
+    movement a b h = d ↔ b = a.add d := by
+  constructor
+  · rintro rfl
+    apply Subtype.ext
+    simp [movement, add, Rect.add, Span.add]
+  · intro hb
+    subst b
+    apply Subtype.ext
+    simp [movement, add, Rect.add, Span.add]
 
 /-- Ordinary rectangle subtraction, useful when only a uniform enclosure of
 the old node is available. -/
@@ -138,6 +181,28 @@ end Box
 
 namespace Graph
 
+private theorem mix (r s t u : Box) : (r.add s).add (t.add u) = (r.add t).add (s.add u) := by
+  rw [← Box.add_assoc, Box.add_assoc r, Box.add_comm s t, ← Box.add_assoc, Box.add_assoc _ s]
+
+/-- Exact changes of the four faces through any row of point coefficients.
+The row can be an additive parent or a matrix row acting on amplitude boxes
+after a merge. The same suffix must be used for all terms of a parent. -/
+theorem total_movement (es : Edges Box J) (hw : ∀ e ∈ es, e.1.IsPoint)
+    {x y : J → Box} (h : ∀ j, x j ≤ y j) :
+    Box.movement _ _ (total_mono es h) =
+      total (fun j => Box.movement _ _ (h j)) es := by
+  apply (Box.movement_eq _).mpr
+  induction es with
+  | nil => exact (Box.zero_add _).symm
+  | cons e es ih =>
+    obtain ⟨w,j⟩ := e
+    have pt : w.IsPoint := hw (w,j) (by simp)
+    change (w.mul (y j)).add (total y es) =
+      ((w.mul (x j)).add (total x es)).add
+        ((w.mul (Box.movement _ _ (h j))).add (total _ es))
+    have step := (Box.movement_eq (h j)).mp rfl
+    rw [congrArg w.mul step, Box.point_mul_add pt, ih (fun e he => hw e (by simp [he])), mix]
+
 /-- In the look-up `d j`, use one additive budget per child. Sum all
 occurrences on the chosen side and bound the two sides by a hull. -/
 def rowBudget (row : Rows Box I J) (d : J → Box) (i : I) : Box :=
@@ -162,9 +227,6 @@ private theorem row_error (row : Rows Box I J) (f : J → K)
     | cons e es ih =>
       obtain ⟨w,j⟩ := e
       have step := Box.trans (Box.mul_mono (Box.refl w) (h j)) (Box.mul_add_le w (x j) (d j))
-      have mix (r s t u : Box) : (r.add s).add (t.add u) = (r.add t).add (s.add u) := by
-        rw [← Box.add_assoc, Box.add_assoc r, Box.add_comm s t, ← Box.add_assoc,
-          Box.add_assoc _ s]
       have hh := Box.add_mono step ih
       rw [mix] at hh
       exact hh

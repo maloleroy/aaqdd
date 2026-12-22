@@ -18,7 +18,7 @@ private theorem total_map (es : Edges D J) (f : J → K) (u : K → D) :
   | nil => rfl
   | cons e es ih => obtain ⟨_,_⟩ := e; simp [dot, ih]
 
-private theorem total_mono (es : Edges D J) {u v : J → D} (h : ∀ j, u j ≤ v j) :
+theorem total_mono (es : Edges D J) {u v : J → D} (h : ∀ j, u j ≤ v j) :
     total u es ≤ total v es := by
   induction es with
   | nil => exact AmplitudeDomain.refl _
