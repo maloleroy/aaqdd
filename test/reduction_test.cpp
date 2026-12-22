@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <gtest/gtest.h>
 #include <reduction.h>
 
@@ -111,6 +112,49 @@ TEST(ReductionTest, force_merge_preserves_uncertainty_from_duplicate_abstract_br
     delete merged;
     delete a;
     delete b;
+}
+
+TEST(ReductionTest, local_imprecision_can_miss_large_root_error)
+{
+    // All four input amplitudes are exactly 1/2. Compare single merges
+    // directly, independently of the lossless small-register repacker.
+    auto root_error = [](bool local)
+    {
+        using diagram::Diagram;
+        auto *leaf = Diagram::eig0(0);
+        auto *a = new Diagram(1);
+        auto *b = new Diagram(1);
+        auto *c = new Diagram(1);
+        a->lefto(leaf, 1);
+        a->lefto(leaf, -1);
+        a->righto(leaf, 1);
+        a->righto(leaf, -1);
+        b->lefto(leaf);
+        b->righto(leaf);
+        c->lefto(leaf, 4);
+        c->righto(leaf, 4);
+        Diagram root(2);
+        root.lefto(a, 1000);
+        root.lefto(c, 0.125);
+        root.righto(b, 0.5);
+
+        const auto pair = local ? selection::get_mergees_at_height(1, &root, selection::MIN_IMPRECISION)
+                                : selection::Mergees{b, c};
+        const auto before = root.evaluate();
+        root.replace_nodes_at_height(1, pair.a, pair.b, reduction::force_merge(*pair.a, *pair.b));
+        const auto after = root.evaluate();
+        double error = 0;
+        for (size_t i = 0; i < before.size(); ++i)
+        {
+            EXPECT_EQ(before[i], 0.5);
+            EXPECT_TRUE(after[i].contains(0.5));
+            error = std::max(error, std::max(after[i].max_real() - 0.5, 0.5 - after[i].min_real()));
+        }
+        return error;
+    };
+
+    EXPECT_EQ(root_error(true), 1000);
+    EXPECT_EQ(root_error(false), 1.5);
 }
 
 TEST(ReductionTest, unitary_image_enclosure_contains_hadamard_outputs)
