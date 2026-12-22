@@ -39,6 +39,8 @@ Taking the coordinatewise product of evaluated intervals forgets correlations. A
 
 The C++ polar interval API measures angles in half-turns. Its `enclosing_sum` implements the disk formula. For example, two point operands $1$ and $-1$ give a disk of radius $2$. The standalone `operator+` also provides a scalar shortcut when both operands are singleton real values. The graph's associativity proof uses `enclosing_sum`. The OpenQASM simulator uses Cartesian intervals. [Polar implementation](../src/absi/polar.cpp) · [Simulator interval type](../include/absi.h)
 
+The [merge selection note](MERGING.md) develops the error criterion, a fast bound for all pairs, exact search on a single cut and guarantees for later gates.
+
 The checked statements use exact arithmetic. Native tests exercise binary64 operations, graph ownership, the routing planner, and the budget loop. The route theorem takes a supplied ladder and the merge theorem permits any selected pair. The Cartesian error proof bounds each new amplitude's distance to the old rectangle at the same word. It uses a uniform additive budget for each replaced node and propagates the budgets through every ancestor. Centering and other error-estimation proposals in the notes have separate proof obligations.
 
 [GraphMeasurement.lean](../Aaqdd/GraphMeasurement.lean) checks the general additive graph's projected amplitudes and Gram recurrence. It also checks probability bounds from a supplied final Euclidean error. The [measurement note](MEASUREMENT.md) separately derives the Cartesian graph error recurrence, conditional interval scaling and operation counts.
