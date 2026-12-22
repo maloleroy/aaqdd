@@ -81,6 +81,10 @@ import Aaqdd
 #guard_msgs in
 #print axioms Aaqdd.Graph.DAG.chain_sound
 
+/-- info: 'Aaqdd.Graph.unitaryCircuit_distance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Aaqdd.Graph.unitaryCircuit_distance
+
 /-- info: 'Aaqdd.Graph.unitaryCircuit_enclosed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms Aaqdd.Graph.unitaryCircuit_enclosed

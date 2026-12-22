@@ -18,6 +18,7 @@ The proofs use the layered graph in [Graph.lean](../Aaqdd/Graph.lean). Each laye
 | Tighten a merge or transport its error | `sideMerge_bounds`, `total_movement` | [GraphMerge](../Aaqdd/GraphMerge.lean) proves containment for separate left and right boxes and exact propagation of endpoint movements through rows with point weights. |
 | Preserve evaluated coefficients | `DAG.prune_exact`, `repack_exact` | [cut_dead_branches and CoefficientTable](../src/reduction.cpp) |
 | Enclose a circuit after large-state widening | `unitaryCircuit_enclosed` | [enclose_normalized_state](../src/reduction.cpp), [QasmContext::simulate](../src/qasm/context.cpp) |
+| Bound the error of one point after exact unitary evolution | `unitaryCircuit_distance` | [GraphNorm](../Aaqdd/GraphNorm.lean) bounds each final amplitude using the sum of initial squared error bounds. |
 
 The gate proof splits the matrix sum by input side. The graph rewrite independently constructs one edge list per quadrant and recurses on child rows. At scalar blocks it scales the incoming coefficient and reuses the suffix. Additive contraction moves the matrix sum through each unchanged ancestor. The matrix specification uses explicit Kronecker deltas to hold the prefix and suffix fixed. The circuit theorem multiplies the resulting embedded matrices in execution order.
 
