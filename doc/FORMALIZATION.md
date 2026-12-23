@@ -38,6 +38,6 @@ The C++ polar interval API measures angles in half-turns. Its `enclosing_sum` im
 
 The checked statements use exact arithmetic. Native tests exercise binary64 operations, graph ownership, the routing planner, and the budget loop. The route theorem takes a supplied ladder and the merge theorem permits any selected pair. Centering and error-estimation proposals in the notes have separate proof obligations.
 
-[GraphMeasurement.lean](../Aaqdd/GraphMeasurement.lean) checks the general additive graph's projected amplitudes and Gram recurrence. It also checks probability bounds from a supplied final Euclidean error. The [measurement note](MEASUREMENT.md) separately derives the Cartesian graph error recurrence, conditional interval scaling and operation counts. Directed rounding in the C++ query layer is outside the Lean theorems.
+[GraphMeasurement.lean](../Aaqdd/GraphMeasurement.lean) checks the general additive graph's projected amplitudes and Gram recurrence. It also checks probability bounds from a supplied final Euclidean error. The [measurement note](MEASUREMENT.md) separately derives the Cartesian graph error recurrence, conditional interval scaling and operation counts.
 
 `lake build` checks the graph theorem library. `test/replay.sh` replays each proof module with Lean's checker and audits the main statements for additional axioms. [Proof audit](../test/Proofs.lean)

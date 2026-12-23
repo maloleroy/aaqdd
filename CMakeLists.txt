@@ -48,14 +48,9 @@ target_link_libraries(diagram absi)
 add_executable(diagram_test test/diagram_test.cpp)
 target_link_libraries(diagram_test diagram GTest::gtest_main)
 
-# Computational-basis queries use directed rounding locally.
+# Computational-basis queries
 add_library(measurement STATIC src/measurement.cpp)
 target_link_libraries(measurement diagram)
-if(MSVC)
-  target_compile_options(measurement PRIVATE /fp:strict)
-else()
-  target_compile_options(measurement PRIVATE -frounding-math -ffp-contract=off)
-endif()
 add_executable(measurement_test test/measurement_test.cpp)
 target_link_libraries(measurement_test measurement reduction gateappliers GTest::gtest_main)
 

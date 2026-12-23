@@ -4,18 +4,17 @@
 
 #include <gtest/gtest.h>
 #include <algorithm>
-#include <cfenv>
+#include <limits>
 
 namespace
 {
+    using absi::RealInterval;
     using diagram::Diagram;
-    using measurement::Bounds;
     using measurement::Input;
 
-    void expect_bounds(Bounds bounds, double lo, double hi)
+    void expect_bounds(RealInterval bounds, double lo, double hi)
     {
-        EXPECT_EQ(bounds.lower, lo);
-        EXPECT_EQ(bounds.upper, hi);
+        EXPECT_EQ(bounds, RealInterval(lo, hi));
     }
 
     bool matches(std::string_view mask, size_t index)
@@ -38,23 +37,22 @@ namespace
     }
 
     // Exact range on the independent Cartesian product for small dyadic boxes.
-    Bounds dense_mass(const diagram::Evaluation &v, std::string_view mask, bool select)
+    RealInterval dense_mass(const diagram::Evaluation &v, std::string_view mask, bool select)
     {
-        Bounds result{};
+        double lower = 0, upper = 0;
         for (size_t j = 0; j < v.size(); ++j)
         {
             if (matches(mask, j) != select)
                 continue;
-            auto add = [&](double lo, double hi)
-            {
+            auto add = [&](double lo, double hi) {
                 const double nearest = std::clamp(0., lo, hi);
-                result.lower += nearest * nearest;
-                result.upper += std::max(lo * lo, hi * hi);
+                lower += nearest * nearest;
+                upper += std::max(lo * lo, hi * hi);
             };
             add(v[j].min_real(), v[j].max_real());
             add(v[j].min_imag(), v[j].max_imag());
         }
-        return result;
+        return {lower, upper};
     }
 
     // Repeated edges, complex phases and two references to one additive child.
@@ -90,17 +88,17 @@ namespace
         for (const auto &pattern : patterns(3))
         {
             SCOPED_TRACE(pattern);
-            const auto dense = dense_mass(v, pattern, true);
-            expect_bounds(measurement::mass(*d, pattern), dense.lower, dense.upper);
+            const auto [lo, hi] = dense_mass(v, pattern, true);
+            expect_bounds(measurement::mass(*d, pattern), lo, hi);
             const auto projection = measurement::project(*d, pattern)->evaluate();
             const auto selection = measurement::postselect(*d, pattern);
-            ASSERT_GT(dense.lower, 0.);
+            ASSERT_GT(lo, 0.);
             ASSERT_NE(selection.state, nullptr);
             const auto state = selection.state->evaluate();
             for (size_t j = 0; j < v.size(); ++j)
             {
                 EXPECT_EQ(projection[j], matches(pattern, j) ? v[j] : absi::zero);
-                const auto expected = projection[j] * (1. / std::sqrt(dense.lower));
+                const auto expected = projection[j] * (1. / std::sqrt(lo));
                 EXPECT_NEAR(state[j].min_real(), expected.min_real(), 1e-14);
                 EXPECT_NEAR(state[j].max_real(), expected.max_real(), 1e-14);
                 EXPECT_NEAR(state[j].min_imag(), expected.min_imag(), 1e-14);
@@ -116,23 +114,24 @@ namespace
         for (const auto &pattern : patterns(3))
         {
             SCOPED_TRACE(pattern);
-            const auto selected = dense_mass(v, pattern, true);
-            const auto rejected = dense_mass(v, pattern, false);
-            const auto bounds = measurement::mass(*d, pattern);
-            EXPECT_GE(bounds.lower, 0.);
-            EXPECT_LE(bounds.lower, selected.lower);
-            EXPECT_GE(bounds.upper, selected.upper);
+            const auto [selected_lo, selected_hi] = dense_mass(v, pattern, true);
+            const auto [rejected_lo, rejected_hi] = dense_mass(v, pattern, false);
+            const auto [lower, upper] = measurement::mass(*d, pattern);
+            EXPECT_GE(lower, 0.);
+            EXPECT_LE(lower, selected_lo);
+            EXPECT_GE(upper, selected_hi);
             if (pattern.find('?') == std::string::npos)
-                expect_bounds(bounds, selected.lower, selected.upper);
+                expect_bounds({lower, upper}, selected_lo, selected_hi);
 
-            const auto lo = std::max(selected.lower, 1 - rejected.upper);
-            const auto hi = std::min(selected.upper, 1 - rejected.lower);
+            const auto lo = std::max(selected_lo, 1 - rejected_hi);
+            const auto hi = std::min(selected_hi, 1 - rejected_lo);
             if (lo <= hi)
             {
                 const auto probability = measurement::probability(*d, pattern);
                 ASSERT_TRUE(probability);
-                EXPECT_LE(probability->lower, lo);
-                EXPECT_GE(probability->upper, hi);
+                const auto [p_lo, p_hi] = *probability;
+                EXPECT_LE(p_lo, lo);
+                EXPECT_GE(p_hi, hi);
             }
 
             const auto projection = measurement::project(*d, pattern)->evaluate();
@@ -155,10 +154,10 @@ namespace
         for (const auto &pattern : patterns(3))
         {
             SCOPED_TRACE(pattern);
-            const auto dense = dense_mass(v, pattern, true);
+            const auto [lo, hi] = dense_mass(v, pattern, true);
             const auto p = measurement::probability(d, pattern);
             ASSERT_TRUE(p);
-            expect_bounds(*p, dense.lower, dense.upper);
+            expect_bounds(*p, lo, hi);
         }
 
         const auto chosen = measurement::postselect(d, "1?0", Input::Normalized);
@@ -167,9 +166,9 @@ namespace
         // The middle qubit remains |->. A Hadamard maps it to |1>.
         gateappliers::apply_h(chosen.state.get(), 1);
         expect_bounds(measurement::mass(*chosen.state, "100"), 0., 0.);
-        const auto one = measurement::mass(*chosen.state, "110");
-        EXPECT_NEAR(one.lower, 1., 1e-14);
-        EXPECT_NEAR(one.upper, 1., 1e-14);
+        const auto [lower, upper] = measurement::mass(*chosen.state, "110");
+        EXPECT_NEAR(lower, 1., 1e-14);
+        EXPECT_NEAR(upper, 1., 1e-14);
     }
 
     TEST(Measurement, RawMassSkipsRejectedPrefixes)
@@ -198,7 +197,7 @@ namespace
         expect_bounds(measurement::mass(d, "1?"), 1, 1);
         auto no = measurement::postselect(d, "0?", Input::Normalized);
         EXPECT_EQ(no.state, nullptr);
-        EXPECT_EQ(no.mass.upper, 0);
+        expect_bounds(no.mass, 0, 0);
         auto yes = measurement::postselect(d, "1?", Input::Normalized);
         ASSERT_NE(yes.state, nullptr);
         EXPECT_EQ(yes.state->evaluate()[2], absi::one);
@@ -232,9 +231,9 @@ namespace
         // The largest squared modulus of a product is 1. Its Cartesian
         // hull includes 1+i, so the abstract mass must also allow 2.
         expect_bounds(measurement::mass(d, "00"), 0, 2);
-        const auto bounds = measurement::mass(d, "0?");
-        EXPECT_EQ(bounds.lower, 0);
-        EXPECT_GE(bounds.upper, 2);
+        const auto [lower, upper] = measurement::mass(d, "0?");
+        EXPECT_EQ(lower, 0);
+        EXPECT_GE(upper, 2);
     }
 
     TEST(Measurement, APositiveMarginalSurvivesIntervalWidening)
@@ -247,11 +246,10 @@ namespace
         d.righto(suffix, .5);
         const auto selection = measurement::postselect(d, "0?");
         ASSERT_NE(selection.state, nullptr);
-        const auto dense = dense_mass(d.evaluate(), "0?", true);
-        EXPECT_LE(selection.mass.lower, dense.lower);
-        EXPECT_GE(selection.mass.upper, dense.upper);
-        EXPECT_NEAR(selection.mass.lower, dense.lower, 1e-14);
-        EXPECT_NEAR(selection.mass.upper, dense.upper, 1e-14);
+        const auto [lo, hi] = dense_mass(d.evaluate(), "0?", true);
+        const auto [lower, upper] = selection.mass;
+        EXPECT_NEAR(lower, lo, 1e-14);
+        EXPECT_NEAR(upper, hi, 1e-14);
         const auto state = selection.state->evaluate();
         for (auto x : {.5, .625})
             for (auto y : {-.5, -.625})
@@ -316,22 +314,22 @@ namespace
     {
         const auto d = additive(false);
         const auto truncated = measurement::project(*d, "1??");
-        const auto distance = measurement::l2_distance(*d, *truncated);
-        const auto expected = std::sqrt(dense_mass(d->evaluate(), "0??", true).lower);
-        EXPECT_LE(distance.lower, expected);
-        EXPECT_GE(distance.upper, expected);
-        EXPECT_NEAR(distance.upper, expected, 1e-14);
+        const auto [lower, upper] = measurement::l2_distance(*d, *truncated);
+        const auto [lo, hi] = dense_mass(d->evaluate(), "0??", true);
+        EXPECT_NEAR(lower, std::sqrt(lo), 1e-14);
+        EXPECT_NEAR(upper, std::sqrt(hi), 1e-14);
         expect_bounds(measurement::l2_distance(*d, *d), 0, 0);
 
         Diagram initial(1);
         initial.lefto(Diagram::eig0(0));
         Diagram approximate(1);
         approximate.lefto(Diagram::eig0(0), Interval(.75, 0, .875, 0));
-        auto error = measurement::l2_distance(initial, approximate);
-        expect_bounds(error, .125, .25);
-        const auto p = measurement::probability(approximate, "0", error.upper);
+        const auto [min_error, max_error] = measurement::l2_distance(initial, approximate);
+        EXPECT_EQ(min_error, .125);
+        EXPECT_EQ(max_error, .25);
+        const auto p = measurement::probability(approximate, "0", max_error);
         ASSERT_TRUE(p);
-        EXPECT_EQ(p->upper, 1);
+        expect_bounds(*p, .9375, 1);
         EXPECT_THROW(measurement::l2_distance(initial, *d), std::invalid_argument);
     }
 
@@ -342,20 +340,36 @@ namespace
         gateappliers::apply_cx(d.get(), 0, 1);
         for (auto pattern : {"0?", "1?", "?0", "?1", "00", "11"})
         {
-            auto p = measurement::probability(*d, pattern, 1e-14);
+            auto p = measurement::probability(*d, pattern);
             ASSERT_TRUE(p);
-            EXPECT_LE(p->lower, .5);
-            EXPECT_GE(p->upper, .5);
-            EXPECT_NEAR(p->lower, .5, 1e-13);
-            EXPECT_NEAR(p->upper, .5, 1e-13);
+            const auto [lower, upper] = *p;
+            EXPECT_NEAR(lower, .5, 1e-13);
+            EXPECT_NEAR(upper, .5, 1e-13);
         }
-        const auto chosen = measurement::postselect(*d, "?1");
+        const auto chosen = measurement::postselect(*d, "?1", Input::Normalized);
         ASSERT_NE(chosen.state, nullptr);
         EXPECT_TRUE(chosen.state->evaluate()[3].contains(1.));
         reduction::enclose_normalized_state(d.get());
         const auto uncertain = measurement::postselect(*d, "?1", Input::Normalized);
         EXPECT_EQ(uncertain.state, nullptr);
         expect_bounds(uncertain.mass, 0, 1);
+    }
+
+    TEST(Measurement, NormalizationOnlyToleratesSmallGaps)
+    {
+        for (double delta : {-1e-15, 1e-15})
+        {
+            Diagram d(1);
+            d.lefto(Diagram::eig0(0), 1 + delta);
+            const auto certain = measurement::postselect(d, "0", Input::Normalized);
+            expect_bounds(certain.mass, 1, 1);
+            const auto impossible = measurement::postselect(d, "1", Input::Normalized);
+            expect_bounds(impossible.mass, 0, 0);
+            EXPECT_EQ(impossible.state, nullptr);
+        }
+        Diagram d(1);
+        d.lefto(Diagram::eig0(0), 1 + 1e-12);
+        EXPECT_FALSE(measurement::probability(d, "0"));
     }
 
     TEST(Measurement, ProjectionKeepsSharingWithoutAliasingTheSource)
@@ -391,8 +405,7 @@ namespace
         expect_bounds(selection.mass, .125, .125);
         ASSERT_NE(selection.state, nullptr);
         EXPECT_EQ(selection.state->count_nodes_at_height(1), 1);
-        expect_bounds(measurement::mass(*d, std::string(n, '1')), std::ldexp(1., -128),
-                      std::ldexp(1., -128));
+        expect_bounds(measurement::mass(*d, std::string(n, '1')), std::ldexp(1., -128), std::ldexp(1., -128));
     }
 
     TEST(Measurement, TerminalAndInvalidInputs)
@@ -412,26 +425,13 @@ namespace
         EXPECT_THROW(measurement::mass(d, "0"), std::invalid_argument);
     }
 
-    TEST(Measurement, NumericalLimitsAndRoundingRestoration)
+    TEST(Measurement, PointWeightsGivePointMasses)
     {
         Diagram d(1);
         d.lefto(Diagram::eig0(0), .1);
-        const auto before = std::fegetround();
-        ASSERT_EQ(std::fesetround(FE_DOWNWARD), 0);
-        const auto p = measurement::mass(d, "0");
-        EXPECT_EQ(std::fegetround(), FE_DOWNWARD);
-        const long double exact = static_cast<long double>(.1) * .1;
-        EXPECT_LT(p.lower, exact);
-        EXPECT_GT(p.upper, exact);
+        expect_bounds(measurement::mass(d, "0"), .1 * .1, .1 * .1);
+        expect_bounds(measurement::mass(d, "?"), .1 * .1, .1 * .1);
         d.righto(Diagram::eig0(0), std::numeric_limits<double>::max());
         EXPECT_THROW(measurement::mass(d, "1"), std::overflow_error);
-        EXPECT_EQ(std::fegetround(), FE_DOWNWARD);
-        EXPECT_EQ(std::fesetround(before), 0);
-        Diagram tiny(1);
-        tiny.lefto(Diagram::eig0(0), std::numeric_limits<double>::min());
-        const auto small = measurement::postselect(tiny, "0");
-        EXPECT_EQ(small.mass.lower, 0);
-        EXPECT_GT(small.mass.upper, 0);
-        EXPECT_EQ(small.state, nullptr);
     }
-}
+} // namespace

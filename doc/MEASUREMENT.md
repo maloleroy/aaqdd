@@ -24,14 +24,14 @@ int main()
     d.righto(b, .5);
 
     auto p = measurement::probability(d, "1??"); // [1/2, 1/2]
-    auto q = measurement::mass(d, "101");        // [1/4, 1/4]
+    auto [lo, hi] = measurement::mass(d, "101"); // [1/4, 1/4]
     auto branch = measurement::project(d, "1??");
     auto chosen = measurement::postselect(d, "1??", measurement::Input::Normalized);
     // chosen.state encloses (|101> + |111>)/sqrt(2). It owns its own graph.
 }
 ```
 
-Patterns have exactly one `0`, `1` or `?` per level, most significant bit first. The terminal takes the empty pattern. Queries assume a layered diagram with each edge pointing to a child exactly one level lower. Returned intervals use `.lower` and `.upper`.
+Patterns have exactly one `0`, `1` or `?` per level, most significant bit first. The terminal takes the empty pattern. Queries assume a layered diagram with each edge pointing to a child exactly one level lower. The endpoints of an `absi::RealInterval` are ordered from lower to upper.
 
 | Query | Meaning |
 | --- | --- |
@@ -82,7 +82,7 @@ $$
 \mathcal B_u=\{v:\ \forall x,\ v(x)\in B_u(x)\}.
 $$
 
-After redirecting edges to a shared enclosing node, inclusion in this product can be the only known invariant. The C++ bounds cover this larger set in the arithmetic model described below.
+After redirecting edges to a shared enclosing node, inclusion in this product can be the only known invariant. The bounds below cover this larger set in exact arithmetic.
 
 For example, take one child with vector $([-\tfrac12,\tfrac12],0)$ and root edges $(+1,-1)$ to it on the left and $(+1,+1)$ on the right. Every fixed assignment has a zero left amplitude. The evaluated vector is $([-1,1],0,[-1,1],0)$, admitting both $|00\rangle$ and $|10\rangle$. Even with normalization the left probability ranges from zero to one. Coalescing parallel weights before propagating uncertainty would incorrectly exclude $|00\rangle$.
 
@@ -104,13 +104,15 @@ $$
 
 This is exact for the independent product with exact raw ranges. Every surviving $p$ can be realized by choosing the two disjoint subvectors with masses $p$ and $1-p$. For outer bounds it remains an enclosure. An empty intersection proves inconsistency, while a nonempty one alone need not exhibit a physical vector.
 
+In C++, a Bell pair can give two masses whose sum differs slightly from one. If the intersection is empty by at most `1e-14`, normalized queries divide the closest selected and complementary masses by their sum. Larger gaps signal inconsistent bounds. Raw mass is unchanged.
+
 ### A graph bound for arbitrary masks
 
 The following recurrence avoids enumerating the wildcard coordinates. Its purpose is to cover **all points of every evaluated rectangle**, including the extra corners introduced by Cartesian multiplication.
 
 To see why those corners matter, rotate and scale the unit square $[-1,1]+i[-1,1]$ by $(1+i)/2$. The largest squared modulus of an actual product is one. Its Cartesian hull is again the unit square and admits $1+i$, of squared modulus two. Simply multiplying the child's mass bound by the squared weight modulus can therefore underestimate the abstract range.
 
-Choose a point $a+ib$ in each weight box and half-width bounds $u,v\ge0$ around that point on the two axes. The implementation uses rounded midpoints and the larger distance to each pair of endpoints. Write $c_j$ for the amplitude function of the resulting point graph at child $j$. For any suffix class $T$ keep
+Choose a point $a+ib$ in each weight box and half-width bounds $u,v\ge0$ around that point on the two axes. The implementation uses midpoints and the larger distance to each pair of endpoints. Write $c_j$ for the amplitude function of the resulting point graph at child $j$. For any suffix class $T$ keep
 
 * the nominal norm $N_j(T)=\sqrt{G_T(j,j)}$ from the point graph,
 * a bound $R_j(T)$ on the Euclidean norm of all **axis deviations** in that class.
@@ -186,6 +188,4 @@ time and $O(n+\sum_h W_h^2)$ auxiliary space. Only encountered pairs are memoize
 
 [GraphMeasurement.lean](../Aaqdd/GraphMeasurement.lean) checks exact projection, projection in either abstract domain, pair contraction, the distance identity for two roots, the marginal and zero criterion, conditional amplitudes and unit mass, and the conversion of a final Euclidean error into probability bounds. It uses the layered graph of [Graph.lean](../Aaqdd/Graph.lean). The [optional product-chain artifact](../Aaqdd/Marginal.lean) uses a related projection argument on a different representation. The Cartesian deviation recurrence, interval rescaling argument, native memoization and cost analysis here are paper proofs.
 
-[measurement.cpp](../src/measurement.cpp) uses binary64 endpoints with local upward rounding and sign reversal for lower endpoints. For a lower square root it uses the upward result when its upward square is at most the input, and otherwise its predecessor. These calculations assume IEEE basic operations and square root honoring the dynamic mode, gradual underflow and strict compilation as configured by CMake. The mode is restored on return or exception. Unsupported rounding modes, invalid arguments and nonfinite arithmetic can raise exceptions. A positive mass near underflow can acquire a zero lower bound. Near cancellation even a point input can have a wide numerical enclosure.
-
-These safeguards concern queries on the stored coefficients. Prior gate calculations, graph reductions and later native evaluation have their own binary64 rounding. No theorem turns a nominal simulator run into a certified enclosure of the ideal circuit. A graph may even miss exact normalization because of rounding in stored gates. Use raw mass to inspect it and supply a justified error before inferring ideal probabilities. [Tests](../test/measurement_test.cpp) include all 27 masks on a shared three-level graph, dense Cartesian extrema, destructive interference, normalization and conditioning, a 128-qubit shared chain and rounding edge cases.
+[Measurement in C++](../src/measurement.cpp) uses the simulator's ordinary floating-point arithmetic. The intervals account for graph uncertainty and any supplied Euclidean error. Machine rounding is outside the model. [Tests](../test/measurement_test.cpp) include all 27 masks on a shared three-level graph, dense Cartesian extrema, destructive interference, normalization and conditioning, and a 128-qubit shared chain.
