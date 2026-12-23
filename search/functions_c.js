@@ -4,6 +4,6 @@ var searchData=
   ['postselect_1',['postselect',['../namespacemeasurement.html#a11eea4573a06526415be50e452f589ce',1,'measurement']]],
   ['powarray_2',['PowArray',['../classampl_1_1PowArray.html#ad8c0767eb6ba2babb267f6afbb83da70',1,'ampl::PowArray']]],
   ['powmatrix_3',['PowMatrix',['../classPowMatrix.html#a94208de9a7725dfd1d90e1e6f7a9ec35',1,'PowMatrix']]],
-  ['probability_4',['probability',['../namespacemeasurement.html#a1362c611d9c262e8070eb55e9c50b477',1,'measurement']]],
+  ['probability_4',['probability',['../namespacemeasurement.html#aa2a648af77a981b5cb51d3a9517b0477',1,'measurement']]],
   ['project_5',['project',['../namespacemeasurement.html#a1995735ce433512f527436bf6222eed7',1,'measurement']]]
 ];

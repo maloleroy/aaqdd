@@ -10,7 +10,7 @@ var searchData=
   ['powarray_3c_20interval_20_3e_7',['PowArray&lt; Interval &gt;',['../classampl_1_1PowArray.html',1,'ampl']]],
   ['powmatrix_8',['PowMatrix',['../classPowMatrix.html',1,'PowMatrix&lt; T &gt;'],['../classPowMatrix.html#a94208de9a7725dfd1d90e1e6f7a9ec35',1,'PowMatrix::PowMatrix()']]],
   ['powmatrix_3c_20absi_3a_3ainterval_20_3e_9',['PowMatrix&lt; absi::Interval &gt;',['../classPowMatrix.html',1,'']]],
-  ['probability_10',['probability',['../namespacemeasurement.html#a1362c611d9c262e8070eb55e9c50b477',1,'measurement']]],
+  ['probability_10',['probability',['../namespacemeasurement.html#aa2a648af77a981b5cb51d3a9517b0477',1,'measurement']]],
   ['project_11',['project',['../namespacemeasurement.html#a1995735ce433512f527436bf6222eed7',1,'measurement']]],
   ['proofs_20in_20lean_12',['Check the graph proofs in Lean',['../index.html#autotoc_md3',1,'']]]
 ];

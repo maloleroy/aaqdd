@@ -15,5 +15,6 @@ var classInterval =
     [ "operator==", "classInterval.html#a34de69da3d771c6ae2325feb88c4705e", null ],
     [ "operator^", "classInterval.html#a7a03cc7e7a5a08c46f62cd0c490587ca", null ],
     [ "operator|", "classInterval.html#abdbab3817bf63d997ce2ea205905b6b5", null ],
+    [ "squared_modulus", "classInterval.html#a20ec20d1765f50b6d29e5dd992405eaf", null ],
     [ "top_right", "classInterval.html#aa2078272bbe0f8bf350474f5996e8139", null ]
 ];

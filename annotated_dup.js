@@ -14,7 +14,6 @@ var annotated_dup =
       [ "Diagram", "classgateappliers_1_1Diagram.html", "classgateappliers_1_1Diagram" ]
     ] ],
     [ "measurement", "namespacemeasurement.html", [
-      [ "Bounds", "structmeasurement_1_1Bounds.html", null ],
       [ "Selection", "structmeasurement_1_1Selection.html", "structmeasurement_1_1Selection" ]
     ] ],
     [ "polar", null, [
