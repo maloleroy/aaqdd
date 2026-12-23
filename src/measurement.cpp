@@ -16,13 +16,6 @@ namespace
     using diagram::Diagram;
     using Pattern = std::string_view;
 
-    Real finite_value(Real x)
-    {
-        if (!std::isfinite(x))
-            throw std::overflow_error("Nonfinite measurement arithmetic");
-        return x;
-    }
-
     // Expand the norm before squaring it, even for the lower endpoint.
     RealInterval expand(RealInterval mass, Real radius)
     {
@@ -31,15 +24,7 @@ namespace
         const auto [lower, upper] = mass;
         const Real lo = std::max(0., std::sqrt(lower) - radius);
         const Real hi = std::sqrt(upper) + radius;
-        return {lo * lo, finite_value(hi * hi)};
-    }
-
-    const Interval &checked(const Interval &x)
-    {
-        if (x.min_real() > x.max_real() || x.min_imag() > x.max_imag() || !std::isfinite(x.min_real()) ||
-            !std::isfinite(x.max_real()) || !std::isfinite(x.min_imag()) || !std::isfinite(x.max_imag()))
-            throw std::invalid_argument("Invalid measurement weight");
-        return x;
+        return {lo * lo, hi * hi};
     }
 
     void validate(const Diagram &d, Pattern pattern)
@@ -63,16 +48,14 @@ namespace
         Interval &result = it->second;
         if (fresh)
             for (const auto &edge : pattern.front() == '0' ? d.left : d.right)
-                result = result + checked(edge.x) * amplitude(*edge.d, pattern.substr(1), cache);
+                result = result + edge.x * amplitude(*edge.d, pattern.substr(1), cache);
         return result;
     }
 
     RealInterval word_mass(const Diagram &d, Pattern pattern)
     {
         std::unordered_map<const Diagram *, Interval> cache;
-        const auto z = amplitude(d, pattern, cache);
-        const auto [lower, upper] = z.squared_modulus();
-        return {lower, finite_value(upper)};
+        return amplitude(d, pattern, cache).squared_modulus();
     }
 
     // Split a weight into its midpoint and componentwise uncertainty.
@@ -85,7 +68,6 @@ namespace
 
     Weight split(const Interval &x)
     {
-        checked(x);
         const Real a = std::midpoint(x.min_real(), x.max_real());
         const Real b = std::midpoint(x.min_imag(), x.max_imag());
         const Real u = std::max(a - x.min_real(), x.max_real() - a);
@@ -102,7 +84,7 @@ namespace
 
         Real nominal_mass() const
         {
-            return std::max(0., finite_value(gram.real()));
+            return std::max(0., gram.real());
         }
 
         RealInterval mass() const
@@ -117,8 +99,7 @@ namespace
     using Channels = std::array<Channel, 2>;
     using Pairs = std::unordered_map<const Diagram *, std::unordered_map<const Diagram *, Channels>>;
 
-    // Raw queries can skip a rejected side entirely, even if its squared
-    // norm would overflow. Only normalized queries need the complement.
+    // Only normalized queries need the complement.
     template <bool with_complement = false>
     const Channels &contract(const Diagram &a, const Diagram &b, Pattern pattern, Pairs &pairs)
     {
@@ -167,7 +148,7 @@ namespace
                 result[match && k].error += error[k] * error[k];
         }
         for (auto &channel : result)
-            channel.error = finite_value(std::sqrt(channel.error));
+            channel.error = std::sqrt(channel.error);
         return result;
     }
 
@@ -217,8 +198,7 @@ namespace
             {
                 if (edge.x == absi::zero)
                     continue;
-                const auto &x = checked(edge.x);
-                const auto weight = scale == absi::one ? x : x * scale;
+                const auto weight = scale == absi::one ? edge.x : edge.x * scale;
                 auto &child = copies[edge.d];
                 if (!child)
                     child = edge.d->height == 0
@@ -249,17 +229,17 @@ RealInterval measurement::l2_distance(const Diagram &a, const Diagram &b)
     const auto &left = contract(a, a, all, pairs)[1];
     const auto &right = contract(b, b, all, pairs)[1];
     const Real overlap = contract(a, b, all, pairs)[1].gram.real();
-    const Real squared = finite_value(left.nominal_mass() + right.nominal_mass() - 2 * overlap);
+    const Real squared = left.nominal_mass() + right.nominal_mass() - 2 * overlap;
     const Real distance = std::sqrt(std::max(0., squared));
     const Real error = left.error + right.error;
-    return {std::max(0., distance - error), finite_value(distance + error)};
+    return {std::max(0., distance - error), distance + error};
 }
 
 std::optional<RealInterval> measurement::probability(const Diagram &d, Pattern pattern, Real l2_error)
 {
     validate(d, pattern);
-    if (!std::isfinite(l2_error) || l2_error < 0)
-        throw std::invalid_argument("Expected a finite nonnegative L2 error");
+    if (l2_error < 0)
+        throw std::invalid_argument("Expected a nonnegative L2 error");
     return normalized(d, pattern, l2_error);
 }
 

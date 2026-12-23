@@ -31,7 +31,7 @@ int main()
 }
 ```
 
-Patterns have exactly one `0`, `1` or `?` per level, most significant bit first. The terminal takes the empty pattern. Queries assume a layered diagram with each edge pointing to a child exactly one level lower. The endpoints of an `absi::RealInterval` are ordered from lower to upper.
+Patterns have exactly one `0`, `1` or `?` per level, most significant bit first. The terminal takes the empty pattern. Queries assume valid Cartesian weights, finite arithmetic and a layered diagram with each edge pointing to a child exactly one level lower. The endpoints of an `absi::RealInterval` are ordered from lower to upper.
 
 | Query | Meaning |
 | --- | --- |
@@ -70,7 +70,7 @@ $$
 
 Split the defining sum by the common first bit, substitute both amplitude sums, and distribute the finite products. This gives the update, proving it by induction. The desired mass is the real diagonal at the root. Distinct basis words contribute orthogonally. Distinct edges on the same side contribute coherently. Two parallel edges of weights $1$ and $-1$ to the same unit child have mass zero, while summing the edge masses would give two. Replacing the minus sign by a plus sign gives mass four.
 
-The implementation memoizes **ordered pairs of node identities**. Raw mass queries skip disallowed sides, so a large weight on an excluded side cannot overflow the contraction. Normalized queries compute the accepted and rejected suffix sums together. Each pair of edges contributes to one parent class for each child class. The parent accepts exactly when both the current bit and the child class match. This partitions the words disjointly and avoids forming a rare event by subtracting nearly equal masses.
+The implementation memoizes **ordered pairs of node identities**. Raw mass queries skip disallowed sides. Normalized queries compute the accepted and rejected suffix sums together. Each pair of edges contributes to one parent class for each child class. The parent accepts exactly when both the current bit and the child class match. This partitions the words disjointly and avoids forming a rare event by subtracting nearly equal masses.
 
 **Conditioning.** If $M_S(v)>0$, multiply every retained root edge by the same real scalar $1/\sqrt{M_S(v)}$. Every path sees that factor exactly once, so the state is $P_Sv/\sqrt{M_S(v)}$, has norm one and is supported on $S$. At height zero the single outcome already has norm one. A zero mass is equivalent to every accepted amplitude vanishing, since each summand is nonnegative. There is then no normalized conditional state. Conditioning is selective. Ignoring the outcome of an actual measurement generally produces a mixed state, outside this pure-state API.
 
