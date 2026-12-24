@@ -17,7 +17,27 @@ static Diagram *new_height_1_diagram(const ampl::ConcreteState &state);
 template <typename T>
 static std::vector<T> merge_vectors_without_duplicates(std::vector<T> a, std::vector<T> b);
 
-static absi::Interval enclosure_side(Side s, Diagram &d);
+template <typename Node>
+static std::vector<Node *> next_layer(const std::vector<Node *> &parents)
+{
+    std::vector<Node *> children;
+    std::unordered_set<Node *> seen;
+    for (auto *node : parents)
+        for (const auto *side : {&node->left, &node->right})
+            for (const auto &edge : *side)
+                if (seen.insert(edge.d).second)
+                    children.push_back(edge.d);
+    return children;
+}
+
+Diagram::Layers Diagram::layers() const
+{
+    Layers levels(height + 1);
+    levels[height].push_back(this);
+    for (size_t h = height; h > 0; --h)
+        levels[h - 1] = next_layer(levels[h]);
+    return levels;
+}
 
 Diagram::Diagram(const size_t height) : height(height)
 {
@@ -70,17 +90,7 @@ Evaluation Diagram::evaluate()
 {
     // Check the output dimension before allocating level metadata.
     (void)size();
-    std::vector<std::vector<const Diagram *>> levels(height + 1);
-    levels[height].push_back(this);
-    for (size_t h = height; h > 0; --h)
-    {
-        std::unordered_set<const Diagram *> seen;
-        for (const auto *node : levels[h])
-            for (const auto *side : {&node->left, &node->right})
-                for (const auto &edge : *side)
-                    if (seen.insert(edge.d).second)
-                        levels[h - 1].push_back(edge.d);
-    }
+    const auto levels = layers();
 
     // Retain only adjacent layers of dense subvectors. Every shared child is
     // evaluated once, even when several additive edges reference it.
@@ -113,20 +123,18 @@ Evaluation Diagram::evaluate()
 
 Diagram *Diagram::clone() const
 {
-    if (height == 0)
-    {
-        return leaf;
-    }
-    auto d = new Diagram(height);
-    for (const auto &b : left)
-    {
-        d->lefto(b.d->clone(), b.x);
-    }
-    for (const auto &b : right)
-    {
-        d->righto(b.d->clone(), b.x);
-    }
-    return d;
+    std::unordered_map<const Diagram *, Diagram *> copies;
+    for (const auto &level : layers())
+        for (const auto *node : level)
+        {
+            auto *copy = node->height == 0 ? leaf : new Diagram(node->height);
+            copies.emplace(node, copy);
+            for (const auto &b : node->left)
+                copy->lefto(copies.at(b.d), b.x);
+            for (const auto &b : node->right)
+                copy->righto(copies.at(b.d), b.x);
+        }
+    return copies.at(this);
 }
 
 void Diagram::replace_contents(Diagram *replacement)
@@ -231,24 +239,7 @@ std::vector<Diagram *> Diagram::get_node_pointers_at_height(const size_t h) cons
     }
     std::vector<Diagram *> current = {const_cast<Diagram *>(this)};
     for (size_t current_height = height; current_height > h; --current_height)
-    {
-        std::vector<Diagram *> next;
-        std::unordered_set<Diagram *> seen;
-        for (auto *node : current)
-        {
-            for (const auto &branch : node->left)
-            {
-                if (seen.insert(branch.d).second)
-                    next.push_back(branch.d);
-            }
-            for (const auto &branch : node->right)
-            {
-                if (seen.insert(branch.d).second)
-                    next.push_back(branch.d);
-            }
-        }
-        current = std::move(next);
-    }
+        current = next_layer(current);
     return current;
 }
 
@@ -332,8 +323,8 @@ absi::Interval calculate_enclosure(Diagram &d)
     {
         return absi::one;
     }
-    absi::Interval l = enclosure_side(Side::Left, d);
-    absi::Interval r = enclosure_side(Side::Right, d);
+    absi::Interval l = d.enclosure_side(Side::Left);
+    absi::Interval r = d.enclosure_side(Side::Right);
     return l | r;
 }
 
@@ -458,15 +449,10 @@ Diagram::~Diagram()
     }
 }
 
-static absi::Interval enclosure_side(Side s, Diagram &d)
+absi::Interval Diagram::enclosure_side(Side s) const
 {
     absi::Interval rho = absi::zero;
-    for (Branch b : *d.children_of_side(s))
-    {
-        absi::Interval i = b.x;
-        auto j = b.d->enclosure();
-        auto p = i * j;
-        rho = rho + p;
-    }
+    for (const auto &b : s == Left ? left : right)
+        rho = rho + b.x * b.d->enclosure();
     return rho;
 }

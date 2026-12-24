@@ -79,11 +79,15 @@ namespace diagram
         /// @brief Children of side @p s
         Branches *children_of_side(Side s);
 
+        /// Reachable nodes by height in first-visit order, as in get_node_pointers_at_height.
+        using Layers = std::vector<std::vector<const Diagram *>>;
+        Layers layers() const;
+
         /// @brief Evaluate the diagram
         /// @return A mathematical vector (here a std::vector) of 2^n intervals
         Evaluation evaluate();
 
-        /// @brief Clone the diagram
+        /// @brief Clone the diagram preserving shared nodes and edge multiplicity.
         /// @return A new diagram with the same structure
         Diagram *clone() const;
 
@@ -130,6 +134,7 @@ namespace diagram
 
         /// @brief An interval that contains all the intervals of the evaluation.
         Interval enclosure();
+        Interval enclosure_side(Side side) const;
 
         /// @brief Calculate the memory usage of the diagram including all children
         /// Takes into account all sub-children diagrams but counts each node only once
