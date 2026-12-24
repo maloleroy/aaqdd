@@ -108,3 +108,5 @@ add_test(
           ${ANALYSIS_PYTHON} -m unittest discover -s tests -v
 )
 set_tests_properties(analysis_test PROPERTIES WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/analysis)
+# Keep OpenBLAS worker stacks within the isolated smoke test's address-space limit.
+set_tests_properties(analysis_test PROPERTIES ENVIRONMENT "OPENBLAS_NUM_THREADS=1")
