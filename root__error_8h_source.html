@@ -97,7 +97,7 @@ $(function(){initNavTree('root__error_8h_source.html','',''); });
 <div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="preprocessor">#pragma once</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span> </div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span><span class="preprocessor">#include &lt;<a class="code" href="selection_8h.html">selection.h</a>&gt;</span></div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include &lt;boost/multiprecision/cpp_int.hpp&gt;</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include &lt;gmpxx.h&gt;</span></div>
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#include &lt;functional&gt;</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="preprocessor">#include &lt;optional&gt;</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="preprocessor">#include &lt;string&gt;</span></div>
@@ -107,7 +107,7 @@ $(function(){initNavTree('root__error_8h_source.html','',''); });
 <div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span>{</div>
 <div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span>    <span class="keyword">using </span><a class="code hl_class" href="classdiagram_1_1Diagram.html">diagram::Diagram</a>;</div>
 <div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span>    <span class="keyword">using </span><a class="code hl_typedef" href="selection_8h.html#a263162369c777866fd33a314edc9ce21">selection::Groups</a>;</div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>    <span class="keyword">using </span>Rational = boost::multiprecision::cpp_rational;</div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>    <span class="keyword">using </span>Rational = mpq_class;</div>
 <div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span></div>
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno"><a class="line" href="namespaceroot__error.html#a9696bc0db5df661868fd7557217f4ecb">   19</a></span>    <span class="keyword">using </span><a class="code hl_typedef" href="namespaceroot__error.html#a9696bc0db5df661868fd7557217f4ecb">Visitor</a> = std::function&lt;void(<span class="keywordtype">size_t</span>, <span class="keywordtype">size_t</span>, <span class="keyword">const</span> Rational &amp;)&gt;;</div>
 <div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>    <span class="keywordtype">void</span> pair_bounds(<span class="keyword">const</span> <a class="code hl_class" href="classdiagram_1_1Diagram.html">Diagram</a> &amp;root, <span class="keywordtype">size_t</span> height, <span class="keyword">const</span> <a class="code hl_typedef" href="namespaceroot__error.html#a9696bc0db5df661868fd7557217f4ecb">Visitor</a> &amp;visit, <span class="keywordtype">bool</span> by_side = <span class="keyword">false</span>);</div>

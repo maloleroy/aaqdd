@@ -98,7 +98,7 @@ $(function(){initNavTree('index.html','',''); });
 <p>AAQDDs represent quantum state vectors as layered graphs with complex amplitudes on their edges. Outgoing edges on the same side add, and multiple parents can share a child. The C++ OpenQASM interpreter runs circuits on these graphs. Lean checks the mathematical correspondence between the graph algorithms and matrix evolution. <a href="doc/main.pdf">Theory notes</a></p>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md1"></a>
 Run a circuit in C++</h1>
-<p>The C++ build uses the Boost headers for exact rational merge scoring (<span class="tt">libboost-dev</span> on Debian or Ubuntu).</p>
+<p>Exact rational merge scoring requires GMP with C++ support (<span class="tt">libgmp-dev</span> on Debian or Ubuntu).</p>
 <div class="fragment"><div class="line">git submodule update --init --recursive</div>
 <div class="line">uv sync --project analysis --locked</div>
 <div class="line">cmake -S . -B build -GNinja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=clang++</div>
