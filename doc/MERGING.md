@@ -338,7 +338,7 @@ exclude the cost of comparing or copying prefixes. `rank` also stores and sorts 
 
 ### Even choosing among three nodes can solve Max-Cut
 
-Let a simple graph with $m\ge2$ vertices and at least one edge have
+Let a simple graph with $m\ge2$ vertices and $p\ge1$ edges have
 maximum cut size $K$. Use words $qxs$ with a selector bit $q$, $m$
 assignment bits $x$, and one suffix bit $s$. A path testing prescribed
 bits uses one unit edge on each allowed side, no edge on a forbidden
@@ -348,7 +348,7 @@ Use height-one nodes $a,b,c$ constant at $0,1,2$ respectively. For
 $q=0$, sum unit paths to $a$ testing $x_i\ne x_j$ for each graph edge
 $\{i,j\}$, using two paths for the two orientations. Each edge crossing
 the cut defined by $x$ activates one path. This row initially evaluates to
-zero. For an integer threshold $k$ between one and the number of edges,
+zero. For an integer threshold $1\le k\le p$,
 put $t=(2k-1)/3$. For $q=1$ use
 
 * on $x=0^m$, two paths giving $t b-(t/2)c$,
@@ -368,7 +368,7 @@ E_{bc}=3t/2=k-1/2.
 $$
 
 The pair $b,c$ is the unique optimum when $K\ge k$ and is never optimal
-otherwise. The reduction has size $O(m(1+\#\text{edges}))$ and uses only
+otherwise. The reduction has size $O(m(1+p))$ and uses only
 rational point coefficients. It works for either replacement rule.
 It also shows that scoring just $a,b$ decides the threshold by testing
 $E_{ab}\ge k$. Thus both problems are at least as hard as Max-Cut,
