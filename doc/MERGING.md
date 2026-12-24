@@ -7,7 +7,7 @@ $3/2$. Both results use the same replacement rule.
 
 The [C++ scorer](../include/root_error.h) operates on the simulator's
 `diagram::Diagram`. It lifts each finite binary64 endpoint to its exact
-rational value and performs the search with Boost.Multiprecision. Link
+rational value and performs the search with GMP's `mpq_class`. Link
 the `selection` target for scoring, or `reduction` to apply the merges.
 
 | Goal | Method | Guarantee |

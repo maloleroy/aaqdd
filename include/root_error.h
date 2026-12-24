@@ -1,7 +1,7 @@
 #pragma once
 
 #include <selection.h>
-#include <boost/multiprecision/cpp_int.hpp>
+#include <gmpxx.h>
 #include <functional>
 #include <optional>
 #include <string>
@@ -12,7 +12,7 @@ namespace root_error
 {
     using diagram::Diagram;
     using selection::Groups;
-    using Rational = boost::multiprecision::cpp_rational;
+    using Rational = mpq_class;
 
     /// Stream squared widening bounds in cut order, with constant work per
     /// pair after two graph passes. The visitor must leave the graph unchanged.

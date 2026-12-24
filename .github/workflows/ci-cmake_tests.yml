@@ -18,8 +18,8 @@ jobs:
       with:
         submodules: 'true'
 
-    - name: Install Boost headers
-      run: sudo apt-get update && sudo apt-get install -y libboost-dev
+    - name: Install GMP
+      run: sudo apt-get update && sudo apt-get install -y libgmp-dev
 
     - name: Setup Ninja
       uses: ashutoshvarma/setup-ninja@master

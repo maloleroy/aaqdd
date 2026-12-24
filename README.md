@@ -4,8 +4,8 @@ AAQDDs represent quantum state vectors as layered graphs with complex amplitudes
 
 ## Run a circuit in C++
 
-The C++ build uses the Boost headers for exact rational merge scoring
-(`libboost-dev` on Debian or Ubuntu).
+Exact rational merge scoring requires GMP with C++ support
+(`libgmp-dev` on Debian or Ubuntu).
 
 ```sh
 git submodule update --init --recursive

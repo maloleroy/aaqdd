@@ -54,10 +54,16 @@ target_link_libraries(measurement diagram)
 add_executable(measurement_test test/measurement_test.cpp)
 target_link_libraries(measurement_test measurement reduction gateappliers GTest::gtest_main)
 
-# Selection test
-find_package(Boost CONFIG REQUIRED)
+# Exact rational merge scoring
+find_path(GMPXX_INCLUDE_DIR gmpxx.h)
+find_library(GMPXX_LIBRARY gmpxx)
+find_library(GMP_LIBRARY gmp)
+if(NOT GMPXX_INCLUDE_DIR OR NOT GMPXX_LIBRARY OR NOT GMP_LIBRARY)
+  message(FATAL_ERROR "Install GMP with C++ support (libgmp-dev on Debian or Ubuntu)")
+endif()
 add_library(selection STATIC src/selection.cpp src/root_error.cpp)
-target_link_libraries(selection diagram Boost::headers)
+target_include_directories(selection SYSTEM PUBLIC ${GMPXX_INCLUDE_DIR})
+target_link_libraries(selection PUBLIC diagram ${GMPXX_LIBRARY} ${GMP_LIBRARY})
 add_executable(selection_test test/selection_test.cpp)
 target_link_libraries(selection_test selection GTest::gtest_main)
 
