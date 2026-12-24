@@ -5,7 +5,7 @@ var searchData=
   ['randomize_5fstate_2',['randomize_state',['../namespaceampl.html#a3b691c9223bde65823e064209aac1e05',1,'ampl']]],
   ['rank_3',['rank',['../namespaceroot__error.html#a30aaa9b72d84a71b896e8ebf54f1a077',1,'root_error']]],
   ['read_2eh_4',['read.h',['../read_8h.html',1,'']]],
-  ['real_5',['Real',['../namespaceampl.html#a39432721f2873136f1231b7ef052a522',1,'ampl::Real'],['../namespacecartesian.html#a39432721f2873136f1231b7ef052a522',1,'cartesian::Real']]],
+  ['real_5',['Real',['../namespaceampl.html#a39432721f2873136f1231b7ef052a522',1,'ampl::Real'],['../namespacecartesian.html#a39432721f2873136f1231b7ef052a522',1,'cartesian::Real'],['../namespaceroot__error.html#a39432721f2873136f1231b7ef052a522',1,'root_error::Real']]],
   ['rebuild_5fparent_5flinks_6',['rebuild_parent_links',['../classdiagram_1_1Diagram.html#aca3b329f4a491bed4c232bfe0f6b5d15',1,'diagram::Diagram::rebuild_parent_links()'],['../classgateappliers_1_1Diagram.html#aca3b329f4a491bed4c232bfe0f6b5d15',1,'gateappliers::Diagram::rebuild_parent_links()'],['../classreduction_1_1Diagram.html#aca3b329f4a491bed4c232bfe0f6b5d15',1,'reduction::Diagram::rebuild_parent_links()'],['../classroot__error_1_1Diagram.html#aca3b329f4a491bed4c232bfe0f6b5d15',1,'root_error::Diagram::rebuild_parent_links()'],['../classselection_1_1Diagram.html#aca3b329f4a491bed4c232bfe0f6b5d15',1,'selection::Diagram::rebuild_parent_links()']]],
   ['reduction_7',['reduction',['../namespacereduction.html',1,'']]],
   ['reduction_2eh_8',['reduction.h',['../reduction_8h.html',1,'']]],

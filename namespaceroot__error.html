@@ -99,30 +99,30 @@ $(function(){initNavTree('namespaceroot__error.html','',''); });
 Classes</h2></td></tr>
 <tr class="memitem:Options" id="r_Options"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structroot__error_1_1Options.html">Options</a></td></tr>
 <tr class="memitem:Score" id="r_Score"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structroot__error_1_1Score.html">Score</a></td></tr>
-<tr class="memitem:Point" id="r_Point"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structroot__error_1_1Point.html">Point</a></td></tr>
 <tr class="memitem:Diagram" id="r_Diagram"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classroot__error_1_1Diagram.html">Diagram</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A general-purpose abstract-interpreted additive diagram.  <a href="classroot__error_1_1Diagram.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
-<tr class="memitem:acf3fe9bdfde6777bf03a0a9fcd090bfc" id="r_acf3fe9bdfde6777bf03a0a9fcd090bfc"><td class="memItemLeft" align="right" valign="top"><a id="acf3fe9bdfde6777bf03a0a9fcd090bfc" name="acf3fe9bdfde6777bf03a0a9fcd090bfc"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>Rational</b> = mpq_class</td></tr>
-<tr class="memitem:a9696bc0db5df661868fd7557217f4ecb" id="r_a9696bc0db5df661868fd7557217f4ecb"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9696bc0db5df661868fd7557217f4ecb">Visitor</a> = std::function&lt;void(size_t, size_t, const Rational &amp;)&gt;</td></tr>
-<tr class="memitem:aba7d0dd0e8bbba675284fc26f09bc6d8" id="r_aba7d0dd0e8bbba675284fc26f09bc6d8"><td class="memItemLeft" align="right" valign="top"><a id="aba7d0dd0e8bbba675284fc26f09bc6d8" name="aba7d0dd0e8bbba675284fc26f09bc6d8"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>Matrix</b> = std::vector&lt;std::vector&lt;<a class="el" href="structroot__error_1_1Point.html">Point</a>&gt;&gt;</td></tr>
+<tr class="memitem:a89c7a3804e60e16ad74da9d24a7e171c" id="r_a89c7a3804e60e16ad74da9d24a7e171c"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a89c7a3804e60e16ad74da9d24a7e171c">Visitor</a> = std::function&lt;void(size_t, size_t, <a class="el" href="namespaceampl.html#a39432721f2873136f1231b7ef052a522">Real</a>)&gt;</td></tr>
+<tr class="memitem:ad2115c0349fdc8f554653b22d8accc21" id="r_ad2115c0349fdc8f554653b22d8accc21"><td class="memItemLeft" align="right" valign="top"><a id="ad2115c0349fdc8f554653b22d8accc21" name="ad2115c0349fdc8f554653b22d8accc21"></a>
+using&#160;</td><td class="memItemRight" valign="bottom"><b>Matrix</b> = <a class="el" href="classPowMatrix.html">PowMatrix</a>&lt;<a class="el" href="namespaceampl.html#ad48e9b6b4577c5936f3459f599550b01">ampl::Amplitude</a>&gt;</td></tr>
+<tr class="memitem:a39432721f2873136f1231b7ef052a522" id="r_a39432721f2873136f1231b7ef052a522"><td class="memItemLeft" align="right" valign="top"><a id="a39432721f2873136f1231b7ef052a522" name="a39432721f2873136f1231b7ef052a522"></a>
+typedef double&#160;</td><td class="memItemRight" valign="bottom"><b>Real</b></td></tr>
+<tr class="memdesc:a39432721f2873136f1231b7ef052a522"><td class="mdescLeft">&#160;</td><td class="mdescRight">A class used to compute on real numbers. <br /></td></tr>
 <tr class="memitem:a263162369c777866fd33a314edc9ce21" id="r_a263162369c777866fd33a314edc9ce21"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a263162369c777866fd33a314edc9ce21">Groups</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a5ed4f5ce1fa71162a869f8d71fcf79b0" id="r_a5ed4f5ce1fa71162a869f8d71fcf79b0"><td class="memItemLeft" align="right" valign="top"><a id="a5ed4f5ce1fa71162a869f8d71fcf79b0" name="a5ed4f5ce1fa71162a869f8d71fcf79b0"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>pair_bounds</b> (const <a class="el" href="classdiagram_1_1Diagram.html">Diagram</a> &amp;root, size_t height, const <a class="el" href="#a9696bc0db5df661868fd7557217f4ecb">Visitor</a> &amp;visit, bool by_side=false)</td></tr>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>pair_bounds</b> (const <a class="el" href="classdiagram_1_1Diagram.html">Diagram</a> &amp;root, size_t height, const <a class="el" href="#a89c7a3804e60e16ad74da9d24a7e171c">Visitor</a> &amp;visit, bool by_side=false)</td></tr>
 <tr class="memitem:ab6540a2622c2da5d50e8b196a96402fc" id="r_ab6540a2622c2da5d50e8b196a96402fc"><td class="memItemLeft" align="right" valign="top"><a id="ab6540a2622c2da5d50e8b196a96402fc" name="ab6540a2622c2da5d50e8b196a96402fc"></a>
 <a class="el" href="structroot__error_1_1Score.html">Score</a>&#160;</td><td class="memItemRight" valign="bottom"><b>score</b> (const <a class="el" href="classdiagram_1_1Diagram.html">Diagram</a> &amp;root, size_t height, const <a class="el" href="selection_8h.html#a263162369c777866fd33a314edc9ce21">Groups</a> &amp;groups, <a class="el" href="structroot__error_1_1Options.html">Options</a> options={})</td></tr>
 <tr class="memitem:a30aaa9b72d84a71b896e8ebf54f1a077" id="r_a30aaa9b72d84a71b896e8ebf54f1a077"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structroot__error_1_1Score.html">Score</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a30aaa9b72d84a71b896e8ebf54f1a077">rank</a> (const <a class="el" href="classdiagram_1_1Diagram.html">Diagram</a> &amp;root, size_t height, <a class="el" href="structroot__error_1_1Options.html">Options</a> options={}, std::optional&lt; size_t &gt; width=std::nullopt)</td></tr>
-<tr class="memitem:a98790067418e1392e0bc749950477658" id="r_a98790067418e1392e0bc749950477658"><td class="memItemLeft" align="right" valign="top">Rational&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a98790067418e1392e0bc749950477658">final_error_sq</a> (const <a class="el" href="classdiagram_1_1Diagram.html">Diagram</a> &amp;reference, const <a class="el" href="classdiagram_1_1Diagram.html">Diagram</a> &amp;result, const Matrix &amp;matrix, bool widening=false)</td></tr>
+<tr class="memitem:a51087928895fe9fc044a0e423b421956" id="r_a51087928895fe9fc044a0e423b421956"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespaceampl.html#a39432721f2873136f1231b7ef052a522">Real</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a51087928895fe9fc044a0e423b421956">final_error_sq</a> (const <a class="el" href="classdiagram_1_1Diagram.html">Diagram</a> &amp;reference, const <a class="el" href="classdiagram_1_1Diagram.html">Diagram</a> &amp;result, const Matrix &amp;matrix, bool widening=false)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Root error for a single cut. Treat the finite binary64 endpoints stored in <a class="el" href="classroot__error_1_1Diagram.html" title="A general-purpose abstract-interpreted additive diagram.">Diagram</a> as exact rationals. Bounds exclude rounding during native reduction. </p>
+<div class="textblock"><p>Root error for a single cut, in the simulator's binary64 arithmetic. Bounds are estimates subject to rounding, including during search. </p>
 </div><a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
 <a id="a263162369c777866fd33a314edc9ce21" name="a263162369c777866fd33a314edc9ce21"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a263162369c777866fd33a314edc9ce21">&#9670;&#160;</a></span>Groups</h2>
@@ -139,14 +139,14 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>pair_bounds</b> (cons
 
 </div>
 </div>
-<a id="a9696bc0db5df661868fd7557217f4ecb" name="a9696bc0db5df661868fd7557217f4ecb"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9696bc0db5df661868fd7557217f4ecb">&#9670;&#160;</a></span>Visitor</h2>
+<a id="a89c7a3804e60e16ad74da9d24a7e171c" name="a89c7a3804e60e16ad74da9d24a7e171c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a89c7a3804e60e16ad74da9d24a7e171c">&#9670;&#160;</a></span>Visitor</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">using <a class="el" href="#a9696bc0db5df661868fd7557217f4ecb">root_error::Visitor</a> = std::function&lt;void(size_t, size_t, const Rational &amp;)&gt;</td>
+          <td class="memname">using <a class="el" href="#a89c7a3804e60e16ad74da9d24a7e171c">root_error::Visitor</a> = std::function&lt;void(size_t, size_t, <a class="el" href="namespaceampl.html#a39432721f2873136f1231b7ef052a522">Real</a>)&gt;</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -155,14 +155,14 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>pair_bounds</b> (cons
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
-<a id="a98790067418e1392e0bc749950477658" name="a98790067418e1392e0bc749950477658"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a98790067418e1392e0bc749950477658">&#9670;&#160;</a></span>final_error_sq()</h2>
+<a id="a51087928895fe9fc044a0e423b421956" name="a51087928895fe9fc044a0e423b421956"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a51087928895fe9fc044a0e423b421956">&#9670;&#160;</a></span>final_error_sq()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">Rational root_error::final_error_sq </td>
+          <td class="memname"><a class="el" href="namespaceampl.html#a39432721f2873136f1231b7ef052a522">Real</a> root_error::final_error_sq </td>
           <td>(</td>
           <td class="paramtype">const <a class="el" href="classdiagram_1_1Diagram.html">Diagram</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>reference</em></span>, </td>
         </tr>
@@ -215,7 +215,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>pair_bounds</b> (cons
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Rank pairs, or partitions to the requested width, by increasing upper bound. Ties use lexicographic cut indices. Exact search can be exponential. </p>
+<p>Rank pairs, or partitions to the requested width, by increasing upper bound. Ties use lexicographic cut indices. Unlimited search can be exponential. </p>
 
 </div>
 </div>

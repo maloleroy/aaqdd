@@ -98,7 +98,6 @@ $(function(){initNavTree('index.html','',''); });
 <p>AAQDDs represent quantum state vectors as layered graphs with complex amplitudes on their edges. Outgoing edges on the same side add, and multiple parents can share a child. The C++ OpenQASM interpreter runs circuits on these graphs. Lean checks the mathematical correspondence between the graph algorithms and matrix evolution. <a href="doc/main.pdf">Theory notes</a></p>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md1"></a>
 Run a circuit in C++</h1>
-<p>Exact rational merge scoring requires GMP with C++ support (<span class="tt">libgmp-dev</span> on Debian or Ubuntu).</p>
 <div class="fragment"><div class="line">git submodule update --init --recursive</div>
 <div class="line">uv sync --project analysis --locked</div>
 <div class="line">cmake -S . -B build -GNinja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=clang++</div>
@@ -128,7 +127,7 @@ Run a circuit in C++</h1>
 </table>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
 Choose merges in C++</h1>
-<p>The root error scorer ranks pairs or partitions of one diagram level. Pass <span class="tt"><a class="el" href="selection_8h.html#acc252c6649511c21e22b3ba732769528a6de9012e0020e27596719fce8587efba">selection::MIN_ROOT_BOUND</a></span> to <span class="tt"><a class="el" href="namespacereduction.html#af28a577a5ea3a2fb68805047cd8ae2bf" title="Caps every nonterminal level of a diagram at max_nodes nodes.">reduction::max_nodes_per_level</a></span> to minimize a bound on output widening. The default remains <span class="tt"><a class="el" href="selection_8h.html#acc252c6649511c21e22b3ba732769528af0f686d8422d197eb6d4eb3d46a43918">selection::MIN_IMPRECISION</a></span>.</p>
+<p>The root error scorer ranks pairs or partitions of one diagram level. Pass <span class="tt"><a class="el" href="selection_8h.html#acc252c6649511c21e22b3ba732769528a6de9012e0020e27596719fce8587efba">selection::MIN_ROOT_BOUND</a></span> to <span class="tt"><a class="el" href="namespacereduction.html#af28a577a5ea3a2fb68805047cd8ae2bf" title="Caps every nonterminal level of a diagram at max_nodes nodes.">reduction::max_nodes_per_level</a></span> to minimize the estimated upper bound on output widening. Scoring uses the simulator's double precision. The default remains <span class="tt"><a class="el" href="selection_8h.html#acc252c6649511c21e22b3ba732769528af0f686d8422d197eb6d4eb3d46a43918">selection::MIN_IMPRECISION</a></span>.</p>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
 Measure a graph in C++</h1>
 <p>The measurement library accepts patterns such as <span class="tt">1?0</span> for a partial computational-basis outcome. It computes mass and probability bounds, projects or conditions the state, and bounds the Euclidean error between two graphs without expanding the state vector. Link the <span class="tt"><a class="el" href="namespacemeasurement.html">measurement</a></span> target and include <a href="include/measurement.h">measurement.h</a>.</p>

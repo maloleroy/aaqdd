@@ -6,7 +6,7 @@ var classselection_1_1Diagram =
     [ "clone", "classselection_1_1Diagram.html#a90581448813b65051d32222e10e5a5f7", null ],
     [ "count_nodes_at_height", "classselection_1_1Diagram.html#a7513f5a9e2a5f88d501ea40fd8b2ff3d", null ],
     [ "enclosure", "classselection_1_1Diagram.html#a526eeef7686212d737b8b6411a212267", null ],
-    [ "evaluate", "classselection_1_1Diagram.html#a61be4c7bc2502073b1c1591f6d8a6ca9", null ],
+    [ "evaluate", "classselection_1_1Diagram.html#ae648faf8267a14bac3d4e956717b5930", null ],
     [ "forget_child", "classselection_1_1Diagram.html#a3b9f93629b237012cb9f3985164c002a", null ],
     [ "get_node_pointers_at_height", "classselection_1_1Diagram.html#ac74658f2fde1ae7d01f25cceabad56d6", null ],
     [ "lefto", "classselection_1_1Diagram.html#a2d775faaa0dd484517c2ef44b8312553", null ],

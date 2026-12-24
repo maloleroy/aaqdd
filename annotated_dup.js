@@ -30,7 +30,6 @@ var annotated_dup =
     [ "root_error", "namespaceroot__error.html", [
       [ "Options", "structroot__error_1_1Options.html", "structroot__error_1_1Options" ],
       [ "Score", "structroot__error_1_1Score.html", "structroot__error_1_1Score" ],
-      [ "Point", "structroot__error_1_1Point.html", null ],
       [ "Diagram", "classroot__error_1_1Diagram.html", "classroot__error_1_1Diagram" ]
     ] ],
     [ "selection", null, [

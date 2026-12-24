@@ -13,7 +13,6 @@ var hierarchy =
     [ "polar::Interval", "classpolar_1_1Interval.html", null ],
     [ "selection::Mergees", "structselection_1_1Mergees.html", null ],
     [ "root_error::Options", "structroot__error_1_1Options.html", null ],
-    [ "root_error::Point", "structroot__error_1_1Point.html", null ],
     [ "polar::PositiveInterval", "classpolar_1_1PositiveInterval.html", null ],
     [ "ampl::PowArray&lt; T &gt;", "classampl_1_1PowArray.html", null ],
     [ "PowMatrix&lt; T &gt;", "classPowMatrix.html", null ],
