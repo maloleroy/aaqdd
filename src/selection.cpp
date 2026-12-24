@@ -1,4 +1,5 @@
 #include <selection.h>
+#include <root_error.h>
 
 #include <algorithm>
 #include <limits>
@@ -79,6 +80,22 @@ namespace
     }
 }
 
+void selection::validate_groups(const Groups &groups, size_t count)
+{
+    std::vector<bool> used(count);
+    for (const auto &group : groups)
+    {
+        if (group.size() < 2)
+            throw std::invalid_argument("Each merge needs at least two nodes");
+        for (auto index : group)
+        {
+            if (index >= count || used[index])
+                throw std::invalid_argument("Expected disjoint groups of valid cut indices");
+            used[index] = true;
+        }
+    }
+}
+
 selection::Mergees selection::get_mergees_at_height(
     const size_t h,
     const Diagram *d,
@@ -111,6 +128,21 @@ selection::Mergees selection::get_mergees_at_height(
         return choose_extreme(candidates, reachable_nodes, true);
     case MIN_NODES:
         return choose_extreme(candidates, reachable_nodes, false);
+    case MIN_ROOT_BOUND:
+    {
+        double minimum = std::numeric_limits<double>::infinity();
+        Mergees best{candidates[0], candidates[1]};
+        root_error::pair_bounds(*d, h,
+                                [&](size_t i, size_t j, double bound)
+                                {
+                                    if (bound < minimum)
+                                    {
+                                        minimum = bound;
+                                        best = {candidates[i], candidates[j]};
+                                    }
+                                });
+        return best;
+    }
     case MIN_IMPRECISION:
     {
         selection::Mergees best{candidates[0], candidates[1]};

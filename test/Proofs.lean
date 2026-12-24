@@ -61,9 +61,29 @@ import Aaqdd
 #guard_msgs in
 #print axioms Aaqdd.Graph.forceMerge_sound
 
+/-- info: 'Aaqdd.Graph.forceMerge_distance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Aaqdd.Graph.forceMerge_distance
+
+/-- info: 'Aaqdd.Graph.sideMerge_bounds' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Aaqdd.Graph.sideMerge_bounds
+
+/-- info: 'Aaqdd.Box.movement_criterion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Aaqdd.Box.movement_criterion
+
+/-- info: 'Aaqdd.Graph.total_movement' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Aaqdd.Graph.total_movement
+
 /-- info: 'Aaqdd.Graph.DAG.chain_sound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms Aaqdd.Graph.DAG.chain_sound
+
+/-- info: 'Aaqdd.Graph.unitaryCircuit_distance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms Aaqdd.Graph.unitaryCircuit_distance
 
 /-- info: 'Aaqdd.Graph.unitaryCircuit_enclosed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in

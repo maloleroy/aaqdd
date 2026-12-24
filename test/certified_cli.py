@@ -1,7 +1,6 @@
 """Check the native CLI against an independent dense complex state evolution."""
 
 import cmath
-from fractions import Fraction
 import math
 from pathlib import Path
 import subprocess
@@ -9,6 +8,12 @@ import tempfile
 import unittest
 
 BINARY = Path(__file__).resolve().parents[1] / ".lake/build/bin/aaqdd-cert"
+
+
+def parse_number(value: str) -> float:
+    """Read an integer or a ratio printed by the Lean CLI."""
+    numerator, _, denominator = value.partition("/")
+    return float(numerator) / float(denominator or "1")
 
 
 def dense(n, gates):
@@ -52,16 +57,18 @@ class CertifiedCLI(unittest.TestCase):
                     ).splitlines()
                     rows = dict(line.split(" ", 1) for line in words)
                     self.assertLessEqual(int(rows["terms"]), budget)
-                    def component(key):
-                        a, b = map(Fraction, rows[key].split())
-                        return float(a) + float(b) * math.sqrt(2)
+
+                    def component(key: str) -> float:
+                        a, b = map(parse_number, rows[key].split())
+                        return a + b * math.sqrt(2)
+
                     center = complex(component("real"), component("imag"))
-                    radius = Fraction(rows["radius"])
-                    lo, hi = map(Fraction, rows["probability"].split())
+                    radius = parse_number(rows["radius"])
+                    lo, hi = map(parse_number, rows["probability"].split())
                     self.assertLessEqual(lo - 1e-14, abs(exact)**2)
                     self.assertLessEqual(abs(exact)**2, hi + 1e-14)
                     squared_error += abs(center - exact)**2
-                self.assertLessEqual(math.sqrt(squared_error), float(radius) + 1e-14)
+                self.assertLessEqual(math.sqrt(squared_error), radius + 1e-14)
                 if budget == 64:
                     self.assertEqual(radius, 0)
                 else:
@@ -78,7 +85,7 @@ class CertifiedCLI(unittest.TestCase):
                     rows = dict(line.split(" ", 1) for line in subprocess.check_output(
                         [BINARY, "3", str(budget), circuit, mask], text=True
                     ).splitlines())
-                    lo, hi = map(Fraction, rows["probability"].split())
+                    lo, hi = map(parse_number, rows["probability"].split())
                     mass = sum(abs(z)**2 for j, z in enumerate(vector)
                                if all(b == "?" or b == v for b, v in zip(mask, f"{j:03b}")))
                     self.assertLessEqual(lo - 1e-14, mass)

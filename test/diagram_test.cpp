@@ -87,7 +87,9 @@ TEST_F(DiagramTest, cloning)
     eig0->lefto(leaf);
     dgm->lefto(eig0);
     dgm->righto(eig0);
-    auto clone = dgm->clone();
+    std::unique_ptr<Diagram> clone(dgm->clone());
+    EXPECT_EQ(clone->left.front().d, clone->right.front().d);
+    EXPECT_NE(clone->left.front().d, eig0);
     auto dgm_eval = dgm->evaluate();
     auto clone_eval = clone->evaluate();
     for (auto i = 0; i < dgm_eval.size(); i++)

@@ -32,6 +32,10 @@ cx q[0],q[1];
 | `@memory`, `@describe` | Simulate queued gates and report structural bytes or graph statistics. |
 | `@build`, `@list`, `@eval`, `@help` | Build the initial diagram, list queued actions, evaluate, or show command help. |
 
+## Choose merges in C++
+
+The [root error scorer](doc/MERGING.md) ranks pairs or partitions of one diagram level. Pass `selection::MIN_ROOT_BOUND` to `reduction::max_nodes_per_level` to minimize the estimated upper bound on output widening. Scoring uses the simulator's double precision. The default remains `selection::MIN_IMPRECISION`.
+
 ## Measure a graph in C++
 
 The [measurement library](doc/MEASUREMENT.md) accepts patterns such as `1?0` for a partial computational-basis outcome. It computes mass and probability bounds, projects or conditions the state, and bounds the Euclidean error between two graphs without expanding the state vector. Link the `measurement` target and include [measurement.h](include/measurement.h).

@@ -14,8 +14,11 @@ The proofs use the layered graph in [Graph.lean](../Aaqdd/Graph.lean). Each laye
 | X, phase, global phase | `flip_correct`, `phase_correct`, `globalPhase_correct` | [apply_x, apply_phase and apply_gphase](../src/gateappliers.cpp) |
 | Routed gate | `routed_gate_correct`, `permuted_mulVec` | [apply_gate_to_qubits and reorder_basis_index](../src/gateappliers.cpp) |
 | Componentwise enclosure and shared-node replacement | `DAG.radiusBox_sound`, `redirect_sound`, `forceMerge_sound` | [Diagram::enclosure and replace_nodes_at_height](../src/diagram.cpp), [force_merge](../src/reduction.cpp) |
+| Bound the increase at the root of a Cartesian merge | `Box.movement_criterion`, `redirect_error`, `forceMerge_error`, `forceMerge_distance` | [Quantitative graph proofs](../Aaqdd/GraphMerge.lean) for the uniform merge |
+| Tighten a merge or transport its error | `sideMerge_bounds`, `total_movement` | [GraphMerge](../Aaqdd/GraphMerge.lean) proves containment for separate left and right boxes and exact propagation of endpoint movements through rows with point weights. |
 | Preserve evaluated coefficients | `DAG.prune_exact`, `repack_exact` | [cut_dead_branches and CoefficientTable](../src/reduction.cpp) |
 | Enclose a circuit after large-state widening | `unitaryCircuit_enclosed` | [enclose_normalized_state](../src/reduction.cpp), [QasmContext::simulate](../src/qasm/context.cpp) |
+| Bound the error of one point after exact unitary evolution | `unitaryCircuit_distance` | [GraphNorm](../Aaqdd/GraphNorm.lean) bounds each final amplitude using the sum of initial squared error bounds. |
 
 The gate proof splits the matrix sum by input side. The graph rewrite independently constructs one edge list per quadrant and recurses on child rows. At scalar blocks it scales the incoming coefficient and reuses the suffix. Additive contraction moves the matrix sum through each unchanged ancestor. The matrix specification uses explicit Kronecker deltas to hold the prefix and suffix fixed. The circuit theorem multiplies the resulting embedded matrices in execution order.
 
@@ -36,7 +39,9 @@ Taking the coordinatewise product of evaluated intervals forgets correlations. A
 
 The C++ polar interval API measures angles in half-turns. Its `enclosing_sum` implements the disk formula. For example, two point operands $1$ and $-1$ give a disk of radius $2$. The standalone `operator+` also provides a scalar shortcut when both operands are singleton real values. The graph's associativity proof uses `enclosing_sum`. The OpenQASM simulator uses Cartesian intervals. [Polar implementation](../src/absi/polar.cpp) · [Simulator interval type](../include/absi.h)
 
-The checked statements use exact arithmetic. Native tests exercise binary64 operations, graph ownership, the routing planner, and the budget loop. The route theorem takes a supplied ladder and the merge theorem permits any selected pair. Centering and error-estimation proposals in the notes have separate proof obligations.
+The [merge selection note](MERGING.md) develops the error criterion, a fast bound for all pairs, exact search on a single cut and guarantees for later gates.
+
+The checked statements use exact arithmetic. Native tests exercise binary64 operations, graph ownership, the routing planner, and the budget loop. The route theorem takes a supplied ladder and the merge theorem permits any selected pair. The Cartesian error proof bounds each new amplitude's distance to the old rectangle at the same word. It uses a uniform additive budget for each replaced node and propagates the budgets through every ancestor. Centering and other error-estimation proposals in the notes have separate proof obligations.
 
 [GraphMeasurement.lean](../Aaqdd/GraphMeasurement.lean) checks the general additive graph's projected amplitudes and Gram recurrence. It also checks probability bounds from a supplied final Euclidean error. The [measurement note](MEASUREMENT.md) separately derives the Cartesian graph error recurrence, conditional interval scaling and operation counts.
 

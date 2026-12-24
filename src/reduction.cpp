@@ -19,15 +19,20 @@ namespace
         return result;
     }
 
-    Diagram *uniform_enclosure(size_t height, const absi::Interval &enclosure)
+    Diagram *uniform_enclosure(size_t height, const Interval &left, const Interval &right)
     {
         auto *result = new Diagram(height);
-        if (enclosure == absi::zero)
+        if (left == absi::zero && right == absi::zero)
             return result;
         auto *child = uniform_ones(height - 1);
-        result->lefto(child, enclosure);
-        result->righto(child, enclosure);
+        result->lefto(child, left);
+        result->righto(child, right);
         return result;
+    }
+
+    Diagram *uniform_enclosure(size_t height, const Interval &box)
+    {
+        return uniform_enclosure(height, box, box);
     }
 
     // Index coefficient rows by a binary prefix. Across the middle qubit,
@@ -156,7 +161,7 @@ void reduction::enclose_normalized_state(Diagram *d)
     d->replace_contents(uniform_enclosure(d->height, absi::unit_box));
 }
 
-Diagram *reduction::force_merge(const Diagram &a, const Diagram &b)
+Diagram *reduction::force_merge(const Diagram &a, const Diagram &b, bool by_side)
 {
     if (a.height != b.height)
         throw std::invalid_argument("Trying to merge diagrams with different heights");
@@ -167,7 +172,34 @@ Diagram *reduction::force_merge(const Diagram &a, const Diagram &b)
     // so it is the sound general join for additive diagrams.
     if (a.height == 0)
         return new Diagram(0);
+    if (by_side)
+        return uniform_enclosure(a.height,
+                                 a.enclosure_side(diagram::Left) | b.enclosure_side(diagram::Left),
+                                 a.enclosure_side(diagram::Right) | b.enclosure_side(diagram::Right));
     auto &mutable_a = const_cast<Diagram &>(a);
     auto &mutable_b = const_cast<Diagram &>(b);
     return uniform_enclosure(a.height, mutable_a.enclosure() | mutable_b.enclosure());
+}
+
+std::unique_ptr<Diagram> reduction::apply_groups(const Diagram &root, size_t height,
+                                                 const selection::Groups &groups, bool by_side)
+{
+    if (height == 0 || height >= root.height)
+        throw std::invalid_argument("Choose a positive height below the root");
+    std::unique_ptr<Diagram> result(root.clone());
+    const auto cut = result->get_node_pointers_at_height(height);
+    selection::validate_groups(groups, cut.size());
+    // Successive hulls on one level give the same enclosure as one group hull.
+    for (const auto &group : groups)
+    {
+        auto *merged = cut[group.front()];
+        for (size_t i = 1; i < group.size(); ++i)
+        {
+            auto *next = cut[group[i]];
+            auto *joined = force_merge(*merged, *next, by_side);
+            result->replace_nodes_at_height(height, merged, next, joined);
+            merged = joined;
+        }
+    }
+    return result;
 }
