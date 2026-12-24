@@ -43,4 +43,4 @@ namespace measurement
     /// Enclose the projected state divided by its norm. Normalized uses the
     /// complementary event too and throws domain_error for inconsistent bounds.
     Selection postselect(const diagram::Diagram &d, std::string_view pattern, Input input = Input::Arbitrary);
-} // namespace measurement
+}

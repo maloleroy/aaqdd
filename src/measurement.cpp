@@ -212,7 +212,7 @@ namespace
         }
         return result;
     }
-} // namespace
+}
 
 RealInterval measurement::mass(const Diagram &d, Pattern pattern)
 {

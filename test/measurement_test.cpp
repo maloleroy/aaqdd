@@ -429,4 +429,4 @@ namespace
         expect_bounds(measurement::mass(d, "0"), .1 * .1, .1 * .1);
         expect_bounds(measurement::mass(d, "?"), .1 * .1, .1 * .1);
     }
-} // namespace
+}
