@@ -11,5 +11,6 @@ var dir_d44c64559bbebec7f509842c48db8b23 =
     [ "powmatrix.h", "powmatrix_8h_source.html", null ],
     [ "qasm.h", "qasm_8h.html", "qasm_8h" ],
     [ "reduction.h", "reduction_8h.html", "reduction_8h" ],
+    [ "root_error.h", "root__error_8h_source.html", null ],
     [ "selection.h", "selection_8h.html", "selection_8h" ]
 ];

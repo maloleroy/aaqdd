@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['value_0',['value',['../classPowMatrix.html#a4dfebe1d85bc1bea2a1e4fa9788d7498',1,'PowMatrix']]]
+  ['to_5fstring_0',['to_string',['../namespaceampl.html#ad8308fd980b9bcbc3df1d71e48b66f8d',1,'ampl']]]
 ];

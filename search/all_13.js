@@ -7,5 +7,6 @@ var searchData=
   ['variableerror_4',['VariableError',['../classVariableError.html',1,'']]],
   ['variables_2eh_5',['variables.h',['../variables_8h.html',1,'']]],
   ['variablestorage_6',['VariableStorage',['../classVariableStorage.html',1,'']]],
-  ['versionerror_7',['VersionError',['../classVersionError.html',1,'']]]
+  ['versionerror_7',['VersionError',['../classVersionError.html',1,'']]],
+  ['visitor_8',['Visitor',['../namespaceroot__error.html#a9696bc0db5df661868fd7557217f4ecb',1,'root_error']]]
 ];

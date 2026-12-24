@@ -1,5 +1,6 @@
 var classreduction_1_1Diagram =
 [
+    [ "Layers", "classreduction_1_1Diagram.html#a8ef25d7d5b4d63c74446df373bde0ec7", null ],
     [ "Diagram", "classreduction_1_1Diagram.html#a85c80043f05936174e35ac4a76dd2c3f", null ],
     [ "children_of_side", "classreduction_1_1Diagram.html#a1bcdc2d23b7778b92eb7f0c32c3b06ca", null ],
     [ "clone", "classreduction_1_1Diagram.html#a90581448813b65051d32222e10e5a5f7", null ],

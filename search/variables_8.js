@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['parents_0',['parents',['../classdiagram_1_1Diagram.html#a46c5f488e615236d53b3c8202f39a11f',1,'diagram::Diagram::parents'],['../classgateappliers_1_1Diagram.html#a46c5f488e615236d53b3c8202f39a11f',1,'gateappliers::Diagram::parents'],['../classreduction_1_1Diagram.html#a46c5f488e615236d53b3c8202f39a11f',1,'reduction::Diagram::parents'],['../classselection_1_1Diagram.html#a46c5f488e615236d53b3c8202f39a11f',1,'selection::Diagram::parents']]]
+  ['one_0',['one',['../namespaceampl.html#a7c7aff998408e7e5556f85d34c243d15',1,'ampl']]],
+  ['one_5freal_1',['one_real',['../namespaceampl.html#a68715b46503338793be0ecc9be962ea7',1,'ampl']]]
 ];

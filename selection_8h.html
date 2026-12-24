@@ -140,9 +140,11 @@ This graph shows which files directly or indirectly include this file:</div>
 <div class="dyncontent">
 <div class="center"><img src="selection_8h__dep__incl.png" border="0" usemap="#ainclude_2selection_8hdep" loading="lazy" alt=""/></div>
 <map name="ainclude_2selection_8hdep" id="ainclude_2selection_8hdep">
-<area shape="rect" title="Contains functions and classes related to selection operations on mergees in diagrams." alt="" coords="6,5,150,33"/>
+<area shape="rect" title="Contains functions and classes related to selection operations on mergees in diagrams." alt="" coords="92,5,235,33"/>
 <area shape="rect" href="reduction_8h.html" title="Reducing abstract&#45;interpreted additive diagrams." alt="" coords="5,81,151,109"/>
-<area shape="poly" title=" " alt="" coords="80,47,81,81,75,80,76,51"/>
+<area shape="poly" title=" " alt="" coords="139,43,95,83,92,78,134,44"/>
+<area shape="rect" href="root__error_8h_source.html" title=" " alt="" coords="175,81,322,109"/>
+<area shape="poly" title=" " alt="" coords="191,41,236,81,231,80,189,46"/>
 </map>
 </div>
 </div>
@@ -155,6 +157,10 @@ Classes</h2></td></tr>
 <tr class="memitem:selection_3A_3ADiagram" id="r_selection_3A_3ADiagram"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classselection_1_1Diagram.html">selection::Diagram</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A general-purpose abstract-interpreted additive diagram.  <a href="classselection_1_1Diagram.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
+Typedefs</h2></td></tr>
+<tr class="memitem:a263162369c777866fd33a314edc9ce21" id="r_a263162369c777866fd33a314edc9ce21"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a263162369c777866fd33a314edc9ce21">selection::Groups</a> = std::vector&lt;std::vector&lt;size_t&gt;&gt;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
 Enumerations</h2></td></tr>
 <tr class="memitem:acc252c6649511c21e22b3ba732769528" id="r_acc252c6649511c21e22b3ba732769528"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acc252c6649511c21e22b3ba732769528">selection::MergeesChoiceStrategy</a> { <br />
@@ -165,18 +171,37 @@ Enumerations</h2></td></tr>
 , <br />
 &#160;&#160;<a class="el" href="#acc252c6649511c21e22b3ba732769528ab52b543ce2c45d10c20d034e9b01a737">selection::MIN_NODES</a>
 , <a class="el" href="#acc252c6649511c21e22b3ba732769528af0f686d8422d197eb6d4eb3d46a43918">selection::MIN_IMPRECISION</a>
+, <a class="el" href="#acc252c6649511c21e22b3ba732769528a6de9012e0020e27596719fce8587efba">selection::MIN_ROOT_BOUND</a>
 <br />
  }</td></tr>
 <tr class="memdesc:acc252c6649511c21e22b3ba732769528"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enumeration of strategies for choosing mergees.  <a href="#acc252c6649511c21e22b3ba732769528">More...</a><br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:afb7375c6bd2b2396bfb00d2415ed69c5" id="r_afb7375c6bd2b2396bfb00d2415ed69c5"><td class="memItemLeft" align="right" valign="top"><a id="afb7375c6bd2b2396bfb00d2415ed69c5" name="afb7375c6bd2b2396bfb00d2415ed69c5"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>selection::validate_groups</b> (const <a class="el" href="#a263162369c777866fd33a314edc9ce21">Groups</a> &amp;groups, size_t count)</td></tr>
 <tr class="memitem:a3c6955cb476454202d88a17200ec4ffc" id="r_a3c6955cb476454202d88a17200ec4ffc"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structselection_1_1Mergees.html">Mergees</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3c6955cb476454202d88a17200ec4ffc">selection::get_mergees_at_height</a> (const size_t h, const <a class="el" href="classdiagram_1_1Diagram.html">Diagram</a> *d, <a class="el" href="#acc252c6649511c21e22b3ba732769528">MergeesChoiceStrategy</a> strategy)</td></tr>
 <tr class="memdesc:a3c6955cb476454202d88a17200ec4ffc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the mergees at a certain height in a <a class="el" href="classselection_1_1Diagram.html" title="A general-purpose abstract-interpreted additive diagram.">Diagram</a>.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Contains functions and classes related to selection operations on mergees in diagrams. </p>
-</div><a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Enumeration Type Documentation</h2>
+</div><a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
+<a id="a263162369c777866fd33a314edc9ce21" name="a263162369c777866fd33a314edc9ce21"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a263162369c777866fd33a314edc9ce21">&#9670;&#160;</a></span>Groups</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a263162369c777866fd33a314edc9ce21">selection::Groups</a> = std::vector&lt;std::vector&lt;size_t&gt;&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Disjoint groups of cut indices in <a class="el" href="classselection_1_1Diagram.html#ac74658f2fde1ae7d01f25cceabad56d6" title="Get all nodes at a given height.">Diagram::get_node_pointers_at_height</a> order. Omit singletons. Scoring and reduction use the same indices. </p>
+
+</div>
+</div>
+<a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Enumeration Type Documentation</h2>
 <a id="acc252c6649511c21e22b3ba732769528" name="acc252c6649511c21e22b3ba732769528"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#acc252c6649511c21e22b3ba732769528">&#9670;&#160;</a></span>MergeesChoiceStrategy</h2>
 
@@ -202,6 +227,8 @@ Functions</h2></td></tr>
 <tr><td class="fieldname"><a id="acc252c6649511c21e22b3ba732769528ab52b543ce2c45d10c20d034e9b01a737" name="acc252c6649511c21e22b3ba732769528ab52b543ce2c45d10c20d034e9b01a737"></a>MIN_NODES&#160;</td><td class="fielddoc"><p>Choose mergees with minimum number of nodes. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="acc252c6649511c21e22b3ba732769528af0f686d8422d197eb6d4eb3d46a43918" name="acc252c6649511c21e22b3ba732769528af0f686d8422d197eb6d4eb3d46a43918"></a>MIN_IMPRECISION&#160;</td><td class="fielddoc"><p>Choose the pair with the smallest local interval widening. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="acc252c6649511c21e22b3ba732769528a6de9012e0020e27596719fce8587efba" name="acc252c6649511c21e22b3ba732769528a6de9012e0020e27596719fce8587efba"></a>MIN_ROOT_BOUND&#160;</td><td class="fielddoc"><p>Minimize the fast upper bound on root widening. </p>
 </td></tr>
 </table>
 

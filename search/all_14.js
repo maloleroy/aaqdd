@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['x_0',['x',['../structdiagram_1_1Branch.html#ade389081218db1c0799323e8714c9007',1,'diagram::Branch']]]
+  ['witness_0',['witness',['../structroot__error_1_1Score.html#a47584dd37a99dd5cebb6df886deca784',1,'root_error::Score']]]
 ];

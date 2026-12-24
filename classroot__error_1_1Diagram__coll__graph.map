@@ -1,0 +1,5 @@
+<map id="root_error::Diagram" name="root_error::Diagram">
+<area shape="rect" id="Node000001" title="A general&#45;purpose abstract&#45;interpreted additive diagram." alt="" coords="5,106,155,134"/>
+<area shape="rect" id="Node000002" href="$classcartesian_1_1Interval.html" title="Represents an interval in the Cartesian coordinate system." alt="" coords="10,5,150,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="82,47,83,106,77,105,78,50"/>
+</map>

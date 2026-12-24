@@ -1,34 +1,35 @@
 <map id="include/reduction.h" name="include/reduction.h">
-<area shape="rect" id="Node000001" title="Reducing abstract&#45;interpreted additive diagrams." alt="" coords="234,5,379,33"/>
-<area shape="rect" id="Node000002" href="$selection_8h.html" title="Contains functions and classes related to selection operations on mergees in diagrams." alt="" coords="260,81,353,109"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="307,31,309,66,304,65,306,36"/>
-<area shape="rect" id="Node000003" href="$diagram_8h.html" title="Abstract&#45;interpreted additive diagrams." alt="" coords="263,157,350,184"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="307,107,309,142,304,140,306,112"/>
-<area shape="rect" id="Node000004" title=" " alt="" coords="37,459,99,487"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="261,179,203,192,133,216,99,233,66,254,38,279,14,309,9,326,8,351,12,380,21,410,32,429,46,447,40,449,27,432,16,412,7,381,3,351,4,325,10,307,34,276,63,250,96,228,131,211,202,187,265,175"/>
-<area shape="rect" id="Node000005" title=" " alt="" coords="344,232,402,260"/>
-<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="319,182,354,221,349,221,318,188"/>
-<area shape="rect" id="Node000006" title=" " alt="" coords="427,232,512,260"/>
-<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="336,182,429,225,424,227,336,188"/>
-<area shape="rect" id="Node000007" href="$absi_8h.html" title="This file includes the necessary headers for working with ABStract Interpretation." alt="" coords="176,232,237,260"/>
-<area shape="poly" id="edge6_Node000003_Node000007" title=" " alt="" coords="287,187,238,225,235,221,290,183"/>
-<area shape="rect" id="Node000010" href="$amplitude_8h_source.html" title=" " alt="" coords="201,384,300,411"/>
-<area shape="poly" id="edge17_Node000003_Node000010" title=" " alt="" coords="307,183,302,251,295,294,284,337,268,372,264,368,279,335,290,293,297,250,305,187"/>
-<area shape="rect" id="Node000008" href="$polar_8h_source.html" title=" " alt="" coords="24,308,120,336"/>
-<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="181,263,111,303,107,299,184,258"/>
-<area shape="rect" id="Node000014" href="$cartesian_8h_source.html" title=" " alt="" coords="144,308,269,336"/>
-<area shape="poly" id="edge14_Node000007_Node000014" title=" " alt="" coords="207,258,209,293,204,292,206,263"/>
-<area shape="rect" id="Node000009" title=" " alt="" coords="30,384,98,411"/>
-<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="71,334,70,368,64,367,70,339"/>
-<area shape="poly" id="edge9_Node000008_Node000010" title=" " alt="" coords="104,334,207,376,203,379,104,339"/>
-<area shape="poly" id="edge10_Node000010_Node000004" title=" " alt="" coords="216,414,115,456,113,451,219,410"/>
-<area shape="rect" id="Node000011" title=" " alt="" coords="267,459,344,487"/>
-<area shape="poly" id="edge11_Node000010_Node000011" title=" " alt="" coords="261,409,289,447,284,446,259,414"/>
-<area shape="rect" id="Node000012" href="$powarray_8h_source.html" title=" " alt="" coords="150,459,242,487"/>
-<area shape="poly" id="edge12_Node000010_Node000012" title=" " alt="" coords="243,410,217,449,213,445,239,414"/>
-<area shape="rect" id="Node000013" title=" " alt="" coords="158,535,234,563"/>
-<area shape="poly" id="edge13_Node000012_Node000013" title=" " alt="" coords="198,486,198,521,194,518,194,489"/>
-<area shape="poly" id="edge15_Node000014_Node000010" title=" " alt="" coords="215,334,238,370,232,370,214,339"/>
-<area shape="rect" id="Node000015" title=" " alt="" coords="122,384,176,411"/>
-<area shape="poly" id="edge16_Node000014_Node000015" title=" " alt="" coords="198,334,171,373,167,370,195,338"/>
+<area shape="rect" id="Node000001" title="Reducing abstract&#45;interpreted additive diagrams." alt="" coords="348,5,494,33"/>
+<area shape="rect" id="Node000002" href="$selection_8h.html" title="Contains functions and classes related to selection operations on mergees in diagrams." alt="" coords="334,81,426,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="415,31,397,69,392,66,412,36"/>
+<area shape="rect" id="Node000013" title=" " alt="" coords="447,535,523,563"/>
+<area shape="poly" id="edge18_Node000001_Node000013" title=" " alt="" coords="454,31,495,52,537,82,555,100,570,121,580,144,584,169,584,399,582,426,576,447,551,489,535,509,516,527,513,523,531,506,547,485,571,444,577,425,579,399,579,169,575,145,566,123,551,103,534,86,493,56,455,36"/>
+<area shape="rect" id="Node000003" href="$diagram_8h.html" title="Abstract&#45;interpreted additive diagrams." alt="" coords="218,157,305,184"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="357,111,297,150,293,146,360,107"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="475,459,538,487"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="305,179,356,196,412,221,465,258,489,280,508,307,521,342,525,379,522,414,516,446,512,442,517,414,519,379,516,343,503,309,484,284,462,262,409,226,354,201,306,185"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="5,232,64,260"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="219,187,80,233,77,228,222,183"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="88,232,173,260"/>
+<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="236,187,169,226,165,223,239,183"/>
+<area shape="rect" id="Node000007" href="$absi_8h.html" title="This file includes the necessary headers for working with ABStract Interpretation." alt="" coords="280,232,341,260"/>
+<area shape="poly" id="edge6_Node000003_Node000007" title=" " alt="" coords="270,182,296,219,291,219,270,188"/>
+<area shape="rect" id="Node000010" href="$amplitude_8h_source.html" title=" " alt="" coords="224,384,323,411"/>
+<area shape="poly" id="edge17_Node000003_Node000010" title=" " alt="" coords="257,182,248,213,238,251,233,293,238,335,256,371,251,371,233,336,228,293,233,250,243,212,254,187"/>
+<area shape="rect" id="Node000008" href="$polar_8h_source.html" title=" " alt="" coords="397,308,493,336"/>
+<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="335,258,411,300,406,301,334,263"/>
+<area shape="rect" id="Node000014" href="$cartesian_8h_source.html" title=" " alt="" coords="248,308,373,336"/>
+<area shape="poly" id="edge14_Node000007_Node000014" title=" " alt="" coords="312,258,313,293,308,291,309,263"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="426,384,494,411"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="449,334,457,369,452,367,446,339"/>
+<area shape="poly" id="edge9_Node000008_Node000010" title=" " alt="" coords="412,337,319,380,317,375,417,335"/>
+<area shape="poly" id="edge10_Node000010_Node000004" title=" " alt="" coords="315,409,463,457,458,458,315,415"/>
+<area shape="rect" id="Node000011" title=" " alt="" coords="234,459,312,487"/>
+<area shape="poly" id="edge11_Node000010_Node000011" title=" " alt="" coords="275,410,276,445,271,442,272,414"/>
+<area shape="rect" id="Node000012" href="$powarray_8h_source.html" title=" " alt="" coords="344,459,437,487"/>
+<area shape="poly" id="edge12_Node000010_Node000012" title=" " alt="" coords="295,409,360,451,355,451,294,415"/>
+<area shape="poly" id="edge13_Node000012_Node000013" title=" " alt="" coords="408,485,459,526,454,525,407,490"/>
+<area shape="poly" id="edge15_Node000014_Node000010" title=" " alt="" coords="306,334,289,372,285,368,302,338"/>
+<area shape="rect" id="Node000015" title=" " alt="" coords="347,384,402,411"/>
+<area shape="poly" id="edge16_Node000014_Node000015" title=" " alt="" coords="323,334,356,372,350,372,321,339"/>
 </map>

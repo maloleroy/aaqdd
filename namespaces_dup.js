@@ -5,5 +5,6 @@ var namespaces_dup =
     [ "diagram", "namespacediagram.html", "namespacediagram" ],
     [ "measurement", "namespacemeasurement.html", "namespacemeasurement" ],
     [ "qasm", "namespaceqasm.html", "namespaceqasm" ],
-    [ "reduction", "namespacereduction.html", "namespacereduction" ]
+    [ "reduction", "namespacereduction.html", "namespacereduction" ],
+    [ "root_error", "namespaceroot__error.html", "namespaceroot__error" ]
 ];

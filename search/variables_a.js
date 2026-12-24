@@ -1,6 +1,5 @@
 var searchData=
 [
-  ['size_0',['size',['../classGate.html#affd4ad9ac79d3f8eff7d78023ee8c60e',1,'Gate']]],
-  ['sqrt2_1',['sqrt2',['../namespaceampl.html#aa5678d49b109abd9245f1114198f938c',1,'ampl']]],
-  ['state_2',['state',['../structmeasurement_1_1Selection.html#aa6faaa81efe735091f39ee882ac6174d',1,'measurement::Selection']]]
+  ['reference_0',['reference',['../structroot__error_1_1Options.html#a9a8672cd62d6fc851291e8e074c08125',1,'root_error::Options']]],
+  ['right_1',['right',['../classdiagram_1_1Diagram.html#a7fd51326b12d0bb22bb90651eadad690',1,'diagram::Diagram::right'],['../classgateappliers_1_1Diagram.html#a7fd51326b12d0bb22bb90651eadad690',1,'gateappliers::Diagram::right'],['../classreduction_1_1Diagram.html#a7fd51326b12d0bb22bb90651eadad690',1,'reduction::Diagram::right'],['../classroot__error_1_1Diagram.html#a7fd51326b12d0bb22bb90651eadad690',1,'root_error::Diagram::right'],['../classselection_1_1Diagram.html#a7fd51326b12d0bb22bb90651eadad690',1,'selection::Diagram::right']]]
 ];

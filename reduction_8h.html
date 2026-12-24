@@ -98,43 +98,45 @@ $(function(){initNavTree('reduction_8h.html','',''); });
 <p>Reducing abstract-interpreted additive diagrams.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &lt;<a class="el" href="selection_8h_source.html">selection.h</a>&gt;</code><br />
+<code>#include &lt;memory&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for reduction.h:</div>
 <div class="dyncontent">
 <div class="center"><img src="reduction_8h__incl.png" border="0" usemap="#ainclude_2reduction_8h" loading="lazy" alt=""/></div>
 <map name="ainclude_2reduction_8h" id="ainclude_2reduction_8h">
-<area shape="rect" title="Reducing abstract&#45;interpreted additive diagrams." alt="" coords="234,5,379,33"/>
-<area shape="rect" href="selection_8h.html" title="Contains functions and classes related to selection operations on mergees in diagrams." alt="" coords="260,81,353,109"/>
-<area shape="poly" title=" " alt="" coords="307,31,309,66,304,65,306,36"/>
-<area shape="rect" href="diagram_8h.html" title="Abstract&#45;interpreted additive diagrams." alt="" coords="263,157,350,184"/>
-<area shape="poly" title=" " alt="" coords="307,107,309,142,304,140,306,112"/>
-<area shape="rect" title=" " alt="" coords="37,459,99,487"/>
-<area shape="poly" title=" " alt="" coords="261,179,203,192,133,216,99,233,66,254,38,279,14,309,9,326,8,351,12,380,21,410,32,429,46,447,40,449,27,432,16,412,7,381,3,351,4,325,10,307,34,276,63,250,96,228,131,211,202,187,265,175"/>
-<area shape="rect" title=" " alt="" coords="344,232,402,260"/>
-<area shape="poly" title=" " alt="" coords="319,182,354,221,349,221,318,188"/>
-<area shape="rect" title=" " alt="" coords="427,232,512,260"/>
-<area shape="poly" title=" " alt="" coords="336,182,429,225,424,227,336,188"/>
-<area shape="rect" href="absi_8h.html" title="This file includes the necessary headers for working with ABStract Interpretation." alt="" coords="176,232,237,260"/>
-<area shape="poly" title=" " alt="" coords="287,187,238,225,235,221,290,183"/>
-<area shape="rect" href="amplitude_8h_source.html" title=" " alt="" coords="201,384,300,411"/>
-<area shape="poly" title=" " alt="" coords="307,183,302,251,295,294,284,337,268,372,264,368,279,335,290,293,297,250,305,187"/>
-<area shape="rect" href="polar_8h_source.html" title=" " alt="" coords="24,308,120,336"/>
-<area shape="poly" title=" " alt="" coords="181,263,111,303,107,299,184,258"/>
-<area shape="rect" href="cartesian_8h_source.html" title=" " alt="" coords="144,308,269,336"/>
-<area shape="poly" title=" " alt="" coords="207,258,209,293,204,292,206,263"/>
-<area shape="rect" title=" " alt="" coords="30,384,98,411"/>
-<area shape="poly" title=" " alt="" coords="71,334,70,368,64,367,70,339"/>
-<area shape="poly" title=" " alt="" coords="104,334,207,376,203,379,104,339"/>
-<area shape="poly" title=" " alt="" coords="216,414,115,456,113,451,219,410"/>
-<area shape="rect" title=" " alt="" coords="267,459,344,487"/>
-<area shape="poly" title=" " alt="" coords="261,409,289,447,284,446,259,414"/>
-<area shape="rect" href="powarray_8h_source.html" title=" " alt="" coords="150,459,242,487"/>
-<area shape="poly" title=" " alt="" coords="243,410,217,449,213,445,239,414"/>
-<area shape="rect" title=" " alt="" coords="158,535,234,563"/>
-<area shape="poly" title=" " alt="" coords="198,486,198,521,194,518,194,489"/>
-<area shape="poly" title=" " alt="" coords="215,334,238,370,232,370,214,339"/>
-<area shape="rect" title=" " alt="" coords="122,384,176,411"/>
-<area shape="poly" title=" " alt="" coords="198,334,171,373,167,370,195,338"/>
+<area shape="rect" title="Reducing abstract&#45;interpreted additive diagrams." alt="" coords="348,5,494,33"/>
+<area shape="rect" href="selection_8h.html" title="Contains functions and classes related to selection operations on mergees in diagrams." alt="" coords="334,81,426,109"/>
+<area shape="poly" title=" " alt="" coords="415,31,397,69,392,66,412,36"/>
+<area shape="rect" title=" " alt="" coords="447,535,523,563"/>
+<area shape="poly" title=" " alt="" coords="454,31,495,52,537,82,555,100,570,121,580,144,584,169,584,399,582,426,576,447,551,489,535,509,516,527,513,523,531,506,547,485,571,444,577,425,579,399,579,169,575,145,566,123,551,103,534,86,493,56,455,36"/>
+<area shape="rect" href="diagram_8h.html" title="Abstract&#45;interpreted additive diagrams." alt="" coords="218,157,305,184"/>
+<area shape="poly" title=" " alt="" coords="357,111,297,150,293,146,360,107"/>
+<area shape="rect" title=" " alt="" coords="475,459,538,487"/>
+<area shape="poly" title=" " alt="" coords="305,179,356,196,412,221,465,258,489,280,508,307,521,342,525,379,522,414,516,446,512,442,517,414,519,379,516,343,503,309,484,284,462,262,409,226,354,201,306,185"/>
+<area shape="rect" title=" " alt="" coords="5,232,64,260"/>
+<area shape="poly" title=" " alt="" coords="219,187,80,233,77,228,222,183"/>
+<area shape="rect" title=" " alt="" coords="88,232,173,260"/>
+<area shape="poly" title=" " alt="" coords="236,187,169,226,165,223,239,183"/>
+<area shape="rect" href="absi_8h.html" title="This file includes the necessary headers for working with ABStract Interpretation." alt="" coords="280,232,341,260"/>
+<area shape="poly" title=" " alt="" coords="270,182,296,219,291,219,270,188"/>
+<area shape="rect" href="amplitude_8h_source.html" title=" " alt="" coords="224,384,323,411"/>
+<area shape="poly" title=" " alt="" coords="257,182,248,213,238,251,233,293,238,335,256,371,251,371,233,336,228,293,233,250,243,212,254,187"/>
+<area shape="rect" href="polar_8h_source.html" title=" " alt="" coords="397,308,493,336"/>
+<area shape="poly" title=" " alt="" coords="335,258,411,300,406,301,334,263"/>
+<area shape="rect" href="cartesian_8h_source.html" title=" " alt="" coords="248,308,373,336"/>
+<area shape="poly" title=" " alt="" coords="312,258,313,293,308,291,309,263"/>
+<area shape="rect" title=" " alt="" coords="426,384,494,411"/>
+<area shape="poly" title=" " alt="" coords="449,334,457,369,452,367,446,339"/>
+<area shape="poly" title=" " alt="" coords="412,337,319,380,317,375,417,335"/>
+<area shape="poly" title=" " alt="" coords="315,409,463,457,458,458,315,415"/>
+<area shape="rect" title=" " alt="" coords="234,459,312,487"/>
+<area shape="poly" title=" " alt="" coords="275,410,276,445,271,442,272,414"/>
+<area shape="rect" href="powarray_8h_source.html" title=" " alt="" coords="344,459,437,487"/>
+<area shape="poly" title=" " alt="" coords="295,409,360,451,355,451,294,415"/>
+<area shape="poly" title=" " alt="" coords="408,485,459,526,454,525,407,490"/>
+<area shape="poly" title=" " alt="" coords="306,334,289,372,285,368,302,338"/>
+<area shape="rect" title=" " alt="" coords="347,384,402,411"/>
+<area shape="poly" title=" " alt="" coords="323,334,356,372,350,372,321,339"/>
 </map>
 </div>
 </div>
@@ -161,8 +163,11 @@ Functions</h2></td></tr>
 <tr class="memitem:addd43065e9ae527fbd57447a61524c27" id="r_addd43065e9ae527fbd57447a61524c27"><td class="memItemLeft" align="right" valign="top"><a id="addd43065e9ae527fbd57447a61524c27" name="addd43065e9ae527fbd57447a61524c27"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>reduction::enclose_normalized_state</b> (<a class="el" href="classdiagram_1_1Diagram.html">Diagram</a> *d)</td></tr>
 <tr class="memdesc:addd43065e9ae527fbd57447a61524c27"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replace a normalized quantum state by a uniform [-1,1] + i[-1,1] chain. <br /></td></tr>
-<tr class="memitem:a56d56218596cc3d8090a2851d4d05aaf" id="r_a56d56218596cc3d8090a2851d4d05aaf"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classdiagram_1_1Diagram.html">Diagram</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacereduction.html#a56d56218596cc3d8090a2851d4d05aaf">reduction::force_merge</a> (const <a class="el" href="classdiagram_1_1Diagram.html">Diagram</a> &amp;a, const <a class="el" href="classdiagram_1_1Diagram.html">Diagram</a> &amp;b)</td></tr>
-<tr class="memdesc:a56d56218596cc3d8090a2851d4d05aaf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Forces the merge of two diagrams.  <br /></td></tr>
+<tr class="memitem:ab59eecf034e16c39b54b9e78c69410c7" id="r_ab59eecf034e16c39b54b9e78c69410c7"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classdiagram_1_1Diagram.html">Diagram</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacereduction.html#ab59eecf034e16c39b54b9e78c69410c7">reduction::force_merge</a> (const <a class="el" href="classdiagram_1_1Diagram.html">Diagram</a> &amp;a, const <a class="el" href="classdiagram_1_1Diagram.html">Diagram</a> &amp;b, bool by_side=false)</td></tr>
+<tr class="memdesc:ab59eecf034e16c39b54b9e78c69410c7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Forces the merge of two diagrams.  <br /></td></tr>
+<tr class="memitem:a07f3b8c9303179ad373944a2aa662acb" id="r_a07f3b8c9303179ad373944a2aa662acb"><td class="memItemLeft" align="right" valign="top"><a id="a07f3b8c9303179ad373944a2aa662acb" name="a07f3b8c9303179ad373944a2aa662acb"></a>
+std::unique_ptr&lt; <a class="el" href="classdiagram_1_1Diagram.html">Diagram</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>reduction::apply_groups</b> (const <a class="el" href="classdiagram_1_1Diagram.html">Diagram</a> &amp;root, size_t height, const <a class="el" href="selection_8h.html#a263162369c777866fd33a314edc9ce21">selection::Groups</a> &amp;groups, bool by_side=false)</td></tr>
+<tr class="memdesc:a07f3b8c9303179ad373944a2aa662acb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Apply a partition to an independent copy using the simulator's arithmetic. <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Reducing abstract-interpreted additive diagrams. </p>

@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['real_0',['Real',['../namespaceampl.html#a39432721f2873136f1231b7ef052a522',1,'ampl::Real'],['../namespacecartesian.html#a39432721f2873136f1231b7ef052a522',1,'cartesian::Real']]]
+  ['groups_0',['Groups',['../selection_8h.html#a263162369c777866fd33a314edc9ce21',1,'selection::Groups'],['../namespaceroot__error.html#a263162369c777866fd33a314edc9ce21',1,'root_error::Groups']]]
 ];

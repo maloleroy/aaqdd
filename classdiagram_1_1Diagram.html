@@ -110,6 +110,12 @@ Collaboration diagram for diagram::Diagram:</div>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-types" class="groupheader"><a id="pub-types" name="pub-types"></a>
+Public Types</h2></td></tr>
+<tr class="memitem:a8ef25d7d5b4d63c74446df373bde0ec7" id="r_a8ef25d7d5b4d63c74446df373bde0ec7"><td class="memItemLeft" align="right" valign="top"><a id="a8ef25d7d5b4d63c74446df373bde0ec7" name="a8ef25d7d5b4d63c74446df373bde0ec7"></a>
+using&#160;</td><td class="memItemRight" valign="bottom"><b>Layers</b> = std::vector&lt;std::vector&lt;const <a class="el" href="#a85c80043f05936174e35ac4a76dd2c3f">Diagram</a> *&gt;&gt;</td></tr>
+<tr class="memdesc:a8ef25d7d5b4d63c74446df373bde0ec7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reachable nodes by height in first-visit order, as in get_node_pointers_at_height. <br /></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a85c80043f05936174e35ac4a76dd2c3f" id="r_a85c80043f05936174e35ac4a76dd2c3f"><td class="memItemLeft" align="right" valign="top"><a id="a85c80043f05936174e35ac4a76dd2c3f" name="a85c80043f05936174e35ac4a76dd2c3f"></a>
@@ -118,10 +124,12 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a1bcdc2d23b7778b92eb7f0c32c3b06ca" id="r_a1bcdc2d23b7778b92eb7f0c32c3b06ca"><td class="memItemLeft" align="right" valign="top"><a id="a1bcdc2d23b7778b92eb7f0c32c3b06ca" name="a1bcdc2d23b7778b92eb7f0c32c3b06ca"></a>
 Branches *&#160;</td><td class="memItemRight" valign="bottom"><b>children_of_side</b> (<a class="el" href="namespacediagram.html#a71d1699d5fba4fddea1e93f6093c4dc0">Side</a> s)</td></tr>
 <tr class="memdesc:a1bcdc2d23b7778b92eb7f0c32c3b06ca"><td class="mdescLeft">&#160;</td><td class="mdescRight">Children of side <code class="param">s</code>. <br /></td></tr>
+<tr class="memitem:a8ac7b9bdbd543099a8f7678536dc7282" id="r_a8ac7b9bdbd543099a8f7678536dc7282"><td class="memItemLeft" align="right" valign="top"><a id="a8ac7b9bdbd543099a8f7678536dc7282" name="a8ac7b9bdbd543099a8f7678536dc7282"></a>
+<a class="el" href="#a8ef25d7d5b4d63c74446df373bde0ec7">Layers</a>&#160;</td><td class="memItemRight" valign="bottom"><b>layers</b> () const</td></tr>
 <tr class="memitem:a61be4c7bc2502073b1c1591f6d8a6ca9" id="r_a61be4c7bc2502073b1c1591f6d8a6ca9"><td class="memItemLeft" align="right" valign="top">Evaluation&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a61be4c7bc2502073b1c1591f6d8a6ca9">evaluate</a> ()</td></tr>
 <tr class="memdesc:a61be4c7bc2502073b1c1591f6d8a6ca9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Evaluate the diagram.  <br /></td></tr>
 <tr class="memitem:a90581448813b65051d32222e10e5a5f7" id="r_a90581448813b65051d32222e10e5a5f7"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a85c80043f05936174e35ac4a76dd2c3f">Diagram</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a90581448813b65051d32222e10e5a5f7">clone</a> () const</td></tr>
-<tr class="memdesc:a90581448813b65051d32222e10e5a5f7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clone the diagram.  <br /></td></tr>
+<tr class="memdesc:a90581448813b65051d32222e10e5a5f7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clone the diagram preserving shared nodes and edge multiplicity.  <br /></td></tr>
 <tr class="memitem:ad9069db885a295ae1996c9142a44f331" id="r_ad9069db885a295ae1996c9142a44f331"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad9069db885a295ae1996c9142a44f331">replace_contents</a> (<a class="el" href="#a85c80043f05936174e35ac4a76dd2c3f">Diagram</a> *replacement)</td></tr>
 <tr class="memdesc:ad9069db885a295ae1996c9142a44f331"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replace this node's children with those of an equal-height node.  <br /></td></tr>
 <tr class="memitem:a2f5e09e0ea4eaeda58bf5e2318c547fb" id="r_a2f5e09e0ea4eaeda58bf5e2318c547fb"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2f5e09e0ea4eaeda58bf5e2318c547fb">remove_dead_children</a> ()</td></tr>
@@ -149,6 +157,8 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>rebuild_parent_links<
 <tr class="memitem:a526eeef7686212d737b8b6411a212267" id="r_a526eeef7686212d737b8b6411a212267"><td class="memItemLeft" align="right" valign="top"><a id="a526eeef7686212d737b8b6411a212267" name="a526eeef7686212d737b8b6411a212267"></a>
 <a class="el" href="classInterval.html">Interval</a>&#160;</td><td class="memItemRight" valign="bottom"><b>enclosure</b> ()</td></tr>
 <tr class="memdesc:a526eeef7686212d737b8b6411a212267"><td class="mdescLeft">&#160;</td><td class="mdescRight">An interval that contains all the intervals of the evaluation. <br /></td></tr>
+<tr class="memitem:ad90bbeff5977e5cf90351825f36606cd" id="r_ad90bbeff5977e5cf90351825f36606cd"><td class="memItemLeft" align="right" valign="top"><a id="ad90bbeff5977e5cf90351825f36606cd" name="ad90bbeff5977e5cf90351825f36606cd"></a>
+<a class="el" href="classInterval.html">Interval</a>&#160;</td><td class="memItemRight" valign="bottom"><b>enclosure_side</b> (<a class="el" href="namespacediagram.html#a71d1699d5fba4fddea1e93f6093c4dc0">Side</a> side) const</td></tr>
 <tr class="memitem:aca5ee59e7d5771fefc9aeedfa57ea73d" id="r_aca5ee59e7d5771fefc9aeedfa57ea73d"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aca5ee59e7d5771fefc9aeedfa57ea73d">memory_usage</a> () const</td></tr>
 <tr class="memdesc:aca5ee59e7d5771fefc9aeedfa57ea73d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calculate the memory usage of the diagram including all children Takes into account all sub-children diagrams but counts each node only once.  <br /></td></tr>
 </table><table class="memberdecls">
@@ -224,7 +234,7 @@ bool&#160;</td><td class="memItemRight" valign="bottom"><b>is_up_to_date</b> = f
       </table>
 </div><div class="memdoc">
 
-<p>Clone the diagram. </p>
+<p>Clone the diagram preserving shared nodes and edge multiplicity. </p>
 <dl class="section return"><dt>Returns</dt><dd>A new diagram with the same structure </dd></dl>
 
 </div>

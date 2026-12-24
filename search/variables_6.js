@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['name_0',['name',['../classGate.html#a282eaa89c915f92da138bf3a333bf8e9',1,'Gate::name'],['../structVar.html#ad683409893a1296640caf79830ed4eee',1,'Var::name'],['../structVarArray.html#af40d974c5d0247be75c806016d5a13db',1,'VarArray::name']]]
+  ['max_5fsplits_0',['max_splits',['../structroot__error_1_1Options.html#ada67c57ff6724cbac01fa7facdcdd1ff',1,'root_error::Options']]]
 ];

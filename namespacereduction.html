@@ -114,8 +114,11 @@ Functions</h2></td></tr>
 <tr class="memitem:addd43065e9ae527fbd57447a61524c27" id="r_addd43065e9ae527fbd57447a61524c27"><td class="memItemLeft" align="right" valign="top"><a id="addd43065e9ae527fbd57447a61524c27" name="addd43065e9ae527fbd57447a61524c27"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>enclose_normalized_state</b> (<a class="el" href="classdiagram_1_1Diagram.html">Diagram</a> *d)</td></tr>
 <tr class="memdesc:addd43065e9ae527fbd57447a61524c27"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replace a normalized quantum state by a uniform [-1,1] + i[-1,1] chain. <br /></td></tr>
-<tr class="memitem:a56d56218596cc3d8090a2851d4d05aaf" id="r_a56d56218596cc3d8090a2851d4d05aaf"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classdiagram_1_1Diagram.html">Diagram</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a56d56218596cc3d8090a2851d4d05aaf">force_merge</a> (const <a class="el" href="classdiagram_1_1Diagram.html">Diagram</a> &amp;a, const <a class="el" href="classdiagram_1_1Diagram.html">Diagram</a> &amp;b)</td></tr>
-<tr class="memdesc:a56d56218596cc3d8090a2851d4d05aaf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Forces the merge of two diagrams.  <br /></td></tr>
+<tr class="memitem:ab59eecf034e16c39b54b9e78c69410c7" id="r_ab59eecf034e16c39b54b9e78c69410c7"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classdiagram_1_1Diagram.html">Diagram</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab59eecf034e16c39b54b9e78c69410c7">force_merge</a> (const <a class="el" href="classdiagram_1_1Diagram.html">Diagram</a> &amp;a, const <a class="el" href="classdiagram_1_1Diagram.html">Diagram</a> &amp;b, bool by_side=false)</td></tr>
+<tr class="memdesc:ab59eecf034e16c39b54b9e78c69410c7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Forces the merge of two diagrams.  <br /></td></tr>
+<tr class="memitem:a07f3b8c9303179ad373944a2aa662acb" id="r_a07f3b8c9303179ad373944a2aa662acb"><td class="memItemLeft" align="right" valign="top"><a id="a07f3b8c9303179ad373944a2aa662acb" name="a07f3b8c9303179ad373944a2aa662acb"></a>
+std::unique_ptr&lt; <a class="el" href="classdiagram_1_1Diagram.html">Diagram</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>apply_groups</b> (const <a class="el" href="classdiagram_1_1Diagram.html">Diagram</a> &amp;root, size_t height, const <a class="el" href="selection_8h.html#a263162369c777866fd33a314edc9ce21">selection::Groups</a> &amp;groups, bool by_side=false)</td></tr>
+<tr class="memdesc:a07f3b8c9303179ad373944a2aa662acb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Apply a partition to an independent copy using the simulator's arithmetic. <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>A module packaging multiple reduction methods for quantum decision diagrams. </p>
@@ -170,8 +173,8 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>enclose_normalized_st
 
 </div>
 </div>
-<a id="a56d56218596cc3d8090a2851d4d05aaf" name="a56d56218596cc3d8090a2851d4d05aaf"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a56d56218596cc3d8090a2851d4d05aaf">&#9670;&#160;</a></span>force_merge()</h2>
+<a id="ab59eecf034e16c39b54b9e78c69410c7" name="ab59eecf034e16c39b54b9e78c69410c7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab59eecf034e16c39b54b9e78c69410c7">&#9670;&#160;</a></span>force_merge()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -184,7 +187,12 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>enclose_normalized_st
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const <a class="el" href="classdiagram_1_1Diagram.html">Diagram</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>b</em></span>&#160;)</td>
+          <td class="paramtype">const <a class="el" href="classdiagram_1_1Diagram.html">Diagram</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>b</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>by_side</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -195,6 +203,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>enclose_normalized_st
   <table class="params">
     <tr><td class="paramname">a</td><td>The first diagram to be merged. </td></tr>
     <tr><td class="paramname">b</td><td>The second diagram to be merged. </td></tr>
+    <tr><td class="paramname">by_side</td><td>Use separate enclosures on the left and right branches. </td></tr>
   </table>
   </dd>
 </dl>

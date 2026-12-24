@@ -43,7 +43,8 @@ var NAVTREE =
       [ "Class Members", "functions.html", [
         [ "All", "functions.html", null ],
         [ "Functions", "functions_func.html", null ],
-        [ "Variables", "functions_vars.html", null ]
+        [ "Variables", "functions_vars.html", null ],
+        [ "Typedefs", "functions_type.html", null ]
       ] ]
     ] ],
     [ "Files", "files.html", [
@@ -55,7 +56,7 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "absi_8h.html",
-"classselection_1_1Diagram.html#ad87c7dc0be344c632b1a3e5817bc6a13"
+"classroot__error_1_1Diagram.html#a526eeef7686212d737b8b6411a212267"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

@@ -9,5 +9,6 @@ var searchData=
   ['operator_3d_3d_6',['operator==',['../classcartesian_1_1Interval.html#a34de69da3d771c6ae2325feb88c4705e',1,'cartesian::Interval::operator==()'],['../classInterval.html#a34de69da3d771c6ae2325feb88c4705e',1,'Interval::operator==()']]],
   ['operator_5b_5d_7',['operator[]',['../classampl_1_1PowArray.html#a7afa933b1a20e793c5fc5e7695e8a4d8',1,'ampl::PowArray']]],
   ['operator_5e_8',['operator^',['../classcartesian_1_1Interval.html#a7a03cc7e7a5a08c46f62cd0c490587ca',1,'cartesian::Interval::operator^()'],['../classInterval.html#a7a03cc7e7a5a08c46f62cd0c490587ca',1,'Interval::operator^()']]],
-  ['operator_7c_9',['operator|',['../classcartesian_1_1Interval.html#abdbab3817bf63d997ce2ea205905b6b5',1,'cartesian::Interval::operator|()'],['../classInterval.html#abdbab3817bf63d997ce2ea205905b6b5',1,'Interval::operator|()']]]
+  ['operator_7c_9',['operator|',['../classcartesian_1_1Interval.html#abdbab3817bf63d997ce2ea205905b6b5',1,'cartesian::Interval::operator|()'],['../classInterval.html#abdbab3817bf63d997ce2ea205905b6b5',1,'Interval::operator|()']]],
+  ['options_10',['Options',['../structroot__error_1_1Options.html',1,'root_error']]]
 ];

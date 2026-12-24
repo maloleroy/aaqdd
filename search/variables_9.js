@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['right_0',['right',['../classdiagram_1_1Diagram.html#a7fd51326b12d0bb22bb90651eadad690',1,'diagram::Diagram::right'],['../classgateappliers_1_1Diagram.html#a7fd51326b12d0bb22bb90651eadad690',1,'gateappliers::Diagram::right'],['../classreduction_1_1Diagram.html#a7fd51326b12d0bb22bb90651eadad690',1,'reduction::Diagram::right'],['../classselection_1_1Diagram.html#a7fd51326b12d0bb22bb90651eadad690',1,'selection::Diagram::right']]]
+  ['parents_0',['parents',['../classdiagram_1_1Diagram.html#a46c5f488e615236d53b3c8202f39a11f',1,'diagram::Diagram::parents'],['../classgateappliers_1_1Diagram.html#a46c5f488e615236d53b3c8202f39a11f',1,'gateappliers::Diagram::parents'],['../classreduction_1_1Diagram.html#a46c5f488e615236d53b3c8202f39a11f',1,'reduction::Diagram::parents'],['../classroot__error_1_1Diagram.html#a46c5f488e615236d53b3c8202f39a11f',1,'root_error::Diagram::parents'],['../classselection_1_1Diagram.html#a46c5f488e615236d53b3c8202f39a11f',1,'selection::Diagram::parents']]]
 ];

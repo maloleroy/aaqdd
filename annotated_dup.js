@@ -27,6 +27,12 @@ var annotated_dup =
     [ "reduction", "namespacereduction.html", [
       [ "Diagram", "classreduction_1_1Diagram.html", "classreduction_1_1Diagram" ]
     ] ],
+    [ "root_error", "namespaceroot__error.html", [
+      [ "Options", "structroot__error_1_1Options.html", "structroot__error_1_1Options" ],
+      [ "Score", "structroot__error_1_1Score.html", "structroot__error_1_1Score" ],
+      [ "Point", "structroot__error_1_1Point.html", null ],
+      [ "Diagram", "classroot__error_1_1Diagram.html", "classroot__error_1_1Diagram" ]
+    ] ],
     [ "selection", null, [
       [ "Mergees", "structselection_1_1Mergees.html", null ],
       [ "Diagram", "classselection_1_1Diagram.html", "classselection_1_1Diagram" ]

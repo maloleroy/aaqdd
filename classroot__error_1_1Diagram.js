@@ -1,0 +1,27 @@
+var classroot__error_1_1Diagram =
+[
+    [ "Layers", "classroot__error_1_1Diagram.html#a8ef25d7d5b4d63c74446df373bde0ec7", null ],
+    [ "Diagram", "classroot__error_1_1Diagram.html#a85c80043f05936174e35ac4a76dd2c3f", null ],
+    [ "children_of_side", "classroot__error_1_1Diagram.html#a1bcdc2d23b7778b92eb7f0c32c3b06ca", null ],
+    [ "clone", "classroot__error_1_1Diagram.html#a90581448813b65051d32222e10e5a5f7", null ],
+    [ "count_nodes_at_height", "classroot__error_1_1Diagram.html#a7513f5a9e2a5f88d501ea40fd8b2ff3d", null ],
+    [ "enclosure", "classroot__error_1_1Diagram.html#a526eeef7686212d737b8b6411a212267", null ],
+    [ "evaluate", "classroot__error_1_1Diagram.html#a61be4c7bc2502073b1c1591f6d8a6ca9", null ],
+    [ "forget_child", "classroot__error_1_1Diagram.html#a3b9f93629b237012cb9f3985164c002a", null ],
+    [ "get_node_pointers_at_height", "classroot__error_1_1Diagram.html#ac74658f2fde1ae7d01f25cceabad56d6", null ],
+    [ "lefto", "classroot__error_1_1Diagram.html#a2d775faaa0dd484517c2ef44b8312553", null ],
+    [ "mark_modified", "classroot__error_1_1Diagram.html#a4e557319dc7b036084b7767ff64efb43", null ],
+    [ "memory_usage", "classroot__error_1_1Diagram.html#aca5ee59e7d5771fefc9aeedfa57ea73d", null ],
+    [ "populate", "classroot__error_1_1Diagram.html#ad87c7dc0be344c632b1a3e5817bc6a13", null ],
+    [ "rebuild_parent_links", "classroot__error_1_1Diagram.html#aca3b329f4a491bed4c232bfe0f6b5d15", null ],
+    [ "remove_dead_children", "classroot__error_1_1Diagram.html#a2f5e09e0ea4eaeda58bf5e2318c547fb", null ],
+    [ "replace_contents", "classroot__error_1_1Diagram.html#ad9069db885a295ae1996c9142a44f331", null ],
+    [ "replace_nodes_at_height", "classroot__error_1_1Diagram.html#a718f39ff18800b9be28353dadfb87019", null ],
+    [ "righto", "classroot__error_1_1Diagram.html#a3af2b010d164025b957c4d2b7fca7b89", null ],
+    [ "size", "classroot__error_1_1Diagram.html#ac707e9a9389dc07ab9ad06a4a39926bf", null ],
+    [ "cached_enclosure", "classroot__error_1_1Diagram.html#a7ea8e5d8f552c12ec971ee16565ad4aa", null ],
+    [ "is_up_to_date", "classroot__error_1_1Diagram.html#a6ca13e61b7905d65053dbf450207327b", null ],
+    [ "left", "classroot__error_1_1Diagram.html#af79bc8b8ac3723b6fc54c7f145188080", null ],
+    [ "parents", "classroot__error_1_1Diagram.html#a46c5f488e615236d53b3c8202f39a11f", null ],
+    [ "right", "classroot__error_1_1Diagram.html#a7fd51326b12d0bb22bb90651eadad690", null ]
+];
