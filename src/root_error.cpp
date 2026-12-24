@@ -11,105 +11,80 @@
 namespace
 {
     using namespace root_error;
-    using Q = Rational;
     using Node = const Diagram *;
-    using Edge = diagram::Branch;
 
-    // Supports in the directions +real, -real, +imag, -imag. Lower
-    // bounds on supports may cross, so they cannot be stored as Intervals.
-    struct Faces
+    // Lower bounds on supports in directions +real, -real, +imag, -imag
+    // can cross. All actual rectangles and outward movements use Interval.
+    using Faces = std::array<Real, 4>;
+
+    Faces supports(const Interval &box)
     {
-        std::array<Q, 4> value{};
-
-        Faces operator+(const Faces &b) const
-        {
-            Faces result;
-            for (size_t i = 0; i < 4; ++i)
-                result.value[i] = value[i] + b.value[i];
-            return result;
-        }
-
-        Faces operator-(const Faces &b) const
-        {
-            Faces result;
-            for (size_t i = 0; i < 4; ++i)
-                result.value[i] = value[i] - b.value[i];
-            return result;
-        }
-
-        Faces reflected() const
-        {
-            return {value[1], value[0], value[3], value[2]};
-        }
-
-        Faces hull(const Faces &b) const
-        {
-            Faces result;
-            for (size_t i = 0; i < 4; ++i)
-                result.value[i] = std::max(value[i], b.value[i]);
-            return result;
-        }
-
-        Faces meet(const Faces &b) const
-        {
-            Faces result;
-            for (size_t i = 0; i < 4; ++i)
-                result.value[i] = std::min(value[i], b.value[i]);
-            return result;
-        }
-
-        Q radius_sq() const
-        {
-            const Q &x = std::max(value[0], value[1]);
-            const Q &y = std::max(value[2], value[3]);
-            return x * x + y * y;
-        }
-    };
-
-    Faces lift(const Interval &w)
-    {
-        const double a = w.min_real(), b = w.max_real(), c = w.min_imag(), d = w.max_imag();
-        if (!std::isfinite(a) || !std::isfinite(b) || !std::isfinite(c) || !std::isfinite(d) || a > b ||
-            c > d)
-            throw std::invalid_argument("Expected a finite Cartesian rectangle");
-        return {Q(b), Q(-a), Q(d), Q(-c)};
+        return {box.max_real(), -box.min_real(), box.max_imag(), -box.min_imag()};
     }
 
-    // Monotone extension of Cartesian multiplication to support bounds.
-    Q scale(const Q &lo, const Q &hi, const Q &pos, const Q &neg)
+    void validate(const Interval &box)
     {
-        auto at = [&](const Q &t) -> Q
+        for (Real endpoint : supports(box))
+            if (!std::isfinite(endpoint))
+                throw std::invalid_argument("Expected finite endpoints");
+        if (box.min_real() > box.max_real() || box.min_imag() > box.max_imag())
+            throw std::invalid_argument("Expected ordered endpoints");
+    }
+
+    Real radius_sq(const Interval &box)
+    {
+        const auto radius = std::get<1>(box.squared_modulus());
+        if (!std::isfinite(radius))
+            throw std::overflow_error("Root error exceeds the floating-point range");
+        return radius;
+    }
+
+    // Monotone extension of Cartesian multiplication to crossed lower bounds.
+    Real scale(Real lo, Real hi, Real pos, Real neg)
+    {
+        auto at = [&](Real t)
         {
-            if (t < 0)
-                return -t * neg;
-            return t * pos;
+            return t < 0 ? -t * neg : t * pos;
         };
         return std::max(at(lo), at(hi));
     }
 
-    Faces multiply(const Faces &weight, const Faces &x)
+    Faces multiply_lower(const Interval &w, const Faces &x)
     {
-        const auto &[b, minus_a, d, minus_c] = weight.value;
-        const Q a = -minus_a, c = -minus_c;
-        const auto &[r, l, t, u] = x.value;
+        const Real a = w.min_real(), b = w.max_real(), c = w.min_imag(), d = w.max_imag();
+        const auto &[r, l, t, u] = x;
         return {scale(a, b, r, l) + scale(c, d, u, t), scale(a, b, l, r) + scale(c, d, t, u),
                 scale(a, b, t, u) + scale(c, d, r, l), scale(a, b, u, t) + scale(c, d, l, r)};
     }
 
+    // Each face moves outward by a nonnegative amount. Clip roundoff at zero.
+    Interval movement(const Interval &upper, const Faces &lower)
+    {
+        auto delta = supports(upper);
+        for (size_t i = 0; i < delta.size(); ++i)
+            delta[i] = std::max(delta[i] - lower[i], 0.);
+        return {-delta[1], -delta[3], delta[0], delta[2]};
+    }
+
+    Interval intersect(const Interval &a, const Interval &b)
+    {
+        return {std::max(a.min_real(), b.min_real()), std::max(a.min_imag(), b.min_imag()),
+                std::min(a.max_real(), b.max_real()), std::min(a.max_imag(), b.max_imag())};
+    }
+
     struct Bounds
     {
-        Faces lower, upper, movement;
+        Faces lower{};
+        Interval upper, change;
     };
 
     using Profile = std::unordered_map<Node, Bounds>;
-    using Sides = std::array<Faces, 2>;
+    using Sides = std::array<Interval, 2>;
     using Targets = std::unordered_map<Node, Sides>;
 
-    // Cache exact weights by occurrence. The diagram owns all nodes and edges.
     struct Graph
     {
         Diagram::Layers layers;
-        std::unordered_map<const Edge *, Faces> weights;
 
         explicit Graph(const Diagram &root) : layers(root.layers())
         {
@@ -120,7 +95,7 @@ namespace
                         {
                             if (!node->height || edge.d->height != node->height - 1)
                                 throw std::invalid_argument("Edges must descend exactly one level");
-                            weights.emplace(&edge, lift(edge.x));
+                            validate(edge.x);
                         }
         }
 
@@ -129,15 +104,16 @@ namespace
             Bounds sum;
             for (const auto &edge : side ? node->right : node->left)
             {
-                const auto &w = weights.at(&edge);
                 const auto &child = children.at(edge.d);
-                sum.lower = sum.lower + multiply(w, child.lower);
-                sum.upper = sum.upper + multiply(w, child.upper);
+                const auto lower = multiply_lower(edge.x, child.lower);
+                for (size_t i = 0; i < lower.size(); ++i)
+                    sum.lower[i] += lower[i];
+                sum.upper = sum.upper + edge.x * child.upper;
                 if (propagate)
-                    sum.movement = sum.movement + multiply(w, child.movement);
+                    sum.change = sum.change + edge.x * child.change;
             }
             if (propagate)
-                sum.movement = sum.movement.meet(sum.upper - sum.lower);
+                sum.change = intersect(sum.change, movement(sum.upper, sum.lower));
             return sum;
         }
 
@@ -146,9 +122,8 @@ namespace
         Profile profile(std::string_view prefix, size_t cut = 0, const Targets &targets = {}) const
         {
             Profile values;
-            const Faces one{1, -1, 0, 0};
             for (Node leaf : layers[0])
-                values[leaf] = {one, one, {}};
+                values[leaf] = {supports(absi::one), absi::one, {}};
             for (size_t h = 1; h < layers.size(); ++h)
             {
                 size_t depth = layers.size() - h - 1;
@@ -161,7 +136,7 @@ namespace
                         if (h == cut && targets.contains(node))
                         {
                             v.upper = targets.at(node)[b];
-                            v.movement = v.upper - v.lower;
+                            v.change = movement(v.upper, v.lower);
                         }
                         return v;
                     };
@@ -169,8 +144,10 @@ namespace
                     if (bit == '?')
                     {
                         const Bounds other = side(1);
-                        v = {v.lower.meet(other.lower), v.upper.hull(other.upper),
-                             v.movement.hull(other.movement)};
+                        for (size_t i = 0; i < v.lower.size(); ++i)
+                            v.lower[i] = std::min(v.lower[i], other.lower[i]);
+                        v.upper = v.upper | other.upper;
+                        v.change = v.change | other.change;
                     }
                     values.emplace(node, std::move(v));
                 }
@@ -184,23 +161,22 @@ namespace
         }
     };
 
-    using Columns = std::array<Faces, 4>;
+    using Columns = std::array<Interval, 4>;
     using Influence = std::unordered_map<Node, Columns>;
 
-    Faces transform(const Columns &matrix, const Faces &movement)
+    Interval transform(const Columns &matrix, const Interval &change)
     {
-        Faces result;
-        for (size_t i = 0; i < 4; ++i)
-            for (size_t j = 0; j < 4; ++j)
-                result.value[j] += movement.value[i] * matrix[i].value[j];
+        const auto amounts = supports(change);
+        Interval result;
+        for (size_t i = 0; i < amounts.size(); ++i)
+            result = result + matrix[i] * amounts[i];
         return result;
     }
 
     Influence influences(const Graph &graph, size_t height)
     {
-        Columns identity{};
-        for (size_t i = 0; i < 4; ++i)
-            identity[i].value[i] = 1;
+        const Columns identity{Interval(0, 0, 1, 0), Interval(-1, 0, 0, 0), Interval(0, 0, 0, 1),
+                               Interval(0, -1, 0, 0)};
         Influence current{{graph.layers.back().front(), identity}};
         for (size_t h = graph.layers.size() - 1; h > height; --h)
         {
@@ -212,12 +188,11 @@ namespace
                     {
                         auto &dest = (bit ? right : left)[edge.d];
                         for (size_t i = 0; i < 4; ++i)
-                            dest[i] =
-                                dest[i] + transform(matrix, multiply(graph.weights.at(&edge), identity[i]));
+                            dest[i] = dest[i] + transform(matrix, edge.x * identity[i]);
                     }
             for (Node node : graph.layers[h - 1])
                 for (size_t i = 0; i < 4; ++i)
-                    left[node][i] = left[node][i].hull(right[node][i]);
+                    left[node][i] = left[node][i] | right[node][i];
             current = std::move(left);
         }
         return current;
@@ -258,7 +233,7 @@ namespace
                 {
                     boxes[b] = rows[group.front()][b].upper;
                     for (size_t i : group)
-                        boxes[b] = boxes[b].hull(rows[i][b].upper);
+                        boxes[b] = boxes[b] | rows[i][b].upper;
                 }
                 for (size_t i : group)
                     targets.emplace(graph.layers[height][i], boxes);
@@ -291,15 +266,18 @@ namespace
             {
                 const auto value = cut.graph.root(prefix, cut.height, targets);
                 if (reference)
-                    return (value.upper + reference->root(prefix).upper.reflected()).radius_sq();
-                return value.movement.radius_sq();
+                    return radius_sq(value.upper + -reference->root(prefix).upper);
+                // For a full word, measure the actual rounded endpoint changes.
+                if (prefix.size() == cut.graph.layers.size() - 1)
+                    return radius_sq(movement(value.upper, value.lower));
+                return radius_sq(value.change);
             };
 
             size_t n = cut.graph.layers.size() - 1;
             std::string witness(n, '0');
-            Q lower = upper(witness);
+            Real lower = upper(witness);
             size_t splits = 0;
-            std::priority_queue<std::pair<Q, std::string>> frontier;
+            std::priority_queue<std::pair<Real, std::string>> frontier;
             frontier.emplace(upper(""), "");
             while (!frontier.empty() && frontier.top().first > lower && (!limit || splits < *limit))
             {
@@ -309,7 +287,7 @@ namespace
                 // The left child's zero completion is already witnessed.
                 auto word = prefix + '1';
                 word.resize(n, '0');
-                if (Q value = upper(word); value > lower)
+                if (Real value = upper(word); value > lower)
                 {
                     lower = value;
                     witness = word;
@@ -318,11 +296,11 @@ namespace
                     for (char bit : {'0', '1'})
                     {
                         auto child = prefix + bit;
-                        if (Q bound = upper(child); bound > lower)
+                        if (Real bound = upper(child); bound > lower)
                             frontier.emplace(bound, child);
                     }
             }
-            Q best = frontier.empty() ? lower : std::max(lower, frontier.top().first);
+            Real best = frontier.empty() ? lower : std::max(lower, frontier.top().first);
             return {groups, lower, best, witness, splits};
         }
     };
@@ -336,14 +314,14 @@ void root_error::pair_bounds(const Diagram &root, size_t height, const Visitor &
     for (size_t i = 0; i < nodes.size(); ++i)
         for (size_t j = i + 1; j < nodes.size(); ++j)
         {
-            Q worst = 0;
+            Real worst = 0;
             for (size_t b : {0, 1})
             {
                 const auto &a = cut.rows[i][b], &other = cut.rows[j][b];
-                const Faces target = a.upper.hull(other.upper);
-                const auto da = transform(influence.at(nodes[i]), target - a.lower);
-                const auto db = transform(influence.at(nodes[j]), target - other.lower);
-                worst = std::max(worst, (da + db).radius_sq());
+                const auto target = a.upper | other.upper;
+                const auto da = transform(influence.at(nodes[i]), movement(target, a.lower));
+                const auto db = transform(influence.at(nodes[j]), movement(target, other.lower));
+                worst = std::max(worst, radius_sq(da + db));
             }
             visit(i, j, worst);
         }
@@ -404,35 +382,33 @@ std::vector<root_error::Score> root_error::rank(const Diagram &root, size_t heig
     return scores;
 }
 
-root_error::Rational root_error::final_error_sq(const Diagram &reference, const Diagram &result,
-                                                const Matrix &matrix, bool widening)
+ampl::Real root_error::final_error_sq(const Diagram &reference, const Diagram &result, const Matrix &matrix,
+                                      bool widening)
 {
-    if (reference.height != result.height || matrix.size() != result.size())
+    if (reference.height != result.height || matrix.height() != result.height)
         throw std::invalid_argument("Matrix and graphs must have matching dimensions");
-    Graph old(reference), changed(result);
-    std::vector<Faces> errors;
+
+    const auto old = reference.evaluate();
+    auto errors = result.evaluate();
     for (size_t i = 0; i < matrix.size(); ++i)
     {
-        if (matrix[i].size() != matrix.size())
-            throw std::invalid_argument("Expected a square matrix");
-        std::string word(result.height, '0');
-        for (size_t bit = 0; bit < word.size(); ++bit)
-            word[word.size() - 1 - bit] += (i >> bit) & 1;
-        const auto a = old.root(word).upper, b = changed.root(word).upper;
-        if (widening && a.hull(b).value != b.value)
+        validate(old[i]);
+        validate(errors[i]);
+        if (widening && !errors[i].contains_interval(old[i]))
             throw std::invalid_argument("Widening requires nested inputs");
-        errors.push_back(widening ? b - a : b + a.reflected());
+        errors[i] = widening ? movement(errors[i], supports(old[i])) : errors[i] + -old[i];
     }
-    Q worst = 0;
-    for (const auto &row : matrix)
+    Real worst = 0;
+    for (size_t i = 0; i < matrix.size(); ++i)
     {
-        Faces sum;
-        for (size_t j = 0; j < row.size(); ++j)
+        Interval sum;
+        for (size_t j = 0; j < matrix.size(); ++j)
         {
-            const auto &[a, b] = row[j];
-            sum = sum + multiply({a, -a, b, -b}, errors[j]);
+            const Interval weight(matrix(i, j));
+            validate(weight);
+            sum = sum + weight * errors[j];
         }
-        worst = std::max(worst, sum.radius_sq());
+        worst = std::max(worst, radius_sq(sum));
     }
     return worst;
 }

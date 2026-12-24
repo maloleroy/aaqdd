@@ -130,12 +130,12 @@ selection::Mergees selection::get_mergees_at_height(
         return choose_extreme(candidates, reachable_nodes, false);
     case MIN_ROOT_BOUND:
     {
-        std::optional<root_error::Rational> minimum;
-        Mergees best{};
+        double minimum = std::numeric_limits<double>::infinity();
+        Mergees best{candidates[0], candidates[1]};
         root_error::pair_bounds(*d, h,
-                                [&](size_t i, size_t j, const auto &bound)
+                                [&](size_t i, size_t j, double bound)
                                 {
-                                    if (!minimum || bound < *minimum)
+                                    if (bound < minimum)
                                     {
                                         minimum = bound;
                                         best = {candidates[i], candidates[j]};

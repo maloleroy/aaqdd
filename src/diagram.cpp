@@ -86,7 +86,7 @@ Diagram *new_height_1_diagram(const ampl::ConcreteState &state)
     return r;
 }
 
-Evaluation Diagram::evaluate()
+Evaluation Diagram::evaluate() const
 {
     // Check the output dimension before allocating level metadata.
     (void)size();

@@ -4,9 +4,6 @@ AAQDDs represent quantum state vectors as layered graphs with complex amplitudes
 
 ## Run a circuit in C++
 
-Exact rational merge scoring requires GMP with C++ support
-(`libgmp-dev` on Debian or Ubuntu).
-
 ```sh
 git submodule update --init --recursive
 uv sync --project analysis --locked
@@ -37,7 +34,7 @@ cx q[0],q[1];
 
 ## Choose merges in C++
 
-The [root error scorer](doc/MERGING.md) ranks pairs or partitions of one diagram level. Pass `selection::MIN_ROOT_BOUND` to `reduction::max_nodes_per_level` to minimize a bound on output widening. The default remains `selection::MIN_IMPRECISION`.
+The [root error scorer](doc/MERGING.md) ranks pairs or partitions of one diagram level. Pass `selection::MIN_ROOT_BOUND` to `reduction::max_nodes_per_level` to minimize the estimated upper bound on output widening. Scoring uses the simulator's double precision. The default remains `selection::MIN_IMPRECISION`.
 
 ## Measure a graph in C++
 

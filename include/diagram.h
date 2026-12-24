@@ -85,7 +85,7 @@ namespace diagram
 
         /// @brief Evaluate the diagram
         /// @return A mathematical vector (here a std::vector) of 2^n intervals
-        Evaluation evaluate();
+        Evaluation evaluate() const;
 
         /// @brief Clone the diagram preserving shared nodes and edge multiplicity.
         /// @return A new diagram with the same structure

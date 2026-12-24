@@ -5,16 +5,19 @@ On the normalized two-qubit example below, the C++ minimum-imprecision
 choice gives worst amplitude error $1000$. The best uniform merge gives
 $3/2$. Both results use the same replacement rule.
 
-The [C++ scorer](../include/root_error.h) operates on the simulator's
-`diagram::Diagram`. It lifts each finite binary64 endpoint to its exact
-rational value and performs the search with GMP's `mpq_class`. Link
-the `selection` target for scoring, or `reduction` to apply the merges.
+The [C++ scorer](../include/root_error.h) uses the simulator's diagrams,
+Cartesian intervals and double precision. Link the `selection` target for
+scoring, or `reduction` to apply the merges.
 
-| Goal | Method | Guarantee |
+The mathematical guarantees below assume exact arithmetic. In C++ the
+bounds are estimates. Rounding can affect the search, particularly when
+two scores are close or a small change is added to a large amplitude.
+
+| Goal | Method | Result |
 | --- | --- | --- |
-| Score a wide cut cheaply | `selection::MIN_ROOT_BOUND` | Smallest of the upper bounds derived below, in linear graph work plus constant work per pair |
-| Spend a fixed budget on refinement | `root_error::rank(root, h, {.max_splits = k})` | A lower and upper bound per pair, with a basis word attaining each lower bound |
-| Optimize a small instance exactly | `root_error::rank(root, h, {.max_splits = std::nullopt})` | An optimal pair and its actual worst word, with exponential worst-case time |
+| Score a wide cut cheaply | `selection::MIN_ROOT_BOUND` | Smallest estimated upper bound, in linear graph work plus constant work per pair |
+| Spend a fixed budget on refinement | `root_error::rank(root, h, {.max_splits = k})` | Estimated lower and upper bounds per pair, with a basis word for each lower bound |
+| Search without a split limit | `root_error::rank(root, h, {.max_splits = std::nullopt})` | Ranked pairs with worst words found by branch and bound, with exponential worst-case time |
 
 By default the objective is the increase in the root rectangles, measured
 by directed Hausdorff distance. It equals the worst amplitude error $E$
@@ -98,7 +101,7 @@ of $Y$. The resulting corner attains the first formula. The farthest
 point of a rectangle from zero similarly gives the second. In particular
 a threshold test on $D$ is exact. The Lean proof is
 [`Box.movement_criterion`](../Aaqdd/GraphMerge.lean).
-All scores are squared so rational endpoints suffice.
+The scorer compares squared errors to avoid taking square roots.
 
 ## What is merged
 
@@ -176,10 +179,10 @@ nodes keep their original rows.
 
 void example(const diagram::Diagram &root)
 {
-    const root_error::Options exact{.max_splits = std::nullopt};
-    const auto best = root_error::rank(root, 1, exact).front();
+    const root_error::Options unlimited{.max_splits = std::nullopt};
+    const auto best = root_error::rank(root, 1, unlimited).front();
     assert((best.groups == selection::Groups{{1, 2}}));
-    assert(best.upper_sq == root_error::Rational(9) / 4);
+    assert(best.upper_sq == 2.25);
     auto result = reduction::apply_groups(root, 1, best.groups);
 }
 ```
@@ -285,11 +288,11 @@ $$
 Indeed $f(H_b)-l_j^b$ dominates every local movement on that side.
 [`root_error::pair_bounds`](../src/root_error.cpp) uses these two graph passes and
 streams the scores. With $w$ cut nodes and $N$ the number of nodes plus
-edge occurrences plus height, this costs $O(N+w^2)$ rational operations
-and $O(N)$ storage. It optimizes a proven upper bound. Independent maxima
+edge occurrences plus height, this costs $O(N+w^2)$ arithmetic operations
+and $O(N)$ storage. In exact arithmetic it minimizes the bound above. Independent maxima
 at earlier levels can combine conflicting prefixes.
 
-### Refining a candidate to an exact score
+### Refining a candidate by splitting prefixes
 
 [`root_error::score` and `root_error::rank`](../src/root_error.cpp) use a different bound for
 a specified pair or partition. Restrict the lower and upper computation
@@ -328,9 +331,8 @@ optimal value.
 For $k$ splits this uses $O((k+1)N)$ graph arithmetic per candidate,
 including any reference graph in $N$. A priority queue stores up to
 $k+1$ prefixes of length at most $n$, with logarithmic heap operations.
-The exact search may visit the full binary tree. The arithmetic counts
-exclude the cost of long rational numbers and comparing or copying
-prefixes. `rank` also stores and sorts all candidate scores.
+The search may visit the full binary tree. The arithmetic counts
+exclude the cost of comparing or copying prefixes. `rank` also stores and sorts all candidate scores.
 
 ## Limits of exact selection
 
@@ -430,9 +432,10 @@ $A'_i=\{(U\psi)_i\}$ and the largest $R$ of the displayed vectors is
 exactly $E(B',U\psi)$. This optimizes actual output **box** error, including
 corners that the true matrix image may never attain.
 `root_error::final_error_sq(reference, result, matrix)` computes the squared result
-for a dense rational complex matrix. With interval references it computes
-$F^2$, or $D^2$ with a final argument of `true` for nested inputs. It costs
-$O(2^n N+4^n)$ arithmetic for a full matrix. Iterating face maps gives
+for a dense complex matrix of type `PowMatrix<ampl::Amplitude>`. With interval references it computes
+$F^2$, or $D^2$ with a final argument of `true` for nested inputs.
+The two calls to `Diagram::evaluate` cost at most $O(2^n N)$
+arithmetic operations and the dense matrix product costs $O(4^n)$. Iterating face maps gives
 the error of successive interval matrix products. Fusing gates into one
 matrix first can tighten the result by preserving intermediate correlations.
 
@@ -515,19 +518,17 @@ $\max_x\sqrt{(1+|\Re\psi_x|)^2+(1+|\Im\psi_x|)^2}\le\sqrt2+1$.
 Once that fallback is triggered, improving the pair cannot tighten that
 square. The machine-readable interval output is limited to 16 qubits.
 
-The QASM policies remain unchanged. Scores model exact Cartesian arithmetic
-on the stored endpoints. Native `force_merge` and `apply_groups` still use
-binary64, so rounding can change the realized error. For examples with a
-common non-dyadic normalization factor, the tests use integer weights and
-account for the factor separately in the squared scores.
+The QASM policies remain unchanged. The scorer, `force_merge` and
+`apply_groups` all use binary64. For example, adding $2^{-80}$ to $1$
+rounds back to $1$ in the evaluator and in the scorer.
 
 The Lean results linked above cover the structural bounds, sharp box
 criterion, equality for point weights, per-side sandwich and unitary point
 estimate. The search, matrix estimates and reductions here have mathematical
 proofs and [C++ checks](../test/root_error_test.cpp). These compare the
-scores with the simulator's independent 16-corner products over all 256
+scores with direct evaluation of the reduced diagrams over all 256
 two-bit label choices in a fixed additive graph. They also cover all
-two-merge sequences on a four-node cut and a 127-bit example certified
-without splitting. Run `ctest --test-dir build -R RootError`.
+two-merge sequences on a four-node cut and a 127-bit example that needs
+no splits. Run `ctest --test-dir build -R RootError`.
 The C++ implementation, including pointer operations and machine rounding,
 is outside the Lean guarantees.
