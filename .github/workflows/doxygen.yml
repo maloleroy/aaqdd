@@ -1,16 +1,20 @@
 name: Generate Doxygen Docs
 
 permissions:
-  contents: write
+  contents: read
 
 on:
-  push:
-    branches:
-      - main
-  pull_request:
-    branches:
-      - main
-  workflow_dispatch:  # Allows manual runs
+  push: &inputs
+    branches: [main]
+    paths:
+      - 'Doxyfile'
+      - 'README.md'
+      - 'include/**'
+      - 'doxygen-awesome-css'
+      - '.gitmodules'
+      - '.github/workflows/doxygen.yml'
+  pull_request: *inputs
+  workflow_dispatch:
 
 jobs:
   generate-docs:
@@ -27,6 +31,29 @@ jobs:
 
       - name: Generate Documentation
         run: doxygen Doxyfile
+
+      - name: Save generated site
+        if: &publish >-
+          github.ref == 'refs/heads/main' &&
+          (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        uses: actions/upload-artifact@v4
+        with:
+          name: doxygen-html
+          path: doxygen/html
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy:
+    needs: generate-docs
+    if: *publish
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: doxygen-html
+          path: doxygen/html
 
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4

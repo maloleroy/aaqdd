@@ -1,7 +1,25 @@
 name: Graph correspondence
-on: [push, pull_request, workflow_dispatch]
+
+on:
+  push: &inputs
+    branches: [main]
+    paths:
+      - 'Aaqdd.lean'
+      - 'Aaqdd/**/*.lean'
+      - 'Main.lean'
+      - 'test/**/*.lean'
+      - 'test/replay.sh'
+      - 'test/certified_cli.py'
+      - 'lakefile.toml'
+      - 'lake-manifest.json'
+      - 'lean-toolchain'
+      - '.github/workflows/lean.yml'
+  pull_request: *inputs
+  workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   proof-check:
     runs-on: ubuntu-latest

@@ -1,6 +1,27 @@
 name: CMake Tests
 
-on: [push, workflow_dispatch]
+on:
+  push: &inputs
+    branches: [main]
+    paths:
+      - 'CMakeLists.txt'
+      - 'include/**'
+      - 'src/**'
+      - 'test/**/*.cpp'
+      - 'test/**/*.h'
+      - 'test/**/*.qasm'
+      - 'analysis/**/*.py'
+      - 'analysis/.python-version'
+      - 'analysis/pyproject.toml'
+      - 'analysis/uv.lock'
+      - 'analysis/data/QASMBench'
+      - '.gitmodules'
+      - '.github/workflows/ci-cmake_tests.yml'
+  pull_request: *inputs
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 env:
   CXX: clang++
@@ -30,7 +51,7 @@ jobs:
       run: uv sync --project analysis --locked
 
     - name: Configure CMake
-      run: cmake -S $GITHUB_WORKSPACE -B ${{github.workspace}}/build -GNinja
+      run: cmake -S . -B build -GNinja
 
     - name: Build
       working-directory: ${{github.workspace}}
