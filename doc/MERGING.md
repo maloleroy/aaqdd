@@ -5,14 +5,16 @@ On the normalized two-qubit example below, the C++ minimum-imprecision
 choice gives worst amplitude error $1000$. The best uniform merge gives
 $3/2$. Both results use the same replacement rule.
 
-For exact Cartesian arithmetic, [the prototype](../analysis/merge.py)
-offers three ways to choose a pair at a given cut.
+The [C++ scorer](../include/root_error.h) operates on the simulator's
+`diagram::Diagram`. It lifts each finite binary64 endpoint to its exact
+rational value and performs the search with Boost.Multiprecision. Link
+the `selection` target for scoring, or `reduction` to apply the merges.
 
 | Goal | Method | Guarantee |
 | --- | --- | --- |
-| Score a wide cut cheaply | `min(pair_bounds(root, h))` | Smallest of the upper bounds derived below, in linear graph work plus constant work per pair |
-| Spend a fixed budget on refinement | `rank(root, h, max_splits=k)` | A lower and upper bound per pair, with a basis word attaining each lower bound |
-| Optimize a small instance exactly | `rank(root, h, max_splits=None)` | An optimal pair and its actual worst word, with exponential worst-case time |
+| Score a wide cut cheaply | `selection::MIN_ROOT_BOUND` | Smallest of the upper bounds derived below, in linear graph work plus constant work per pair |
+| Spend a fixed budget on refinement | `root_error::rank(root, h, {.max_splits = k})` | A lower and upper bound per pair, with a basis word attaining each lower bound |
+| Optimize a small instance exactly | `root_error::rank(root, h, {.max_splits = std::nullopt})` | An optimal pair and its actual worst word, with exponential worst-case time |
 
 By default the objective is the increase in the root rectangles, measured
 by directed Hausdorff distance. It equals the worst amplitude error $E$
@@ -58,7 +60,7 @@ The first inequality chooses $\psi_x$ in place of a nearest point.
 The last follows by the triangle inequality through a nearest point.
 When $A_x=\{\psi_x\}$ throughout, $D=E(B,\psi)$. For pre-existing
 rectangles, $D$ measures widening. It can vanish with large $E$. A second
-option, used by `rank(reference=P)`, is
+option, used by `root_error::rank(root, h, {.reference = &P})`, is
 
 $$
 F(B,P)=\max_x\max_{z\in B_x,\ y\in P_x}|z-y|.
@@ -96,7 +98,7 @@ of $Y$. The resulting corner attains the first formula. The farthest
 point of a rectangle from zero similarly gives the second. In particular
 a threshold test on $D$ is exact. The Lean proof is
 [`Box.movement_criterion`](../Aaqdd/GraphMerge.lean).
-All prototype scores are squared so rational endpoints suffice.
+All scores are squared so rational endpoints suffice.
 
 ## What is merged
 
@@ -111,7 +113,7 @@ keep all incoming occurrences and weights, redirecting each to the same
 new node. Its coefficient on side $b$ leads to an all-ones tail. Consider
 
 * **Uniform**, as in `force_merge`, with $H_b=\bigvee_{j\in G}\rho_j$ on both sides.
-* **Per side**, selected by `by_side=True`, with $H_b=\bigvee_{j\in G}\rho_j^b$.
+* **Per side**, selected by `.by_side = true`, with $H_b=\bigvee_{j\in G}\rho_j^b$.
 
 The latter uses at most the same number of edges and tail nodes.
 On every suffix its box contains each original and is contained in the
@@ -158,31 +160,34 @@ unit vector. Direct substitution yields
 | $b,c$ | 12 | $[1,4]$ | $3/2$ |
 
 The approximation ratio is unbounded in exact arithmetic.
-[The C++ test](../test/reduction_test.cpp) compares single merges at
+[The C++ test](../test/root_error_test.cpp) compares single merges at
 $M=1000$, independently of the small-register repacker. All numbers used
 there are exactly representable.
 
-From `analysis/`, run this example with `uv run python`. Cut indices are
-in first-visit order, here $a,c,b$. Each tuple inside `groups` is a group
-of indices, and unlisted nodes are unchanged.
+Run the example with `ctest --test-dir build -R LocalHeuristicHasUnboundedRatio`.
+For the same graph, the cut order from `get_node_pointers_at_height(1)`
+is $a,c,b$. Each inner vector groups indices to be merged. Unlisted
+nodes keep their original rows.
 
-```python
-from fractions import Fraction
-from merge import LEAF, ONE, Node, apply_groups, pair_bounds, point, rank, score
+```cpp
+#include <reduction.h>
+#include <root_error.h>
+#include <cassert>
 
-cancel = ((ONE, LEAF), (-ONE, LEAF))
-a = Node(1, cancel, cancel)
-b = Node(1, ((ONE, LEAF),), ((ONE, LEAF),))
-four = ((point(4), LEAF),)
-c = Node(1, four, four)
-root = Node(2, ((point(1000), a), (point(Fraction(1, 8)), c)), ((point(Fraction(1, 2)), b),))
-
-bound, groups = min(pair_bounds(root, 1))
-assert (bound, groups) == (Fraction(9, 4), ((1, 2),))
-chosen = score(root, 1, groups, max_splits=None)
-assert chosen == rank(root, 1, max_splits=None)[0]
-result = apply_groups(root, 1, groups)
+void example(const diagram::Diagram &root)
+{
+    const root_error::Options exact{.max_splits = std::nullopt};
+    const auto best = root_error::rank(root, 1, exact).front();
+    assert((best.groups == selection::Groups{{1, 2}}));
+    assert(best.upper_sq == root_error::Rational(9) / 4);
+    auto result = reduction::apply_groups(root, 1, best.groups);
+}
 ```
+
+For fast selection use
+`selection::get_mergees_at_height(1, &root, selection::MIN_ROOT_BOUND)`.
+The same policy can be passed to `reduction::max_nodes_per_level`.
+The default remains `selection::MIN_IMPRECISION`.
 
 ## Propagating a local change to the root
 
@@ -278,7 +283,7 @@ $$
 $$
 
 Indeed $f(H_b)-l_j^b$ dominates every local movement on that side.
-[`pair_bounds`](../analysis/merge.py) uses these two graph passes and
+[`root_error::pair_bounds`](../src/root_error.cpp) uses these two graph passes and
 streams the scores. With $w$ cut nodes and $N$ the number of nodes plus
 edge occurrences plus height, this costs $O(N+w^2)$ rational operations
 and $O(N)$ storage. It optimizes a proven upper bound. Independent maxima
@@ -286,7 +291,7 @@ at earlier levels can combine conflicting prefixes.
 
 ### Refining a candidate to an exact score
 
-[`score` and `rank`](../analysis/merge.py) use a different bound for
+[`root_error::score` and `root_error::rank`](../src/root_error.cpp) use a different bound for
 a specified pair or partition. Restrict the lower and upper computation
 above to a prefix $p$ of the full word. At depths fixed by $p$ use only
 the specified side. Keep the replacement boxes $H_b$ computed from the
@@ -379,7 +384,7 @@ resulting root boxes therefore depend only on the partition. Refining a
 partition can only shrink them, so an upper width cap $1\le w'<w$ admits an
 optimum with exactly $w'$ blocks.
 
-`rank(root, h, width=w_prime, max_splits=None)` tests these partitions
+`root_error::rank(root, h, {.max_splits = std::nullopt}, w_prime)` tests these partitions
 once each, omitting singleton blocks from the returned groups. The count
 is the Stirling number of the second kind $S(w,w')$. This gives a global
 optimum for the fixed cut and policy. It assumes no intervening gate,
@@ -387,7 +392,7 @@ repacking, or change at other cuts. Fresh tails can increase width lower
 down, and a width decrease need not save edges. To optimize a complete
 top-down reduction with a specified cap one can recursively enumerate the
 partitions at the next lower level **of the resulting graph** and compare
-terminal scores against the original reference. The prototype stops at
+terminal scores against the original reference. The search stops at
 one cut.
 
 For a counterexample to greedy merging take four constant height-one
@@ -424,9 +429,9 @@ For a point reference take $A_j=\{\psi_j\}$. Then
 $A'_i=\{(U\psi)_i\}$ and the largest $R$ of the displayed vectors is
 exactly $E(B',U\psi)$. This optimizes actual output **box** error, including
 corners that the true matrix image may never attain.
-`final_error_sq(reference, result, matrix)` computes the squared result
+`root_error::final_error_sq(reference, result, matrix)` computes the squared result
 for a dense rational complex matrix. With interval references it computes
-$F^2$, or $D^2$ with `widening=True` for nested inputs. It costs
+$F^2$, or $D^2$ with a final argument of `true` for nested inputs. It costs
 $O(2^n N+4^n)$ arithmetic for a full matrix. Iterating face maps gives
 the error of successive interval matrix products. Fusing gates into one
 matrix first can tighten the result by preserving intermediate correlations.
@@ -510,15 +515,19 @@ $\max_x\sqrt{(1+|\Re\psi_x|)^2+(1+|\Im\psi_x|)^2}\le\sqrt2+1$.
 Once that fallback is triggered, improving the pair cannot tighten that
 square. The machine-readable interval output is limited to 16 qubits.
 
-The prototype leaves these policies unchanged. Its theorems use exact
-Cartesian arithmetic and the code uses rational endpoints. The Lean
-results linked above cover the structural bounds, sharp box criterion,
-equality for point weights, per-side sandwich and unitary point estimate.
-The search, matrix estimates and reductions here have mathematical proofs and
-[executable checks](../analysis/tests/test_merge.py), including independent
-16-corner products, all 256 two-bit label choices in a fixed additive
-graph, all two-merge sequences on a four-node cut, and a 127-bit example
-certified without splitting. From `analysis/` run
-`uv run python -m unittest discover -s tests -p test_merge.py`.
-Native binary64 rounding, parent pointers and the Python implementation
-are outside the Lean guarantees.
+The QASM policies remain unchanged. Scores model exact Cartesian arithmetic
+on the stored endpoints. Native `force_merge` and `apply_groups` still use
+binary64, so rounding can change the realized error. For examples with a
+common non-dyadic normalization factor, the tests use integer weights and
+account for the factor separately in the squared scores.
+
+The Lean results linked above cover the structural bounds, sharp box
+criterion, equality for point weights, per-side sandwich and unitary point
+estimate. The search, matrix estimates and reductions here have mathematical
+proofs and [C++ checks](../test/root_error_test.cpp). These compare the
+scores with the simulator's independent 16-corner products over all 256
+two-bit label choices in a fixed additive graph. They also cover all
+two-merge sequences on a four-node cut and a 127-bit example certified
+without splitting. Run `ctest --test-dir build -R RootError`.
+The C++ implementation, including pointer operations and machine rounding,
+is outside the Lean guarantees.

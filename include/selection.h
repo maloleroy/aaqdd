@@ -8,17 +8,24 @@
 namespace selection
 {
     using diagram::Diagram;
+
+    /// Disjoint groups of cut indices in Diagram::get_node_pointers_at_height order.
+    /// Omit singletons. Scoring and reduction use the same indices.
+    using Groups = std::vector<std::vector<size_t>>;
+    void validate_groups(const Groups &groups, size_t count);
+
     /**
      * @brief Enumeration of strategies for choosing mergees.
      */
     enum MergeesChoiceStrategy
     {
-        RANDOM,        /**< Randomly choose mergees. */
-        MAX_AMPLITUDE, /**< Choose mergees with maximum amplitude. */
-        MIN_AMPLITUDE, /**< Choose mergees with minimum amplitude. */
-        MAX_NODES,     /**< Choose mergees with maximum number of nodes. */
-        MIN_NODES,     /**< Choose mergees with minimum number of nodes. */
-        MIN_IMPRECISION /**< Choose the pair with the smallest local interval widening. */
+        RANDOM,          /**< Randomly choose mergees. */
+        MAX_AMPLITUDE,   /**< Choose mergees with maximum amplitude. */
+        MIN_AMPLITUDE,   /**< Choose mergees with minimum amplitude. */
+        MAX_NODES,       /**< Choose mergees with maximum number of nodes. */
+        MIN_NODES,       /**< Choose mergees with minimum number of nodes. */
+        MIN_IMPRECISION, /**< Choose the pair with the smallest local interval widening. */
+        MIN_ROOT_BOUND   /**< Minimize the fast upper bound on root widening. */
     };
 
     /**

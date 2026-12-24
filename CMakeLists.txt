@@ -55,8 +55,9 @@ add_executable(measurement_test test/measurement_test.cpp)
 target_link_libraries(measurement_test measurement reduction gateappliers GTest::gtest_main)
 
 # Selection test
-add_library(selection STATIC src/selection.cpp)
-target_link_libraries(selection diagram)
+find_package(Boost CONFIG REQUIRED)
+add_library(selection STATIC src/selection.cpp src/root_error.cpp)
+target_link_libraries(selection diagram Boost::headers)
 add_executable(selection_test test/selection_test.cpp)
 target_link_libraries(selection_test selection GTest::gtest_main)
 
@@ -71,6 +72,9 @@ add_library(reduction STATIC src/reduction.cpp)
 target_link_libraries(reduction selection)
 add_executable(reduction_test test/reduction_test.cpp)
 target_link_libraries(reduction_test reduction GTest::gtest_main)
+
+add_executable(root_error_test test/root_error_test.cpp)
+target_link_libraries(root_error_test reduction GTest::gtest_main)
 
 # QASM library
 FILE(GLOB QasmSources src/qasm/*.cpp)
@@ -91,6 +95,7 @@ gtest_discover_tests(measurement_test)
 gtest_discover_tests(gateappliers_test)
 gtest_discover_tests(selection_test)
 gtest_discover_tests(reduction_test)
+gtest_discover_tests(root_error_test)
 gtest_discover_tests(qasm_test)
 
 set(ANALYSIS_PYTHON ${Python3_EXECUTABLE})

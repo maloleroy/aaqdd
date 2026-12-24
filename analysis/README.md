@@ -50,15 +50,6 @@ full state vector. Measurements, barriers, identities, and classical registers a
 Classically-controlled operations are rejected and recorded as failures rather than silently
 changing circuit semantics.
 
-## Choose merges by root error
-
-[The merge prototype](merge.py) scores pairs or complete partitions of one level
-using exact rational Cartesian arithmetic. It supports a fast bound for all pairs
-and an optional exact search that returns a worst basis word. See the
-[worked example and guarantees](../doc/MERGING.md) for the distinction between
-widening, error relative to a concrete reference and error after later gates.
-This experiment leaves the simulator's default selection policy unchanged.
-
 ## Validate soundness and fidelity
 
 The fidelity collector compares aaqdd's complex amplitude rectangles with a state vector

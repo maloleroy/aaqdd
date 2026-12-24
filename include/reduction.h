@@ -4,6 +4,7 @@
  */
 #pragma once
 #include <selection.h>
+#include <memory>
 
 /**
  * @brief A module packaging multiple reduction methods for quantum decision diagrams
@@ -52,8 +53,13 @@ namespace reduction
      *
      * @param a The first diagram to be merged.
      * @param b The second diagram to be merged.
+     * @param by_side Use separate enclosures on the left and right branches.
      * @return The merged diagram.
      */
     /// @return A heap-allocated merged node owned by the caller.
-    Diagram *force_merge(const Diagram &a, const Diagram &b);
+    Diagram *force_merge(const Diagram &a, const Diagram &b, bool by_side = false);
+
+    /// Apply a partition to an independent copy using the simulator's arithmetic.
+    std::unique_ptr<Diagram> apply_groups(const Diagram &root, size_t height,
+                                          const selection::Groups &groups, bool by_side = false);
 };

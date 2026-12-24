@@ -4,6 +4,9 @@ AAQDDs represent quantum state vectors as layered graphs with complex amplitudes
 
 ## Run a circuit in C++
 
+The C++ build uses the Boost headers for exact rational merge scoring
+(`libboost-dev` on Debian or Ubuntu).
+
 ```sh
 git submodule update --init --recursive
 uv sync --project analysis --locked
@@ -31,6 +34,10 @@ cx q[0],q[1];
 | `@intervals` | Print the numerical mode and all amplitude rectangles, up to 16 qubits. |
 | `@memory`, `@describe` | Simulate queued gates and report structural bytes or graph statistics. |
 | `@build`, `@list`, `@eval`, `@help` | Build the initial diagram, list queued actions, evaluate, or show command help. |
+
+## Choose merges in C++
+
+The [root error scorer](doc/MERGING.md) ranks pairs or partitions of one diagram level. Pass `selection::MIN_ROOT_BOUND` to `reduction::max_nodes_per_level` to minimize a bound on output widening. The default remains `selection::MIN_IMPRECISION`.
 
 ## Measure a graph in C++
 

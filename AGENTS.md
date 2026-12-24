@@ -2,7 +2,7 @@
 
 - `include/`, `src/`, `test/`: C++23 AAQDD library, OpenQASM simulator (`prompt`), and GoogleTest suites.
 - `Aaqdd/`, `Aaqdd.lean`, `Main.lean`: Lean 4 formalization of the graph algorithms and interval semantics (`doc/FORMALIZATION.md`), plus the optional product-chain artifact (`Aaqdd.Reference`, `aaqdd-cert`).
-- `analysis/`: Python 3.13 (`uv`) benchmarks, plots, and tests (`analysis/tests/`).
+- `analysis/`: Python 3.13 (`uv`) analysis, benchmarks, plots, and tests of those tools (`analysis/tests/`). Keep AAQDD algorithms and their tests in C++ and reuse the native implementation from Python.
 - `doc/`: Theory notes (`doc/main.tex` -> `doc/main.pdf`) and proof map (`doc/FORMALIZATION.md`).
 - `paper/`: Research report (`paper/main.tex`) and archived prototype (`paper/prototype.tex`).
 - `archives/` and `deliverables/`: Historical material; leave untouched unless asked.
