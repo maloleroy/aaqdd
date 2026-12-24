@@ -27,7 +27,7 @@
 
 - Pull when starting to work and stop immediately on conflicts.
 - Format and verify before committing. Make atomic commits with titles starting with a capitalized verb ("Add", "Fix", "Update", ...).
-- Commit and push all repository changes before handing work back. Never commit secrets or credentials.
+- Commit all repository changes before handing work back; never commit secrets or credentials; only push when explicitly asked.
 
 ## Behavior and reporting
 
