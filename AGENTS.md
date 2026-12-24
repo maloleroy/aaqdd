@@ -17,6 +17,7 @@
 
 ## Code, Lean, and LaTeX
 
+- C++ closing braces have no trailing comments.
 - Scope boundary: Lean proves exact complex amplitudes, rational Cartesian endpoints, and real polar radii/angles (using a disk sum for two nonzero polar operands, which can widen cancellations). The C++ simulator uses Cartesian binary64 arithmetic and nominal values; machine rounding, pointer ops, and the SWAP-routing planner are outside the Lean theorems.
 - Python: run via `uv`. Never use `getattr`, `hasattr`, `__dict__`, `dir`, `try/except` (except `KeyboardInterrupt` for plots/input), `from __future__ import annotations`, or imports inside `if` blocks (top-of-function local imports are fine). Annotate non-inferred types; prefer dataclasses and functions over OOP.
 - Lean: keep notations aligned with `doc/` and `src/` (`doc/FORMALIZATION.md`).

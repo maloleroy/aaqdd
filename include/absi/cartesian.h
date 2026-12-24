@@ -90,6 +90,9 @@ namespace cartesian
         ampl::Real min_imag() const noexcept;
         ampl::Real max_imag() const noexcept;
 
+        /// Range of |z|² over the rectangle, from the nearest to the farthest point.
+        [[nodiscard]] RealInterval squared_modulus() const noexcept;
+
         std::string to_string() const noexcept;
 
         /// @brief Computes the norm of the interval.

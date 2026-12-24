@@ -48,6 +48,12 @@ target_link_libraries(diagram absi)
 add_executable(diagram_test test/diagram_test.cpp)
 target_link_libraries(diagram_test diagram GTest::gtest_main)
 
+# Computational-basis queries
+add_library(measurement STATIC src/measurement.cpp)
+target_link_libraries(measurement diagram)
+add_executable(measurement_test test/measurement_test.cpp)
+target_link_libraries(measurement_test measurement reduction gateappliers GTest::gtest_main)
+
 # Selection test
 add_library(selection STATIC src/selection.cpp)
 target_link_libraries(selection diagram)
@@ -81,6 +87,7 @@ include(GoogleTest)
 gtest_discover_tests(amplitude_test)
 gtest_discover_tests(absi_test)
 gtest_discover_tests(diagram_test)
+gtest_discover_tests(measurement_test)
 gtest_discover_tests(gateappliers_test)
 gtest_discover_tests(selection_test)
 gtest_discover_tests(reduction_test)

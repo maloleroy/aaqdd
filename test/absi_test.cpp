@@ -16,6 +16,14 @@ TEST_F(CartesianTest, norm)
     EXPECT_EQ(b.norm(), ampl::sqrt2);
 }
 
+TEST_F(CartesianTest, squared_modulus)
+{
+    EXPECT_EQ(a.squared_modulus(), cartesian::RealInterval(1., 1.));
+    EXPECT_EQ(b.squared_modulus(), cartesian::RealInterval(0., 2.));
+    const cartesian::Interval box(-3., -4., -1., 2.);
+    EXPECT_EQ(box.squared_modulus(), cartesian::RealInterval(1., 25.));
+}
+
 TEST_F(CartesianTest, contains)
 {
     EXPECT_TRUE(a.contains(ampl::one));

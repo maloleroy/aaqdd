@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <string>
 #include <tuple>
 #include <limits>
@@ -113,6 +114,18 @@ ampl::Real Interval::min_real() const noexcept { return bottom_left.real(); }
 ampl::Real Interval::max_real() const noexcept { return top_right.real(); }
 ampl::Real Interval::min_imag() const noexcept { return bottom_left.imag(); }
 ampl::Real Interval::max_imag() const noexcept { return top_right.imag(); }
+
+RealInterval Interval::squared_modulus() const noexcept
+{
+    auto axis = [](Real lo, Real hi) {
+        const Real nearest = std::max({0., lo, -hi});
+        const Real farthest = std::max(-lo, hi);
+        return RealInterval{nearest * nearest, farthest * farthest};
+    };
+    const auto [re_min, re_max] = axis(min_real(), max_real());
+    const auto [im_min, im_max] = axis(min_imag(), max_imag());
+    return {re_min + im_min, re_max + im_max};
+}
 
 ampl::Real Interval::norm() const noexcept
 {

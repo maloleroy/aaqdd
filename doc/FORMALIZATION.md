@@ -8,6 +8,7 @@ The proofs use the layered graph in [Graph.lean](../Aaqdd/Graph.lean). Each laye
 | --- | --- | --- |
 | Leaf, left/right amplitude sums | `DAG.evalWith`, `DAG.eval`, `DAG.box` | [Diagram::evaluate](../src/diagram.cpp) |
 | Encode a concrete state vector | `from_state_vector_exact` | [Diagram::from_state_vector](../src/diagram.cpp) |
+| Computational-basis measurement | `DAG.project_box`, `DAG.gram_correct`, `DAG.gram_distance`, `DAG.marginal_correct`, `DAG.postselect_normalized`, `probability_bounds` | [measurement](../src/measurement.cpp) |
 | Polar product, enclosing sum and cover | `Polar.mul_exact`, `Sector.normalizedProduct_exact`, `Polar.add_holds`, `Polar.hull_sound` | [polar interval arithmetic](../src/absi/polar.cpp) |
 | General local gate | `transformRows_correct`, `Instruction.correct` | [transformed and apply_gate_matrix](../src/gateappliers.cpp) |
 | X, phase, global phase | `flip_correct`, `phase_correct`, `globalPhase_correct` | [apply_x, apply_phase and apply_gphase](../src/gateappliers.cpp) |
@@ -36,5 +37,7 @@ Taking the coordinatewise product of evaluated intervals forgets correlations. A
 The C++ polar interval API measures angles in half-turns. Its `enclosing_sum` implements the disk formula. For example, two point operands $1$ and $-1$ give a disk of radius $2$. The standalone `operator+` also provides a scalar shortcut when both operands are singleton real values. The graph's associativity proof uses `enclosing_sum`. The OpenQASM simulator uses Cartesian intervals. [Polar implementation](../src/absi/polar.cpp) · [Simulator interval type](../include/absi.h)
 
 The checked statements use exact arithmetic. Native tests exercise binary64 operations, graph ownership, the routing planner, and the budget loop. The route theorem takes a supplied ladder and the merge theorem permits any selected pair. Centering and error-estimation proposals in the notes have separate proof obligations.
+
+[GraphMeasurement.lean](../Aaqdd/GraphMeasurement.lean) checks the general additive graph's projected amplitudes and Gram recurrence. It also checks probability bounds from a supplied final Euclidean error. The [measurement note](MEASUREMENT.md) separately derives the Cartesian graph error recurrence, conditional interval scaling and operation counts.
 
 `lake build` checks the graph theorem library. `test/replay.sh` replays each proof module with Lean's checker and audits the main statements for additional axioms. [Proof audit](../test/Proofs.lean)
