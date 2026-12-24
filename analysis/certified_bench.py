@@ -1,9 +1,6 @@
 """Measure the native proved kernel with exact, pruned, and interfering circuits."""
 
-from __future__ import annotations
-
 import argparse
-from fractions import Fraction
 import json
 from pathlib import Path
 import platform
@@ -63,12 +60,11 @@ def measure(repeats: int) -> dict:
                     "1/2 1/2",
                 ):
                     raise ValueError("unexpected GHZ result")
-                if (
-                    name == "near_recurrence"
-                    and budget == 1
-                    and not (0 < Fraction(result["radius"]) < Fraction(21, 10000))
-                ):
-                    raise ValueError("lost small-tail certificate")
+                if name == "near_recurrence" and budget == 1:
+                    numerator, _, denominator = result["radius"].partition("/")
+                    radius = float(numerator) / float(denominator or "1")
+                    if not 0 < radius < 0.0021:
+                        raise ValueError("lost small-tail certificate")
             rows.append(
                 dict(
                     case=name,
