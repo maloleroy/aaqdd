@@ -28,6 +28,7 @@
 - Pull when starting to work and stop immediately on conflicts.
 - Format and verify before committing. Make atomic commits with titles starting with a capitalized verb ("Add", "Fix", "Update", ...).
 - Commit all repository changes before handing work back; never commit secrets or credentials; only push when explicitly asked.
+- You have access to the `gh` CLI.
 
 ## Behavior and reporting
 
